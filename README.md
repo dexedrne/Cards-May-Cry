@@ -1,78 +1,55 @@
-[![Cards May Cry • Keyblade, Card Break and Blizzard in Traverse Town](screenshots/Cards-May-Cry.png)](https://github.com/dexedrne/Cards-May-Cry/releases/latest)
+# Cards May Cry · Action
 
-# Cards May Cry
+**[Get Action Preview 01](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.1/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.1/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Gameplay captures](screenshots/action) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
 
-**[Get the mod + offline editor](https://github.com/dexedrne/Cards-May-Cry/releases/download/v1.1.0/Cards-May-Cry-GBA-1.1.0.zip)** &nbsp; · &nbsp; [IPS only](https://github.com/dexedrne/Cards-May-Cry/releases/download/v1.1.0/CMC.ips) &nbsp; · &nbsp; [Screenshot pack](https://github.com/dexedrne/Cards-May-Cry/releases/download/v1.1.0/Cards-May-Cry-Screenshots.zip)
+Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**. In Sora's regular encounters, swing directly, roll out of an attack and jump into an air combo. The deck HUD stays off and you can keep attacking without stocking cards, winning a card comparison or reloading.
 
-Cards May Cry changes the way you build a combo in **Kingdom Hearts Chain of Memories for Game Boy Advance**. A low card can give you a quick opener. Three different Keyblades can now stack into Sliding Dash. Play the same hand one card at a time and you get a different fight.
+| Ground strike | Air combo |
+| --- | --- |
+| ![Sora lands a direct strike in Traverse Town](screenshots/action/Strike.png) | ![Aerial combo in mGBA](screenshots/action/Air-combo.png) |
+| **Dodge cancel** | **Heavy finisher** |
+| ![Rolling through a fire attack](screenshots/action/Dodge.png) | ![Finishing a swing as the enemy fades](screenshots/action/Finisher.png) |
 
-## Play on GBA
+## Play
 
-1. Extract the [player kit](https://github.com/dexedrne/Cards-May-Cry/releases/download/v1.1.0/Cards-May-Cry-GBA-1.1.0.zip) and open **Cards May Cry.html** in a desktop browser. It runs offline.
-2. Choose **Open clean .gba** and select your original US copy (32 MiB, B8CE). The editor verifies the file locally.
-3. Click **Save CMC .gba**. Open the new file in mGBA. Keep a separate save and back up your original.
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.1/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser.
+2. Choose a clean 32 MiB US copy of the original GBA game (B8CE). The patcher works offline and saves a new file.
+3. Open **Cards-May-Cry-Action.gba** in mGBA. Back up your original save and use a separate save for this preview.
 
-Already use an IPS patcher? Apply **CMC.ips** once to a clean copy instead. The editor and the IPS produce the same game. The kit contains no ROM or save.
+If you already have a BPS patcher, apply the BPS directly to a clean original instead. Start fresh from the original even if you've played CMC 1.1. Keep full game files and saves private.
 
-## Three hands to try
+## Controls
 
-| Cards | How to play | What happens |
-| --- | --- | --- |
-| **1 → 2 → 3** | Any Keyblades, one at a time | Swing like Three Wishes, Diamond Dust, then One-Winged Angel. |
-| **4 + 5 + 6** | Stack Kingdom Key, Three Wishes and Crabclaw | Total 15. Sliding Dash takes priority if learned. If you only know Blitz, the different printed types can still trigger it. |
-| **7 → 8 → 9** | Three Kingdom Keys, one at a time | Chain Oblivion, Oathkeeper and Olympia attacks. |
+| GBA | Move |
+| --- | --- |
+| D-pad | Move or turn into a strike |
+| **A** | Tap to swing. Hold to chain light attacks into a finisher and start another string. |
+| **R** | Go straight to a heavy finisher, including during a combo. |
+| **L** | Roll on the ground. Press left or right to pick a direction. Cancels a swing from frame 6. |
+| **B** | Jump. From frame 9 of a grounded swing, jump out of it and press A in the air. |
 
-Try the three example buttons in the editor. Compare each swing with the original, then check the sleight below the preview. Uncheck abilities you haven't learned to see how the result changes. The preview doesn't unlock anything in your save.
+Try **A → B → A → R**. Jump as the first swing connects, attack on the way up, then hold R until the finisher starts. A held attack checks for a follow-up after 14 frames, or 22 after a finisher.
 
-### Combat tuning
+## What still uses cards
 
-- Sora and Riku make contact three frames earlier on normal attacks.
-- The first two hits keep enemies close with 55% of the original pushback and 35% of the original hit stop.
-- Finishers get 15% more power and 35% more launch. Friend attacks get 20% more power.
-- The default preset keeps printed values, base CP and zero-card actions intact. The game rounds attack parameters to whole units.
+The introduction teaches the original controls. Map doors and room rewards still use cards. Deck menus remain in the game. Action bypasses the player deck in regular Sora fights, so card spells, items, sleights and healing cards aren't available there. Enemy AI still runs its own actions. The input change excludes Riku, link battles and special encounters flagged for the original battle controls.
 
-## Make your own patch
+This is an early combat preview. Scripted play in mGBA covered a Traverse Town save load, room synthesis, a full fight, its reward and the return to the map. Separate checks covered incoming damage, 31 swings without a reload, roll cancels and air attacks. Story progression, bosses, the full tutorial, Riku and physical hardware are unverified. Keep your main save separate.
 
-Edit base CP for 380 card entries. For Keyblades, set **Use attack from** and **Match sleights as** independently. Place a card in each slot to compare timing, raw power and total CP. The editor suggests low-cost third cards for eight attack sleights.
+**Want the card-based version?** [Classic 1.1](CLASSIC.md) has the original downloadable IPS, combo preview and card editor.
 
-Save your JSON before switching presets. Share JSON to let someone tune your settings, or IPS to share the finished mod. Keep full game files private.
+## Build from source
 
-<details>
-<summary>See the offline card editor</summary>
-
-![The editor comparing a mixed 4, 5, 6 stack against the original game](screenshots/Editor.png)
-
-</details>
-
-## Traverse Town
-
-| Keyblade | Card Break | Blizzard |
-| --- | --- | --- |
-| ![Opening strike](screenshots/01-Keyblade.png) | ![Breaking a Shadow's card](screenshots/02-Card-Break.png) | ![Casting Blizzard](screenshots/03-Blizzard.png) |
-| **Donald** | **Exploration** | **Battle reward** |
-| ![Donald attacks](screenshots/04-Donald.png) | ![Smashing a barrel](screenshots/05-Traverse-Town.png) | ![Tranquil Darkness](screenshots/06-Victory.png) |
-
-Captured in mGBA with the default CMC patch. The opening, first Heartless fight and save reload were tested by scripted emulator input. Later floors, Riku's campaign and physical hardware remain unverified.
-
-## Build and test
-
-Use Node.js 22 or newer and Python 3.10 or newer. No package install is needed. Open [src/com.html](src/com.html) locally to use the editor directly from source.
+Use Node.js 22.2 or newer, Clang with ARM support and GNU Arm Embedded binutils. No package install is required.
 
 ```sh
-# Settings and invalid-input checks without a game
 node src/test_com.js
-
-# Verify IPS output, card behavior and combat changes with your own copy
-node src/test_com.js "/path/to/clean.gba"
-
-# Package the offline editor, IPS, settings, instructions and notices in dist/
-python3 build.py "/path/to/clean.gba"
-
-# Build only an IPS from your custom settings in a new directory
-node src/com.js "/path/to/clean.gba" my-patch my-settings.json
+node action/test.js
+node action/build.js "/path/to/clean.gba"
+node action/test.js "/path/to/clean.gba"
 ```
 
-[Combat logic](src/com.js) · [Editor](src/com-editor.js) · [Tests](src/test_com.js) · [Player guide](PLAY.txt)
+The build writes an offline HTML patcher and BPS patch to `dist/`. [combat.c](action/combat.c) handles inputs, cancels and hit detection. [hooks.s](action/hooks.s) connects those changes to the US game's input, card display and player update routines. [build.js](action/build.js) compiles the Thumb code, checks the destination space and emits only the differences. [test.js](action/test.js) decodes the patch independently and checks its output against the build.
 
 ## Credits
 

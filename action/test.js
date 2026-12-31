@@ -1,0 +1,64 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const {crc32} = require("node:zlib");
+const {build,encode} = require("./build.js");
+
+// Decode BPS independently and verify all three checksums.
+function apply(base,patch) {
+  assert.equal(patch.subarray(0,4).toString(),"BPS1");
+  const end=patch.length-12;
+  assert.equal(patch.readUInt32LE(end),crc32(base));
+  assert.equal(patch.readUInt32LE(end+8),crc32(patch.subarray(0,-4)));
+  let i=4;
+  function number() {
+    let result=0, shift=0;
+    for (;;) {
+      assert(i<end && shift<=28);
+      const n=patch[i++];
+      result+=((n&127)+(shift===0?0:1))*2**shift;
+      if(n>=128) return result;
+      shift+=7;
+    }
+  }
+  assert.equal(number(),base.length);
+  const target=Buffer.alloc(number());
+  assert.equal(number(),0);
+  let pos=0;
+  while (i<end) {
+    const command=number(), length=(command>>>2)+1;
+    assert(pos+length<=target.length);
+    if ((command&3)===0) base.copy(target,pos,pos,pos+length);
+    else {
+      assert.equal(command&3,1);
+      assert(i+length<=end);
+      patch.copy(target,pos,i,i+length);
+      i+=length;
+    }
+    pos+=length;
+  }
+  assert.equal(pos,target.length);
+  assert.equal(crc32(target),patch.readUInt32LE(end+4));
+  return target;
+}
+
+async function test(file) {
+  const a=Buffer.alloc(32768), b=Buffer.from(a);
+  b[0]=1;b[128]=2;b[32767]=3;
+  assert.deepEqual(apply(a,encode(a,b)),b);
+  await assert.rejects(build(a),/B8CE/);
+  if (!file) return;
+  const clean=fs.readFileSync(file);
+  const patched=await build(clean);
+  const patch=fs.readFileSync(__dirname+"/../dist/Cards-May-Cry-Action.bps");
+  assert(apply(clean,patch).equals(patched));
+  await assert.rejects(build(patched),/clean original/);
+  for(const start of [0x19350,0x77e10,0x1e854]){
+    assert.equal(patched.readUInt32LE(start),0x47184b00);
+    const addr=patched.readUInt32LE(start+4);
+    assert((addr&1) && addr>=0x09ff0001 && addr<0x0a000000);
+  }
+  assert(clean.subarray(0xf70ab0,0xf70ab0+450*52).equals(patched.subarray(0xf70ab0,0xf70ab0+450*52)));
+  assert(clean.equals(fs.readFileSync(file)));
+}
+test(process.argv[2]).then(()=>console.log("Action checks passed")).catch(e=>{console.error(e);process.exitCode=1;});

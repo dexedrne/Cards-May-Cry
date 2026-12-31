@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Cards May Cry • Action</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:radial-gradient(ellipse at top right,#57122a,transparent 65%),#110f19;
+color:#fff0dc;max-width:780px;min-height:100vh;padding:8vh 5vw;font:16px/1.55 system-ui,sans-serif}
+h1{font:bold italic clamp(2.8rem,9vw,5.2rem)/1 Georgia,serif;letter-spacing:-.06em;margin:.35em 0}
+em{color:#ff8594}
+small{font:bold 14px monospace;letter-spacing:2px;color:#ffd295}
+section{background:#211c2a;border:1px solid #653d51;padding:20px;margin:26px 0;border-radius:12px}
+button{border:0;padding:14px 18px;font:inherit;font-weight:700;border-radius:6px;background:#ffd295;color:#251121;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible{outline:3px solid white;outline-offset:4px}
+#status{color:#ffceaa;overflow-wrap:anywhere;margin:12px 0 0}
+p{color:#d5ccda}b{color:#ffd295}
+</style>
+<main>
+<small>GBA &nbsp; / &nbsp; ACTION PREVIEW 01</small>
+<h1>Cards <em>May Cry</em></h1>
+<p>Direct controls for Sora's regular battles in Chain of Memories. The tutorial and map doors still use cards.</p>
+<section>
+<button id="pick">Choose clean .gba and patch</button>
+<input type="file" hidden id="rom" accept=".gba">
+<p id="status" role="status">Use a clean 32 MiB US copy (B8CE). Everything runs offline.</p>
+</section>
+<p><b>A</b> &nbsp; Hold for a three-hit string or tap for single swings.<br>
+<b>R</b> &nbsp; Heavy finisher, also available mid-combo.<br>
+<b>L</b> &nbsp; Ground dodge. Steer left or right to roll.<br>
+<b>B</b> &nbsp; Jump or cancel a grounded swing, then press A in the air.</p>
+<p>Use a separate save. Back up your original before playing. Tested in early Traverse Town only. Keep the game file private.</p>
+</main>
+<script>
+"use strict";
+const button=document.querySelector("#pick"), input=document.querySelector("#rom");
+const report=document.querySelector("#status");
+button.onclick=()=>input.click();
+input.onchange=async()=>{
+  const file=input.files[0];
+  input.value="";
+  if(!file) return;
+  button.disabled=true;
+  report.textContent="Checking your game…";
+  try {
+    if (file.size!==33554432) throw Error("Choose a clean 32 MiB US .gba file.");
+    const game=new Uint8Array(await file.arrayBuffer());
+    const digest=await crypto.subtle.digest("SHA-256",game);
+    if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("")!=="SOURCE_DIGEST")
+      throw Error("Use the unmodified US release. The patch cannot be stacked.");
+    // Read only the two commands emitted by build.js for this embedded patch.
+    const data=Uint8Array.from(atob("PATCH_DATA"),c=>c.charCodeAt(0));
+    let i=4,pos=0;
+    function read(){
+      let n=0,scale=1;
+      while(i<data.length-12){
+        const byte=data[i++];
+        n+=(byte&127)*scale;
+        if(byte&128) return n;
+        scale*=128;
+        n+=scale;
+      }
+      throw Error("Incomplete patch");
+    }
+    if(read()!==game.length||read()!==game.length||read()!==0) throw Error("Invalid patch header");
+    while(i<data.length-12){
+      const op=read(), length=(op>>>2)+1;
+      if((op&3)>1||pos+length>game.length) throw Error("Invalid command");
+      if(op&1){game.set(data.subarray(i,i+length),pos);i+=length;}
+      pos+=length;
+    }
+    if(pos!==game.length||i!==data.length-12) throw Error("Incomplete patch");
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([game],{type:"application/octet-stream"}));
+    a.download="Cards-May-Cry-Action.gba";
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    report.textContent="Built Cards-May-Cry-Action.gba. Open the downloaded file in mGBA.";
+  } catch(e){report.textContent=e.message;}
+  finally{button.disabled=false;}
+};
+</script>
+</html>

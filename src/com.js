@@ -219,7 +219,7 @@ const Chain = (() => {
   function serialize(tune) {
     return JSON.stringify(validate(tune), null, 2) + "\n";
   }
-  return {size, controls, presets, sleights, resolve, validate, serialize, open};
+  return {size, digest, controls, presets, sleights, resolve, validate, serialize, open};
 })();
 
 if (typeof module !== "undefined") module.exports = Chain;

@@ -1,0 +1,85 @@
+"use strict";
+// node action/build.js /path/to/clean.gba
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const {execFileSync} = require("node:child_process");
+const {crc32} = require("node:zlib");
+const Chain = require("../src/com.js");
+
+function compile() {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "cmc-"));
+  const run = (name, ...args) => execFileSync(name, args, {cwd, encoding:"utf8"});
+  try {
+    run("clang","-target","arm-none-eabi","-mcpu=arm7tdmi","-mthumb","-Oz","-Wall","-Wextra",
+      "-ffreestanding","-c",path.join(__dirname,"combat.c"),"-o","combat.o");
+    run("arm-none-eabi-as",path.join(__dirname,"hooks.s"),"-o","hooks.o");
+    run("arm-none-eabi-ld","-Ttext=0x09ff0000","-e","input","hooks.o","combat.o","-o","action.elf");
+    run("arm-none-eabi-objcopy","-O","binary","-j",".text","action.elf","action.bin");
+    const symbols = {};
+    for (const row of run("arm-none-eabi-nm","action.elf").split("\n")) {
+      const [addr,type,name] = row.split(" ");
+      if (type === "T") symbols[name] = parseInt(addr,16);
+    }
+    return {symbols, code:fs.readFileSync(path.join(cwd,"action.bin"))};
+  } finally { fs.rmSync(cwd,{recursive:true,force:true}); }
+}
+
+async function build(source) {
+  const game = await Chain.open(source);
+  // Keep the original deck and matching groups in scripted card encounters.
+  const {cards, ...timing} = Chain.presets.CMC;
+  const target = Buffer.from(game.build({...timing,riku:0}).copy);
+  const {symbols,code} = compile();
+  const tail = 0x1ff0000;
+  if (!code.length || code.length > target.length-tail ||
+      !target.subarray(tail,tail+code.length).every(x=>x===255))
+    throw Error("No space for action code");
+  code.copy(target,tail);
+  for (const [name,offset] of Object.entries({input:0x19350,hud:0x77e10,player:0x1e854})) {
+    const address = symbols[name];
+    if (!(address >= 0x09ff0000 && address < 0x09ff0000 + code.length))
+      throw Error("Missing hook " + name);
+    target.writeUInt16LE(0x4b00,offset); // ldr r3, [pc]
+    target.writeUInt16LE(0x4718,offset+2); // bx r3
+    target.writeUInt32LE(address|1,offset+4);
+  }
+  return target;
+}
+
+// BPS SourceRead and TargetRead only. Include just the changed bytes.
+function encode(source,target) {
+  const data = [...Buffer.from("BPS1")];
+  function integer(n) {
+    while (n >= 128) { data.push(n & 127); n = (n >>> 7)-1; }
+    data.push(n | 128);
+  }
+  integer(source.length); integer(target.length); integer(0);
+  for (let i=0; i<target.length;) {
+    const start=i, diff=source[i]!==target[i];
+    while (i<target.length && (source[i]!==target[i])===diff) i++;
+    integer((i-start-1)*4 + Number(diff));
+    if (diff) data.push(...target.subarray(start,i));
+  }
+  function checksum(buf) {
+    const n=crc32(buf);
+    for(let i=0;i<32;i+=8) data.push((n>>>i)&255);
+  }
+  checksum(source); checksum(target); checksum(Buffer.from(data));
+  return Buffer.from(data);
+}
+
+async function main(file) {
+  if (!file || fs.statSync(file).size!==Chain.size) throw Error("Choose a clean 32 MiB US copy");
+  const source=fs.readFileSync(file);
+  const patch=encode(source,await build(source));
+  const html=fs.readFileSync(path.join(__dirname,"patcher.html"),"utf8")
+    .replace("PATCH_DATA",patch.toString("base64"))
+    .replace("SOURCE_DIGEST",Chain.digest);
+  const dir=path.join(__dirname,"../dist");
+  fs.mkdirSync(dir,{recursive:true});
+  fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.bps"),patch);
+  fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.html"),html);
+}
+module.exports={build,encode};
+if (require.main===module) main(process.argv[2]).catch(e=>{console.error(e.message);process.exitCode=1;});
