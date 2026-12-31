@@ -30,6 +30,11 @@ async function build(source) {
   // Keep the original deck and matching groups in scripted card encounters.
   const {cards, ...timing} = Chain.presets.CMC;
   const target = Buffer.from(game.build({...timing,riku:0}).copy);
+  // Sora finisher 8 becomes the rising strike. Keep its low damage and
+  // trade horizontal pushback for a short launch so light attacks can follow it.
+  const rise = 0x13400c + 24 * (12 + 8 * 3 + 2);
+  target.writeUInt32LE(72,rise+4);
+  target.writeUInt32LE(390,rise+8);
   const {symbols,code} = compile();
   const tail = 0x1ff0000;
   if (!code.length || code.length > target.length-tail ||

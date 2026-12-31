@@ -58,6 +58,12 @@ async function test(file) {
     const addr=patched.readUInt32LE(start+4);
     assert((addr&1) && addr>=0x09ff0001 && addr<0x0a000000);
   }
+  // The rising strike checks the hit flag on the frame after slot 0 connects.
+  assert.equal(patched[0x13c294],7);
+  const strike=patched.readUInt32LE(0x13c18c+8*4);
+  assert.equal(strike,38);
+  assert.equal(patched.readUInt32LE(0x13400c+24*strike+4),72);
+  assert.equal(patched.readUInt32LE(0x13400c+24*strike+8),390);
   assert(clean.subarray(0xf70ab0,0xf70ab0+450*52).equals(patched.subarray(0xf70ab0,0xf70ab0+450*52)));
   assert(clean.equals(fs.readFileSync(file)));
 }

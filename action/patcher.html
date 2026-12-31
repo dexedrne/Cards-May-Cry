@@ -19,7 +19,7 @@ button:focus-visible{outline:3px solid white;outline-offset:4px}
 p{color:#d5ccda}b{color:#ffd295}
 </style>
 <main>
-<small>GBA &nbsp; / &nbsp; ACTION PREVIEW 01</small>
+<small>GBA &nbsp; / &nbsp; ACTION PREVIEW 02</small>
 <h1>Cards <em>May Cry</em></h1>
 <p>Direct controls for Sora's regular battles in Chain of Memories. The tutorial and map doors still use cards.</p>
 <section>
@@ -29,6 +29,8 @@ p{color:#d5ccda}b{color:#ffd295}
 </section>
 <p><b>A</b> &nbsp; Hold for a three-hit string or tap for single swings.<br>
 <b>R</b> &nbsp; Heavy finisher, also available mid-combo.<br>
+<b>Up + R</b> &nbsp; Rising strike from the ground. On hit, release R and hold A to follow.<br>
+<b>Down + R</b> &nbsp; Dive into a finisher while airborne.<br>
 <b>L</b> &nbsp; Ground dodge. Steer left or right to roll.<br>
 <b>B</b> &nbsp; Jump or cancel a grounded swing, then press A in the air.</p>
 <p>Use a separate save. Back up your original before playing. Tested in early Traverse Town only. Keep the game file private.</p>
@@ -74,10 +76,10 @@ input.onchange=async()=>{
     if(pos!==game.length||i!==data.length-12) throw Error("Incomplete patch");
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([game],{type:"application/octet-stream"}));
-    a.download="Cards-May-Cry-Action.gba";
+    a.download="Cards-May-Cry-Action-02.gba";
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    report.textContent="Built Cards-May-Cry-Action.gba. Open the downloaded file in mGBA.";
+    report.textContent="Built Cards-May-Cry-Action-02.gba. Open the downloaded file in mGBA.";
   } catch(e){report.textContent=e.message;}
   finally{button.disabled=false;}
 };

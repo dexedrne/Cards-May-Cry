@@ -5,7 +5,37 @@ typedef unsigned int u32;
 #define word(p,n) (*(u32*)((p)+(n)))
 #define half(p,n) (*(u16*)((p)+(n)))
 #define battle (*(u8**)0x02039b84)
-enum { A=1, B=2, Right=16, Left=32, R=256, L=512 };
+enum { A=1, B=2, Right=16, Left=32, Up=64, Down=128, R=256, L=512 };
+enum { Light=1, Rise=8, Heavy=13, Dive=16, Airborne=0x8000 };
+
+static int next_swing(u8 *w, u32 battle_flags) {
+    if (w[0x161]!=2) return 14;
+    // A connected rising strike can lead into an air string sooner.
+    if (w[0x192]==Rise && (battle_flags & Airborne)) return 14;
+    return 22;
+}
+
+static int attack(u16 held, u32 battle_flags) {
+    if (!(held & R)) return Light;
+    if (battle_flags & Airborne) return (held & Down) ? Dive : Heavy;
+    return (held & Up) ? Rise : Heavy;
+}
+
+static void follow_through(u8 *w, u8 *b) {
+    if (word(w,0x38)!=16 || w[0x161]!=2) return;
+    // The native attack sets bit 1 on contact. Wait until the hit has resolved
+    // before committing to the vertical follow-up, so a miss stays grounded.
+    u16 frame=half(w,0x154);
+    if (w[0x192]==Rise && frame==8 && (half(w,0x15a)&2) && !(word(b,0x68)&Airborne)) {
+        word(w,0x150)=-960;
+        word(b,0x68)|=Airborne;
+    }
+    // The first animation frame resets velocity. Let normal gravity and
+    // platform collision finish the descent once the dive starts.
+    if (w[0x192]==Dive && frame>=1 && frame<=6 && (word(b,0x68)&Airborne))
+        word(w,0x150)=1536;
+}
+
 int active(void) {
     u8 *b=battle;
     return b && !(*(u32*)0x02039bb8 & 8) && !(word(b,0x68)&0x4800)
@@ -21,7 +51,7 @@ void control(void) {
     u16 held=*(u16*)0x02034000, tap=*(u16*)0x02034002;
     u16 frame=half(w,0x154);
     // Return to neutral on the jump edge so the native B handler runs this frame.
-    if ((tap & B) && !(word(b,0x68)&0x8000)) {
+    if ((tap & B) && !(word(b,0x68)&Airborne)) {
         if (state==16 && frame>=9) {
             word(p,0x34)=flags&~0x90;
             word(w,0x38)=1;
@@ -29,7 +59,7 @@ void control(void) {
         }
         return;
     }
-    if ((tap & L) && !(word(b,0x68)&0x8000) && (state!=16 || frame>=6)) {
+    if ((tap & L) && !(word(b,0x68)&Airborne) && (state!=16 || frame>=6)) {
         if (held & Left) flags|=4;
         else if (held & Right) flags&=~4;
         word(p,0x34)=flags&~0x90;
@@ -39,7 +69,7 @@ void control(void) {
         return;
     }
     if (!(held & (A|R))) return;
-    if (state==16 && frame < (w[0x161]==2 ? 22 : 14)) return;
+    if (state==16 && frame < next_swing(w,word(b,0x68))) return;
     if (held & Left) flags|=4;
     else if (held & Right) flags&=~4;
     else {
@@ -59,10 +89,11 @@ void control(void) {
     half(w,0x15a)|=0x80;
     // Use Sora's native target tracking, airborne attacks and hit detection.
     ((void(*)(u8*))0x0801e519)(w);
-    if (held & R) w[0x161]=2;
-    w[0x190]=(held & R)?2:0;
+    int move=attack(held,word(b,0x68));
+    if (move!=Light) w[0x161]=2;
+    w[0x190]=(move==Heavy)?2:0;
     w[0x191]=2;
-    w[0x192]=(held & R)?13:1;
+    w[0x192]=move;
 }
 
 // Direct attacks don't win a card comparison. Scope collision ownership to Sora's
@@ -75,6 +106,7 @@ int player(u8 *work) {
     u32 old=word(b,0x68)&owner;
     word(b,0x68)|=owner;
     int result=update_sora(work);
+    follow_through(work,b);
     word(b,0x68)=(word(b,0x68)&~owner)|old;
     return result;
 }
