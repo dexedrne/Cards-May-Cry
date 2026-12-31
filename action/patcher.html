@@ -7,81 +7,146 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0 auto;background:radial-gradient(ellipse at top right,#57122a,transparent 65%),#110f19;
-color:#fff0dc;max-width:780px;min-height:100vh;padding:8vh 5vw;font:16px/1.55 system-ui,sans-serif}
-h1{font:bold italic clamp(2.8rem,9vw,5.2rem)/1 Georgia,serif;letter-spacing:-.06em;margin:.35em 0}
+color:#fff0dc;max-width:900px;min-height:100vh;padding:5vh clamp(16px,5vw,54px);font:16px/1.55 system-ui,sans-serif}
+h1{font:bold italic clamp(2.8rem,9vw,5.2rem)/1 Georgia,serif;letter-spacing:-.06em;margin:.3em 0}
 em{color:#ff8594}
 small{font:bold 14px monospace;letter-spacing:2px;color:#ffd295}
-section{background:#211c2a;border:1px solid #653d51;padding:20px;margin:26px 0;border-radius:12px}
-button{border:0;padding:14px 18px;font:inherit;font-weight:700;border-radius:6px;background:#ffd295;color:#251121;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}
-button:focus-visible{outline:3px solid white;outline-offset:4px}
-#status{color:#ffceaa;overflow-wrap:anywhere;margin:12px 0 0}
-p{color:#d5ccda}b{color:#ffd295}
+section{background:#211c2a;border:1px solid #653d51;padding:clamp(14px,3vw,24px);margin:24px 0;border-radius:12px}
+button,select{border:1px solid #85637a;border-radius:7px;font:inherit;cursor:pointer;color:inherit;background:#392737;padding:11px 14px}
+button{font-weight:700}
+#pick{background:#ffd295;color:#251121;border-color:#ffd295}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid white;outline-offset:4px}
+#status{color:#ffceaa;overflow-wrap:anywhere;margin:14px 0 0}
+p,dd{color:#d5ccda}b,dt{color:#ffd295}
+label,dt{font-weight:700}
+select{width:100%;margin-top:6px;background:#15111c}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>*{flex:auto}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px}
+dd{margin:0}
 </style>
 <main>
-<small>GBA &nbsp; / &nbsp; ACTION PREVIEW 02</small>
+<small>GBA &nbsp; / &nbsp; ACTION PREVIEW 03</small>
 <h1>Cards <em>May Cry</em></h1>
-<p>Direct controls for Sora's regular battles in Chain of Memories. The tutorial and map doors still use cards.</p>
+<p>Roll through a target, release the D-pad, then tap <b>R</b> to strike back. Land the counter to recover HP.</p>
 <section>
-<button id="pick">Choose clean .gba and patch</button>
+<div class="row">
+<label>Roll follow-up window
+<select id="timing">
+<option value="standard">Standard · frames 10–30</option>
+<option value="wide">Wide · frames 8–35</option>
+<option value="tight">Tight · frames 15–23</option>
+</select></label>
+<label>HP per counter hit
+<select id="heal">
+<option value="1">1/16 of max HP</option>
+<option value="2">1/8 of max HP</option>
+<option value="0">Off</option>
+</select></label>
+</div>
+<p>Use a clean 32 MiB US copy of Chain of Memories (B8CE). The file stays in this browser tab.</p>
+<div class="row">
+<button id="pick">Open clean .gba</button>
 <input type="file" hidden id="rom" accept=".gba">
-<p id="status" role="status">Use a clean 32 MiB US copy (B8CE). Everything runs offline.</p>
+<button id="game" disabled>Save local game</button>
+<button id="share" disabled>Save BPS patch</button>
+</div>
+<p id="status" role="status">Share the BPS patch. Keep your game and save private.</p>
 </section>
-<p><b>A</b> &nbsp; Hold for a three-hit string or tap for single swings.<br>
-<b>R</b> &nbsp; Heavy finisher, also available mid-combo.<br>
-<b>Up + R</b> &nbsp; Rising strike from the ground. On hit, release R and hold A to follow.<br>
-<b>Down + R</b> &nbsp; Dive into a finisher while airborne.<br>
-<b>L</b> &nbsp; Ground dodge. Steer left or right to roll.<br>
-<b>B</b> &nbsp; Jump or cancel a grounded swing, then press A in the air.</p>
-<p>Use a separate save. Back up your original before playing. Tested in early Traverse Town only. Keep the game file private.</p>
+<dl>
+<dt>A</dt><dd>Tap to swing or hold for a three-hit string.</dd>
+<dt>R</dt><dd>Heavy finisher, also available mid-combo.</dd>
+<dt>Up + R</dt><dd>Rising strike. On hit, release R and hold A to follow.</dd>
+<dt>Down + R</dt><dd>Dive into a finisher in the air.</dd>
+<dt>L</dt><dd>Roll on the ground. Steer left or right.</dd>
+<dt>L → A / R</dt><dd>Tap A during the roll to attack forward, or R to turn back and counter. Hold left or right to aim either attack.</dd>
+<dt>B</dt><dd>Jump or cancel a grounded swing. Press A in the air.</dd>
+</dl>
+<p>For Sora's regular battles. The tutorial and map doors still use cards. Tested in early Traverse Town only. Use a separate save.</p>
 </main>
 <script>
 "use strict";
-const button=document.querySelector("#pick"), input=document.querySelector("#rom");
-const report=document.querySelector("#status");
-button.onclick=()=>input.click();
-input.onchange=async()=>{
-  const file=input.files[0];
-  input.value="";
+const $=id=>document.getElementById(id);
+const timing={standard:[10,30],wide:[8,35],tight:[15,23]};
+const settingsOffset=SETTINGS_OFFSET;
+let clean,patched;
+
+const table=Uint32Array.from({length:256},(_,x)=>{
+  for(let i=0;i<8;i++) x=(x>>>1)^((x&1)?0xedb88320:0);
+  return x;
+});
+function crc32(bytes){
+  let crc=-1;
+  for(let i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&255]^(crc>>>8);
+  return (~crc)>>>0;
+}
+ENCODE_BPS
+
+// Only SourceRead and TargetRead occur in our embedded patch.
+function apply(source){
+  const data=Uint8Array.from(atob("PATCH_DATA"),c=>c.charCodeAt(0));
+  const footer=new DataView(data.buffer,data.length-12);
+  const game=source.slice();
+  let i=4,pos=0;
+  function read(){
+    let n=0,scale=1;
+    while(i<data.length-12){
+      const byte=data[i++];
+      n+=(byte&127)*scale;
+      if(byte&128) return n;
+      scale*=128;
+      n+=scale;
+    }
+    throw Error("Incomplete patch");
+  }
+  if(crc32(data.subarray(0,-4))!==footer.getUint32(8,true) ||
+     read()!==game.length||read()!==game.length||read()!==0) throw Error("Invalid embedded patch");
+  while(i<data.length-12){
+    const op=read(), length=(op>>>2)+1;
+    if((op&3)>1||pos+length>game.length) throw Error("Invalid command");
+    if(op&1){game.set(data.subarray(i,i+length),pos);i+=length;}
+    pos+=length;
+  }
+  if(pos!==game.length||i!==data.length-12||crc32(game)!==footer.getUint32(4,true))
+    throw Error("Incomplete patch");
+  return game;
+}
+$("pick").onclick=()=>$("rom").click();
+$("rom").onchange=async()=>{
+  const file=$("rom").files[0];
+  $("rom").value="";
   if(!file) return;
-  button.disabled=true;
-  report.textContent="Checking your game…";
+  $("pick").disabled=$("game").disabled=$("share").disabled=true;
+  clean=patched=null;
+  $("status").textContent="Checking your game…";
   try {
-    if (file.size!==33554432) throw Error("Choose a clean 32 MiB US .gba file.");
-    const game=new Uint8Array(await file.arrayBuffer());
-    const digest=await crypto.subtle.digest("SHA-256",game);
+    if(file.size!==33554432) throw Error("Choose a clean 32 MiB US .gba file.");
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    const digest=await crypto.subtle.digest("SHA-256",bytes);
     if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("")!=="SOURCE_DIGEST")
       throw Error("Use the unmodified US release. The patch cannot be stacked.");
-    // Read only the two commands emitted by build.js for this embedded patch.
-    const data=Uint8Array.from(atob("PATCH_DATA"),c=>c.charCodeAt(0));
-    let i=4,pos=0;
-    function read(){
-      let n=0,scale=1;
-      while(i<data.length-12){
-        const byte=data[i++];
-        n+=(byte&127)*scale;
-        if(byte&128) return n;
-        scale*=128;
-        n+=scale;
-      }
-      throw Error("Incomplete patch");
-    }
-    if(read()!==game.length||read()!==game.length||read()!==0) throw Error("Invalid patch header");
-    while(i<data.length-12){
-      const op=read(), length=(op>>>2)+1;
-      if((op&3)>1||pos+length>game.length) throw Error("Invalid command");
-      if(op&1){game.set(data.subarray(i,i+length),pos);i+=length;}
-      pos+=length;
-    }
-    if(pos!==game.length||i!==data.length-12) throw Error("Incomplete patch");
-    const a=document.createElement("a");
-    a.href=URL.createObjectURL(new Blob([game],{type:"application/octet-stream"}));
-    a.download="Cards-May-Cry-Action-02.gba";
-    a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    report.textContent="Built Cards-May-Cry-Action-02.gba. Open the downloaded file in mGBA.";
-  } catch(e){report.textContent=e.message;}
-  finally{button.disabled=false;}
+    patched=apply(bytes);
+    clean=bytes;
+    $("game").disabled=$("share").disabled=false;
+    $("status").textContent="Verified. Choose your settings and save a game or patch.";
+  } catch(e){$("status").textContent=e.message;}
+  finally{$("pick").disabled=false;}
 };
+function save(ext){
+  const windowName=$("timing").value, heal=Number($("heal").value);
+  if(!Object.hasOwn(timing,windowName)||![0,1,2].includes(heal)) return;
+  patched.set([...timing[windowName],heal],settingsOffset);
+  const suffix=windowName==="standard"&&heal===1?"":"-"+windowName+"-hp"+heal;
+  const a=document.createElement("a");
+  const bytes=ext==="bps"?encode(clean,patched):patched;
+  a.href=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
+  a.download="Cards-May-Cry-Action-03"+suffix+"."+ext;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  $("status").textContent="Built "+a.download;
+}
+$("game").onclick=()=>save("gba");
+$("share").onclick=()=>save("bps");
 </script>
 </html>

@@ -1,8 +1,10 @@
 # Cards May Cry · Action
 
-**[Get Action Preview 02](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.2/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.2/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Gameplay captures](screenshots/action) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
+**[Get Action Preview 03](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.3/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.3/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Combat video](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.3/Cards-May-Cry-Counter.mp4) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
 
 Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**. In Sora's regular encounters, swing directly, roll out of an attack and jump into an air combo. The deck HUD stays off and you can keep attacking without stocking cards, winning a card comparison or reloading.
+
+**New in Preview 03** · Roll through an enemy with **L**, release the D-pad and tap **R** halfway through the roll. Sora turns back to counter. A hit restores a little HP. Tap **A** instead to start a forward combo.
 
 | Ground strike | Air combo |
 | --- | --- |
@@ -12,11 +14,11 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 ## Play
 
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.2/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser.
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.3/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser.
 2. Choose a clean 32 MiB US copy of the original GBA game (B8CE). The patcher works offline and saves a new file.
-3. Open **Cards-May-Cry-Action-02.gba** in mGBA. Back up your original save and use a separate save for this preview.
+3. Click **Save local game**. Open **Cards-May-Cry-Action-03.gba** in mGBA. Custom settings add a suffix to the filename. Back up your original save and use a separate save for this preview.
 
-If you already have a BPS patcher, apply the BPS directly to a clean original instead. Start fresh from the original even if you've played CMC 1.1. Keep full game files and saves private.
+If you already have a BPS patcher, apply the BPS directly to a clean original instead. Start fresh from the original even if you've played an earlier version. Keep full game files and saves private.
 
 ## Controls
 
@@ -28,17 +30,33 @@ If you already have a BPS patcher, apply the BPS directly to a clean original in
 | **Up + R** | Rising strike. A hit carries Sora upward. A miss keeps him grounded. |
 | **Down + R** | Dive into a finisher while airborne. |
 | **L** | Roll on the ground. Press left or right to pick a direction. Cancels a swing from frame 6. |
+| **L → A** | Tap A during the roll to start a light string in the direction of travel. |
+| **L → R** | Tap R during the roll to turn back and counter. A hit can restore HP. |
 | **B** | Jump. From frame 9 of a grounded swing, jump out of it and press A in the air. |
 
 Try **Up + R → A → Down + R**. Start close to the target. As the first hit lands, release Up and R and hold A. When the next hit connects, hold Down and R to descend. The rising strike lets you follow up at frame 14 if you connect.
 
 For a jump cancel, try **A → B → A → R**. Jump as the first swing connects, attack on the way up, then hold R until the finisher starts. A held attack checks for a follow-up after 14 frames, or 22 after a regular finisher.
 
+## Tune the roll
+
+A roll follow-up takes a **new press**. Hold left or right to aim either attack. If you press outside the window, Sora finishes rolling. Holding A or R can still start a normal attack afterward.
+
+| Timing | Accepted roll frames |
+| --- | --- |
+| Standard | 10–30 |
+| Wide | 8–35 |
+| Tight | 15–23 |
+
+The default counter restores 1/16 of maximum HP, rounded up, once per connected counter. You can double the reward or turn it off. At 80 maximum HP, a counter from 73 restores 5 HP with the default settings. Another hit caps you at 80. Missing gives no HP.
+
+Change either setting in the offline patcher, then click **Save BPS patch** to share your version. The standalone BPS on the release page uses Standard timing and 1/16 recovery.
+
 ## What still uses cards
 
 The introduction teaches the original controls. Map doors and room rewards still use cards. Deck menus remain in the game. Action bypasses the player deck in regular Sora fights, so card spells, items, sleights and healing cards aren't available there. Enemy AI still runs its own actions. The input change excludes Riku, link battles and special encounters flagged for the original battle controls.
 
-This is an early combat preview. Scripted play in mGBA covered a Traverse Town save load, room synthesis, a full fight, its reward and the return to the map. The rising strike, air follow-up and dive were tested together in mGBA. Preview 01 also passed checks for incoming damage, 31 swings without a reload, roll cancels and air attacks. Story progression, bosses, the full tutorial, Riku and physical hardware are unverified. Keep your main save separate.
+This is an early combat preview. Scripted play in mGBA covered a Traverse Town save load, room synthesis, a full fight, its reward and the return to the map. Preview 03 tests covered hits, misses, both roll follow-ups and all three windows. The [silent gameplay clip](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.3/Cards-May-Cry-Counter.mp4) shows two counters in one fight. Preview 01 also passed checks for incoming damage, 31 swings without a reload, roll cancels and air attacks. Story progression, bosses, the full tutorial, Riku and physical hardware are unverified. Keep your main save separate.
 
 **Want the card-based version?** [Classic 1.1](CLASSIC.md) has the original downloadable IPS, combo preview and card editor.
 
@@ -49,7 +67,8 @@ Use Node.js 22.2 or newer, Clang with ARM support and GNU Arm Embedded binutils.
 ```sh
 node src/test_com.js
 node action/test.js
-clang -O2 action/test_moves.c -o /tmp/cmc-moves && /tmp/cmc-moves
+mkdir -p dist
+clang -O2 action/test_moves.c -o dist/test_moves && dist/test_moves
 node action/build.js "/path/to/clean.gba"
 node action/test.js "/path/to/clean.gba"
 ```

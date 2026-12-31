@@ -41,4 +41,8 @@ update_sora:
     ldr r3,=0x0801e85d
     bx r3
 .ltorg
+@ The offline patcher edits only these three tuning bytes after applying the BPS.
+.global roll_settings
+roll_settings:
+    .byte 10,30,1
 .section .note.GNU-stack,"",%progbits

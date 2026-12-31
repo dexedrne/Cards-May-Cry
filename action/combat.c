@@ -6,7 +6,7 @@ typedef unsigned int u32;
 #define half(p,n) (*(u16*)((p)+(n)))
 #define battle (*(u8**)0x02039b84)
 enum { A=1, B=2, Right=16, Left=32, Up=64, Down=128, R=256, L=512 };
-enum { Light=1, Rise=8, Heavy=13, Dive=16, Airborne=0x8000 };
+enum { Light=1, Rise=8, Counter=12, Heavy=13, Dive=16, Airborne=0x8000 };
 
 static int next_swing(u8 *w, u32 battle_flags) {
     if (w[0x161]!=2) return 14;
@@ -21,12 +21,31 @@ static int attack(u16 held, u32 battle_flags) {
     return (held & Up) ? Rise : Heavy;
 }
 
-static void follow_through(u8 *w, u8 *b) {
+// First frame, last frame, healing in sixteenths of maximum HP.
+extern const u8 roll_settings[3];
+
+// Only a fresh press during the middle of the roll can interrupt it.
+static int roll_attack(u16 frame, u16 tap) {
+    if (frame<roll_settings[0] || frame>roll_settings[1]) return 0;
+    return (tap & R) ? Counter : (tap & A) ? Light : 0;
+}
+
+static void recover(u8 *p) {
+    int hp=(short)half(p,0x2c), max=(short)half(p,0x2e);
+    if (hp<=0 || hp>=max) return;
+    int gain=(max*roll_settings[2]+15)>>4;
+    half(p,0x2c)=(hp+gain>max) ? max : hp+gain;
+}
+
+static void follow_through(u8 *w, u8 *b, u16 previous) {
     if (word(w,0x38)!=16 || w[0x161]!=2) return;
     // The native attack sets bit 1 on contact. Wait until the hit has resolved
     // before committing to the vertical follow-up, so a miss stays grounded.
     u16 frame=half(w,0x154);
-    if (w[0x192]==Rise && frame==8 && (half(w,0x15a)&2) && !(word(b,0x68)&Airborne)) {
+    // Pay once on the contact edge, even when hit stop repeats frame 8.
+    int contact=previous==7 && frame==8 && (half(w,0x15a)&2);
+    if (contact && w[0x192]==Counter) recover(w+0x40);
+    if (w[0x192]==Rise && contact && !(word(b,0x68)&Airborne)) {
         word(w,0x150)=-960;
         word(b,0x68)|=Airborne;
     }
@@ -47,11 +66,21 @@ void control(void) {
     if (!p || (word(b,0x68)&0x01800000) || (word(b,0x6c)&0x200000)) return;
     u8 *w=p-0x40;
     u32 state=word(w,0x38), flags=word(p,0x34);
-    if ((flags&0x202) || (state!=1 && state!=3 && state!=16)) return;
+    if (flags&2) return;
     u16 held=*(u16*)0x02034000, tap=*(u16*)0x02034002;
     u16 frame=half(w,0x154);
+    int from_roll=0;
+    if (state==30) {
+        from_roll=roll_attack(frame,tap);
+        if (!from_roll) return;
+        // End the roll's collision protection before entering an attack.
+        ((void(*)(u8*))0x0801dc5d)(w);
+        flags&=~0x280;
+        word(b,0x6c)|=0x400;
+        if (from_roll==Counter && !(held & (Left|Right))) flags^=4;
+    } else if ((flags&0x200) || (state!=1 && state!=3 && state!=16)) return;
     // Return to neutral on the jump edge so the native B handler runs this frame.
-    if ((tap & B) && !(word(b,0x68)&Airborne)) {
+    if (!from_roll && (tap & B) && !(word(b,0x68)&Airborne)) {
         if (state==16 && frame>=9) {
             word(p,0x34)=flags&~0x90;
             word(w,0x38)=1;
@@ -59,7 +88,7 @@ void control(void) {
         }
         return;
     }
-    if ((tap & L) && !(word(b,0x68)&Airborne) && (state!=16 || frame>=6)) {
+    if (!from_roll && (tap & L) && !(word(b,0x68)&Airborne) && (state!=16 || frame>=6)) {
         if (held & Left) flags|=4;
         else if (held & Right) flags&=~4;
         word(p,0x34)=flags&~0x90;
@@ -72,7 +101,7 @@ void control(void) {
     if (state==16 && frame < next_swing(w,word(b,0x68))) return;
     if (held & Left) flags|=4;
     else if (held & Right) flags&=~4;
-    else {
+    else if (!from_roll) {
         u8 *target=*(u8**)(b+0x78);
         if(target) {
             if ((int)word(target,4)<(int)word(p,4)) flags|=4;
@@ -89,7 +118,7 @@ void control(void) {
     half(w,0x15a)|=0x80;
     // Use Sora's native target tracking, airborne attacks and hit detection.
     ((void(*)(u8*))0x0801e519)(w);
-    int move=attack(held,word(b,0x68));
+    int move=from_roll ? from_roll : attack(held,word(b,0x68));
     if (move!=Light) w[0x161]=2;
     w[0x190]=(move==Heavy)?2:0;
     w[0x191]=2;
@@ -105,8 +134,9 @@ int player(u8 *work) {
     const u32 owner=0x20000000;
     u32 old=word(b,0x68)&owner;
     word(b,0x68)|=owner;
+    u16 previous=half(work,0x154);
     int result=update_sora(work);
-    follow_through(work,b);
+    follow_through(work,b,previous);
     word(b,0x68)=(word(b,0x68)&~owner)|old;
     return result;
 }

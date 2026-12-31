@@ -25,7 +25,7 @@ function compile() {
   } finally { fs.rmSync(cwd,{recursive:true,force:true}); }
 }
 
-async function build(source) {
+async function assemble(source) {
   const game = await Chain.open(source);
   // Keep the original deck and matching groups in scripted card encounters.
   const {cards, ...timing} = Chain.presets.CMC;
@@ -49,12 +49,20 @@ async function build(source) {
     target.writeUInt16LE(0x4718,offset+2); // bx r3
     target.writeUInt32LE(address|1,offset+4);
   }
-  return target;
+  const settingsOffset=symbols.roll_settings-0x08000000;
+  if (!(settingsOffset>=tail && settingsOffset+3<=tail+code.length) ||
+      !target.subarray(settingsOffset,settingsOffset+3).equals(Buffer.from([10,30,1])))
+    throw Error("Missing roll settings");
+  return {target,settingsOffset};
+}
+
+async function build(source) {
+  return (await assemble(source)).target;
 }
 
 // BPS SourceRead and TargetRead only. Include just the changed bytes.
 function encode(source,target) {
-  const data = [...Buffer.from("BPS1")];
+  const data = [66,80,83,49]; // BPS1
   function integer(n) {
     while (n >= 128) { data.push(n & 127); n = (n >>> 7)-1; }
     data.push(n | 128);
@@ -70,21 +78,24 @@ function encode(source,target) {
     const n=crc32(buf);
     for(let i=0;i<32;i+=8) data.push((n>>>i)&255);
   }
-  checksum(source); checksum(target); checksum(Buffer.from(data));
-  return Buffer.from(data);
+  checksum(source); checksum(target); checksum(Uint8Array.from(data));
+  return Uint8Array.from(data);
 }
 
 async function main(file) {
   if (!file || fs.statSync(file).size!==Chain.size) throw Error("Choose a clean 32 MiB US copy");
   const source=fs.readFileSync(file);
-  const patch=encode(source,await build(source));
+  const {target,settingsOffset}=await assemble(source);
+  const patch=Buffer.from(encode(source,target));
   const html=fs.readFileSync(path.join(__dirname,"patcher.html"),"utf8")
     .replace("PATCH_DATA",patch.toString("base64"))
-    .replace("SOURCE_DIGEST",Chain.digest);
+    .replace("SOURCE_DIGEST",Chain.digest)
+    .replace("SETTINGS_OFFSET",String(settingsOffset))
+    .replace("ENCODE_BPS",()=>encode.toString());
   const dir=path.join(__dirname,"../dist");
   fs.mkdirSync(dir,{recursive:true});
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.bps"),patch);
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.html"),html);
 }
-module.exports={build,encode};
+module.exports={build,encode:(a,b)=>Buffer.from(encode(a,b))};
 if (require.main===module) main(process.argv[2]).catch(e=>{console.error(e.message);process.exitCode=1;});
