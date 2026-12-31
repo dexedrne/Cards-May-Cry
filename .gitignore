@@ -1,0 +1,7 @@
+*.[gG][bB][aA]
+*.srm
+*.sav
+*.state*
+*.zip
+dist/
+node_modules/
