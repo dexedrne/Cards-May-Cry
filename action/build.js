@@ -7,7 +7,26 @@ const {execFileSync} = require("node:child_process");
 const {crc32} = require("node:zlib");
 const Chain = require("../src/com.js");
 
+// An optional decomp checkout verifies the ABI and the US task callbacks.
+// Use the original ARM data alignment for the headers only.
+function checkLayout(root) {
+  const dir=path.resolve(root);
+  const names=new Map();
+  for(const row of fs.readFileSync(path.join(dir,"config/us/named_funcs.cfg"),"utf8").split(/\r?\n/)) {
+    const [kind,address,name]=row.trim().split(/\s+/);
+    if(kind==="thumb_func") names.set(name,Number(address));
+  }
+  for(const [id,address] of [[0,0x0801e098],[1,0x0801e854],[3,0x080273b8]]) {
+    if (names.get("task_btl_sora_"+id)!==address)
+      throw Error("Unexpected US Sora task address for callback "+id);
+  }
+  execFileSync("clang",["--target=arm-none-eabi","-mcpu=arm7tdmi","-mthumb","-mabi=apcs-gnu",
+    "-DVERSION_US","-isystem",path.join(dir,"include"),"-isystem",path.join(dir,"tools/agbcc/include"),
+    "-fsyntax-only",path.join(__dirname,"check_layout.c")]);
+}
+
 function compile() {
+  if(process.env.KHCOM_DIR) checkLayout(process.env.KHCOM_DIR);
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "cmc-"));
   const run = (name, ...args) => execFileSync(name, args, {cwd, encoding:"utf8"});
   try {
@@ -95,6 +114,7 @@ async function main(file) {
   if (!file || fs.statSync(file).size!==Chain.size) throw Error("Choose a clean 32 MiB US copy");
   const source=fs.readFileSync(file);
   const {target,settingsOffset}=await assemble(source);
+  const previous=require("./apply.js")(source,fs.readFileSync(path.join(__dirname,"fixtures/Preview04.bps")));
   const patch=Buffer.from(encode(source,target));
   const html=fs.readFileSync(path.join(__dirname,"patcher.html"),"utf8")
     .replace("PATCH_DATA",patch.toString("base64"))
@@ -105,6 +125,9 @@ async function main(file) {
   fs.mkdirSync(dir,{recursive:true});
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.bps"),patch);
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.html"),html);
+  fs.writeFileSync(path.join(dir,"Upgrade04.bps"),encode(previous,target));
+  const digest=require("node:crypto").createHash("sha256").update(target).digest("hex");
+  fs.writeFileSync(path.join(dir,"target.sha256"),digest+"\n");
 }
 module.exports={build,encode:(a,b)=>Buffer.from(encode(a,b))};
 if (require.main===module) main(process.argv[2]).catch(e=>{console.error(e.message);process.exitCode=1;});

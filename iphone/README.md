@@ -1,17 +1,34 @@
 # Cards May Cry for iPhone
 
-Play Action Preview 04 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
+Play Action Preview 05 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.4/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
-2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. The standard Action 04 output from the release patch also works. Earlier patches, custom timings and ZIP archives won't load.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.5/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 and 05 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
 4. Finish the card lesson normally. In a Sora fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** to spend your Style. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
 
 <img src="../screenshots/action/iPhone.png" width="270" alt="Cards May Cry game import screen in the iPhone 17 Pro simulator">
 
-[Apple simulator launch check](https://github.com/dexedrne/Cards-May-Cry/actions/runs/53060912607) · The app launched to this screen without a game. Emulator gameplay was tested separately on Linux. Signing and play on a physical iPhone are unverified.
+[Apple simulator launch check](https://github.com/dexedrne/Cards-May-Cry/actions/runs/53086174100) · The app launched to this screen without a game. Emulator gameplay was tested separately on Linux. Signing and play on a physical iPhone are unverified.
 
-## Saves
+## Physical controllers
+
+Connect a controller with an extended gamepad layout before or during play. The first connected compatible pad works alongside touch input. Quick touch presses are held until the next emulated frame.
+
+| Button position | Action |
+| --- | --- |
+| Left stick or D-pad | Move |
+| Bottom / right face | Attack / jump or air step |
+| Left / top face | Heavy / roll |
+| Left / right shoulder | Roll / heavy. Press both for Drive. |
+| Left / right trigger | Up + R / Down + R |
+| Menu / Options | Start / Select |
+
+Try **left trigger → bottom → right → bottom → right trigger**. Press the right face button as the air attack connects. Use Pause on screen to return to the app menu.
+
+## Upgrading and saves
+
+Back up your save before updating. Installing over Preview 04 with the same app identity lets the app upgrade the standard cached game on launch. It checks the result before replacing its private copy. If your signing tool creates a separate app, import your game and move a copy of your save manually.
 
 Use the game's save points. Pause and switching apps stop play and flush battery memory. Returning to the title, closing the app or losing power can discard progress since your last save point.
 
@@ -27,7 +44,14 @@ bash iphone/prepare.sh
 open iphone/CardsMayCry.xcodeproj
 ```
 
-Choose your signing team, use an available bundle identifier and run on an iPhone. For the unsigned package run `bash iphone/build.sh`. It writes `iphone/build/Cards-May-Cry.ipa`. The checked-in BPS is the standard release patch. To update it after rebuilding the [GBA patch](../README.md#build-from-source), copy the new BPS to `iphone/Action.bps` and put the matching patched game's SHA-256 digest in `iphone/target.sha256`. Never commit a game or save.
+Choose your signing team, use an available bundle identifier and run on an iPhone. For the unsigned package run `bash iphone/build.sh`. It writes `iphone/build/Cards-May-Cry.ipa`. The checked-in BPS is the standard release patch. To update it after rebuilding the [GBA patch](../README.md#build-from-source), copy the three matching outputs together.
+
+```sh
+cp dist/Cards-May-Cry-Action.bps iphone/Action.bps
+cp dist/Upgrade04.bps dist/target.sha256 iphone/
+```
+
+Never commit a game or save.
 
 The player uses [mGBA](https://github.com/mgba-emu/mgba/tree/d93e4449b8b2ed334e70bd1eb629d3a4484851cb) under MPL 2.0. [core.sh](core.sh) verifies the source download, sets the deployment target and builds its GBA libretro port as a static library. The app includes Notices.txt with the licenses, source link and libretro header notice.
 
@@ -38,5 +62,5 @@ Run from `iphone/` with CMake, a C compiler and your own patched game. The test 
 ```sh
 bash core.sh build
 cc -O2 -Ibuild/mg/src/platform/libretro Engine.c test_engine.c build/out/mgba_libretro.a -lm -o build/test_engine
-build/test_engine /path/to/Cards-May-Cry-Action-04.gba
+build/test_engine /path/to/Cards-May-Cry-Action-05.gba
 ```
