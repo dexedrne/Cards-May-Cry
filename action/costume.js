@@ -24,6 +24,29 @@ function heads(file) {
     if(r>238 && g>185) return 15;
     return r>175 ? 11 : 10;
   }
+  // Native-size swept bangs for the two forward angles.
+  const fringe=[
+    [
+      ".......9...9......",
+      "......9b9.9b9.....",
+      "...999bba9bba99...",
+      "...9b88bbbb8bb9...",
+      "..99abbbbbaabb99..",
+      ".9bbaaaab888bbb99.",
+      "99bb88bbbbbaabbb9.",
+      "9abbbbaabbbbaabbb9"
+    ],
+    [
+      "...9...99.........",
+      "..9b999b99........",
+      "..9bb9b8bb999.....",
+      "999b88bbbabb99....",
+      "9bbaabbb888bbb99..",
+      "99b88bbaabbbbbbb9.",
+      ".9bbbb88bbbabbbbb9",
+      "99abbbbaab88bbbb99"
+    ]
+  ];
   return [[90,295],[374,585],[675,874],[957,1153],[1240,1447]].map(([l,r],pose)=>{
     const out=[];
     for(let y=0;y<18;y++) for(let x=0;x<18;x++) {
@@ -31,11 +54,9 @@ function heads(file) {
       const samples=[[0,0],[2,1],[-2,1],[0,-2],[1,2]].map(([dx,dy])=>color(a+dx,b+dy));
       out.push(samples.sort((a,b)=>samples.filter(c=>c===b).length-samples.filter(c=>c===a).length)[0]);
     }
-    // Retain a one-pixel iris when downsampling the profile.
-    if(pose===2) {
-      out[12*18+4]=14;
-      out[13*18+4]=14;
-      out[13*18+3]=15;
+    if(fringe[pose]) {
+      assert(fringe[pose].every(row=>/^[.89ab]{18}$/.test(row)));
+      for(const [i,c] of [...fringe[pose].join("")].entries()) out[i]=c==="."?0:parseInt(c,16);
     }
     return out;
   });
@@ -153,19 +174,50 @@ function portraits(source,target) {
 }
 
 // The HP gauge uses the player's 16 colors and three independent sprite frames.
-// Quantize the evenly spaced portraits into the central 32x32 tile blocks.
+// Use the first portrait for the shared outline in the 32x32 tile blocks.
 function hud(source,target) {
   const raw=execFileSync("magick",["png:"+path.join(__dirname,"../art/Hud.png"),"-depth","8","rgb:-"],{maxBuffer:5e6});
   assert.equal(raw.length,2172*724*3);
   const start=0xb20d20,end=start+1742;
   const {frames,at}=records(source,start,3,3);
-  // Pixel hints for the 28x25 visible area. Keep eyelids, the iris and
-  // mouth legible when a line falls between two sample rows.
+  // One stable hairline around three 10x9 expressions. At this scale
+  // sampling each head independently makes the spikes jump on hit.
   const features=[
-    ["..aa..a..",".999..99.","f1ef.df1.", "dfe.ddfe.", ".....c...", "......a..", "..aaac..."],
-    ["..a...a..","...9..9..","999..d99.", ".....c...", "..2222...", "..fff3...", "..3333..."],
-    ["..2...2..","..22..22.","9111.211.", "33333333.", ".....c...", ".........", "..aaa...."]
+    [
+      "..bccaa.b.",
+      ".c999db99.",
+      "cdff1ddf1.",
+      "ddfeeddfe.",
+      "ddddddcdd.",
+      "dddddddad.",
+      "ddcaaacdd.",
+      "cddddddd..",
+      "accaadd..."
+    ],
+    [
+      "..bccaa.b.",
+      ".c9ccdb9c.",
+      "cdc99dd99.",
+      "d99dddcdd.",
+      "dddddddad.",
+      "dddcaacdd.",
+      "ddafff3ad.",
+      "cddcaacd..",
+      "accaadd..."
+    ],
+    [
+      "..bccaa.b.",
+      ".ca22ab2a.",
+      "c33333333.",
+      "c9113d319.",
+      "dd33ddcdd.",
+      "dddddddad.",
+      "dddcaacdd.",
+      "cddddddd..",
+      "accaadd..."
+    ]
   ];
+  assert(features.every(rows=>rows.length===9 && rows.every(row=>/^[.1-9a-f]{10}$/.test(row))));
   const pick=(x,y)=>{
     const i=(y*2172+x)*3,r=raw[i],g=raw[i+1],b=raw[i+2];
     if(g>r+55 && g>b+55) return 0;
@@ -187,10 +239,10 @@ function hud(source,target) {
       if(x<1 || x>=29 || y<7) continue;
       const samples=new Uint8Array(16);
       for(let i=-2;i<=2;i++) for(let j=-2;j<=2;j++)
-        samples[pick(724*frame+80+(x-1)*20+i*4,74+(y-7)*23+j*4)]++;
+        samples[pick(80+(x-1)*20+i*4,74+(y-7)*23+j*4)]++;
       let color=samples.indexOf(Math.max(...samples));
       if(samples[9]>=7 && samples[0]<16) color=9;
-      const hint=features[frame][y-20]?.[x-14];
+      const hint=features[frame][y-20]?.[x-13];
       if(hint && hint!==".") color=parseInt(hint,16);
       if(color===11 && (y===13 && x>=12 && x<=17 || y===15 && x>=17 && x<21 ||
          y===16 && x>=9 && x<=12 || y===17 && x>=7 && x<=9 || y===11 && x===19)) color=8;
@@ -234,11 +286,14 @@ function convert(source,sprites) {
         // and the silhouettes of the gloves and weapon in front of the face.
         if(x>=-1 && x<=19 && y>=0 && y<=16 && (c===10||c===11)) {
           const shade=x>=0 && x<18 ? head[y*18+x] : 0;
-          if(shade===15) writes.set(id,8);
-          else if(shade===10 || shade===9) writes.set(id,10);
+          if(shade===8) writes.set(id,8);
+          else if(shade===15) {
+            const streak=x>0 && head[y*18+x-1]===15 || x<17 && head[y*18+x+1]===15;
+            writes.set(id,streak?8:11);
+          } else if(shade===10 || shade===9) writes.set(id,10);
           else if(shade===11 || c===10 && y<10) writes.set(id,11);
         } else if(c===9 && y<11 && [-1024,1024,-1,1].every(d=>visible.get(key+d))) {
-          writes.set(id,10);
+          writes.set(id,y<7?11:10);
         } else if(y>=15 && y<29) {
           if(c===14) writes.set(id,y<=18 && (((x>>1)^y)&1)?1:3);
           else if(c===3) writes.set(id,15);
