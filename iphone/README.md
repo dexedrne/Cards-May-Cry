@@ -9,7 +9,7 @@ Play Action Preview 07 on **iOS 16 or later**. The app includes the patch and an
 
 <img src="../screenshots/action/iPhone.png" width="270" alt="Cards May Cry game import screen in the iPhone simulator">
 
-[Preview 06 simulator launch check](https://github.com/dexedrne/Cards-May-Cry/actions/runs/53095902752) · The app launched to this screen without a game. Emulator gameplay was tested separately on Linux. Signing and play on a physical iPhone are unverified.
+[Preview 07 simulator launch check](https://github.com/dexedrne/Cards-May-Cry/actions/runs/53100945494) · The app launched to this screen without a game. Emulator gameplay was tested separately on Linux. Signing and play on a physical iPhone are unverified.
 
 ## Physical controllers
 
