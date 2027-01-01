@@ -1,6 +1,4 @@
-![Cards May Cry. A crimson card shatters between two winged keys.](art/Cards-May-Cry.png)
-
-# Cards May Cry · Action
+<h1><img src="art/Wordmark.png" width="480" alt="Cards May Cry"></h1>
 
 **[Get Action Preview 05](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.5/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.5/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Combat video](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.5/Cards-May-Cry-Air-Step.mp4) &nbsp; · &nbsp; [iPhone app](iphone/) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
 
