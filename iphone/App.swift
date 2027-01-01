@@ -97,9 +97,9 @@ struct Console: View {
                 Text("Get close and tap LAUNCH. A hit takes you up. Hold A to attack in the air, then tap SLAM to finish downward.")
                 Text("Alternate light and heavy hits to build Style. At 8 points, tap green CURE to restore the HP shown, or amber DRIVE to boost attacks. Getting hit costs five Style points. DRIVE uses the same meter and blocks Cure until it ends.")
                 Text("To continue a save, choose Load and your file with A. With a save present, hold A or Start on New Game to begin again.")
-                Text("Tap B when an air hit connects to bounce. Tap L to dash again. On the ground, roll with L and tap R during the roll to counter.")
+                Text("Tap B when an air hit connects to bounce. Tap L to dash again. On the ground, tap L to roll. Tap L again while it’s blue to turn back and counter. A hit restores up to 1/16 HP without spending Style. To aim instead, press R partway through the roll.")
                 DisclosureGroup("Controller moves") {
-                    Text("Move with the D-pad or left stick. Bottom attacks, right jumps, left strikes heavy and top rolls. Left trigger rises, right trigger dives. Press both shoulders for Drive. Hold down first to heal. Menu and Options send Start and Select.").padding(.top, 6)
+                    Text("Move with the D-pad or left stick. Bottom attacks, right jumps, left strikes heavy and top rolls. Tap the top button again during the roll to counter. Left trigger rises, right trigger dives. Press both shoulders for Drive. Hold down first to heal. Menu and Options send Start and Select.").padding(.top, 6)
                 }
                 Text("Use in-game save points. Back up CardsMayCry.srm in Files before deleting the app.").foregroundColor(gold)
                 Link("mGBA core · MPL 2.0 · source", destination: URL(string: "https://github.com/mgba-emu/mgba/tree/d93e4449b8b2ed334e70bd1eb629d3a4484851cb")!)
@@ -211,7 +211,8 @@ struct BattleMeter: View {
                     }
                 }
             }
-            Text(driving ? "DRIVE " + battle.driveTime : "STYLE " + rank)
+            Text(battle.canReverse ? "COUNTER" : battle.roll == RollHit ? "COUNTER HIT" :
+                 driving ? "DRIVE " + battle.driveTime : "STYLE " + rank)
                 .foregroundStyle(tint).monospacedDigit()
         }
         .font(.system(size: compact ? 12 : 14, weight: .heavy, design: .rounded))

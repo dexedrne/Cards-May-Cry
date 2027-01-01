@@ -1,6 +1,7 @@
 import SwiftUI
 
 extension CMCBattle {
+    var canReverse: Bool { roll == RollStarting || roll == RollOpen }
     var driveReady: Bool { hp > 0 && points >= 8 && drive == 0 }
     var driveTime: String { String(format: "%.1fs", ceil(Double(drive) / 6) / 10) }
     var charge: String { "\(points) / 8" }
@@ -54,11 +55,13 @@ final class PadView: UIView {
     private var newGame = false
 
     func update(_ status: CMCBattle, newGame: Bool) {
-        guard battle.cure != status.cure || battle.points != status.points ||
+        guard battle.roll != status.roll || battle.cure != status.cure || battle.points != status.points ||
               battle.hp != status.hp || battle.maxHP != status.maxHP ||
               (battle.drive+5)/6 != (status.drive+5)/6 || self.newGame != newGame else { return }
         if battle.cure != CureField && status.cure != CureField {
-            if (battle.cure != CureUsed && status.cure == CureUsed) || (battle.drive == 0 && status.drive > 0) {
+            if battle.roll != RollHit && status.roll == RollHit {
+                impact.impactOccurred(intensity: 1)
+            } else if (battle.cure != CureUsed && status.cure == CureUsed) || (battle.drive == 0 && status.drive > 0) {
                 impact.impactOccurred(intensity: 0.92)
             } else if !battle.driveReady && status.driveReady {
                 impact.impactOccurred(intensity: 0.48)
@@ -282,7 +285,8 @@ final class PadView: UIView {
             let charged = key == 3072 && (battle.driveReady || battle.drive > 0)
             let top: UIColor
             if down { top = honey }
-            else if healing { top = UIColor(red: 0.03, green: 0.45, blue: 0.29, alpha: 1) }
+            else if key == 1024 && battle.canReverse { top = UIColor(red: 0.11, green: 0.34, blue: 0.72, alpha: 1) }
+            else if healing || (key == 1024 && battle.roll == RollHit) { top = UIColor(red: 0.03, green: 0.45, blue: 0.29, alpha: 1) }
             else if charged { top = UIColor(red: 0.63, green: 0.26, blue: 0.03, alpha: 1) }
             else { top = key == 256 ? red : slate }
             cap(boxTop, round: face, color: top, edge: down ? red : face ? cream : honey, down: down)
@@ -295,7 +299,10 @@ final class PadView: UIView {
             case 3072: hint = battle.driveHint
             case 256: hint = newGame ? "Hold to start" : "Attack"
             case 1: hint = "Jump"
-            case 1024: hint = "Roll / Dash"
+            case 1024:
+                if battle.canReverse { hint = "Tap to counter" }
+                else if battle.roll == RollHit { hint = "Counter hit!" }
+                else { hint = "Roll / Dash" }
             case 2048: hint = "Heavy"
             default: hint = nil
             }

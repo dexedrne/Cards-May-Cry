@@ -7,9 +7,11 @@ void cmc_close(void);
 bool cmc_movement(void);
 bool cmc_new_game(void);
 enum CMCCure { CureField, CureFull, CureDrive, CureCharging, CureWait, CureReady, CureUsed };
+enum CMCRoll { RollOff, RollStarting, RollOpen, RollHit };
 typedef struct {
     enum CMCCure cure;
     unsigned hp, maxHP, points, drive;
+    enum CMCRoll roll;
 } CMCBattle;
 CMCBattle cmc_battle(void);
 void cmc_clear_commands(void);

@@ -59,9 +59,16 @@ CMCBattle cmc_battle(void) {
     if (w>0x40000-NativeSize-20) return (CMCBattle){0};
     const uint8_t *actor=ewram+w+SoraActor, *style=ewram+w+NativeSize;
     uint32_t hp=word(actor+ActorHP);
-    CMCBattle info={CureReady,hp&0xffff,hp>>16,style[0],word(style+4)&0xffff};
+    CMCBattle info={CureReady,hp&0xffff,hp>>16,style[0],word(style+4)&0xffff,RollOff};
     if (!info.maxHP || info.hp>info.maxHP || info.points>24 || info.drive>360) return (CMCBattle){0};
     uint32_t state=word(ewram+w+SoraState);
+    // The iPhone importer accepts only the standard 10–30 frame roll window.
+    unsigned frame=word(ewram+w+SoraFrame)&0xffff;
+    if (state==30 && info.hp && frame<=30 && !(word(actor+ActorFlags)&2) &&
+        !(word(ewram+b+BattleFlags)&0x01800000) && !(word(ewram+b+BattleFlags+4)&0x200000))
+        info.roll=frame<10 ? RollStarting : RollOpen;
+    if (state==16 && ewram[w+SoraMove]==12 && frame>=8 && (word(ewram+w+SoraHitFlags)&2))
+        info.roll=RollHit;
     if (style[19]) info.cure=CureUsed;
     else if (info.drive) info.cure=CureDrive;
     else if (info.hp==info.maxHP) info.cure=CureFull;
@@ -73,23 +80,35 @@ CMCBattle cmc_battle(void) {
 
 static uint16_t keys, lastInput;
 static unsigned remaining;
-static bool wantCure;
+static bool wantCure, reversal;
 void cmc_clear_commands(void) {
     remaining=lastInput=0;
+    reversal=false;
 }
 
 // A hit can award the last three points just after a tap. During hit stop
 // the player task can also miss a fresh shoulder press. Retry only until the
 // game acknowledges it, with a release frame between attempts.
 static uint16_t battle_input(uint16_t mask) {
-    enum { Shoulders=3072, South=32, Vertical=48, Actions=256|1|8|4 };
+    enum { Roll=1024, HeavyKey=2048, Shoulders=3072, South=32, Vertical=48, Actions=256|1|8|4 };
     bool chord=(mask&Shoulders)==Shoulders;
     bool pressed=chord && (lastInput&Shoulders)!=Shoulders;
     uint16_t fresh=mask&~lastInput;
     lastInput=mask;
-    if (!remaining && !chord) return mask;
+    if (!remaining && !chord && !reversal && !(fresh&Roll)) return mask;
     CMCBattle info=cmc_battle();
-    if (info.cure==CureField) { remaining=0; return mask; }
+    if (info.cure==CureField) { remaining=0; reversal=false; return mask; }
+
+    // A second roll tap requests the native counter. Neutralize steering
+    // on that frame so the counter turns back even with the stick held.
+    if (chord || (mask&HeavyKey) || (fresh&Actions) ||
+        (info.roll!=RollStarting && info.roll!=RollOpen)) reversal=false;
+    else if (fresh&Roll) { reversal=true; remaining=0; }
+    if (reversal) {
+        if (info.roll==RollStarting || (keys&HeavyKey)) return mask&~Roll;
+        reversal=false;
+        return HeavyKey;
+    }
     if (pressed) {
         wantCure=(mask&South)!=0;
         remaining=20; // About a third of a second, including hit stop.

@@ -86,4 +86,50 @@ int main(void) {
     external[0x1070]=1;
     assert(!battle_input(0) && !remaining);
     assert(cmc_battle().cure==CureField);
+
+    // Hold a direction across the second tap. Release steering for exactly
+    // the turn, and never turn a held roll button into an extra attack.
+    external[0x1070]=0;
+    cmc_clear_commands();
+    keys=0;
+    put(work+SoraState,30);
+    put(work+SoraFrame,4);
+    assert(cmc_battle().roll==RollStarting);
+    assert(battle_input(1024|64)==64 && reversal);
+    put(work+SoraFrame,10);
+    assert(cmc_battle().roll==RollOpen);
+    assert(battle_input(1024|64)==2048 && !reversal);
+    assert(battle_input(1024|64)==(1024|64));
+    assert(battle_input(64)==64);
+    put(work+SoraFrame,30);
+    assert(battle_input(1024|128)==2048);
+    assert(battle_input(0)==0);
+    put(work+SoraFrame,31);
+    assert(cmc_battle().roll==RollOff && battle_input(1024)==1024);
+    put(work+SoraFrame,6);
+    assert(battle_input(0)==0);
+    assert(!battle_input(1024) && reversal);
+    assert(battle_input(256)==256 && !reversal);
+    assert(!battle_input(1024) && reversal);
+    cmc_clear_commands();
+    assert(!reversal);
+    assert(!battle_input(1024) && reversal);
+    put(work+SoraState,13);
+    assert(!battle_input(0) && !reversal);
+    put(work+SoraState,30);
+    put(work+SoraFrame,15);
+    style[0]=8;
+    assert(battle_input(3072)==3072 && !reversal);
+    cmc_clear_commands();
+    assert(battle_input(3104)==0 && wantCure && !reversal);
+    cmc_clear_commands();
+    assert(battle_input(2048|64)==(2048|64));
+    put(work+SoraState,16);
+    work[SoraMove]=12;
+    put(work+SoraFrame,8);
+    assert(cmc_battle().roll==RollOff);
+    put(work+SoraHitFlags,2);
+    assert(cmc_battle().roll==RollHit);
+    work[SoraMove]=1;
+    assert(cmc_battle().roll==RollOff);
 }
