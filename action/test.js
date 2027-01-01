@@ -52,6 +52,9 @@ async function test(file) {
   const patched=await build(clean);
   const patch=fs.readFileSync(__dirname+"/../dist/Cards-May-Cry-Action.bps");
   assert(apply(clean,patch).equals(patched));
+  const bundled=fs.readFileSync(__dirname+"/../iphone/Action.bps");
+  const digest=fs.readFileSync(__dirname+"/../iphone/target.sha256","utf8").trim();
+  assert.equal(require("node:crypto").createHash("sha256").update(apply(clean,bundled)).digest("hex"),digest);
   await assert.rejects(build(patched),/clean original/);
   for(const start of [0x19350,0x77e10,0x1e854]){
     assert.equal(patched.readUInt32LE(start),0x47184b00);

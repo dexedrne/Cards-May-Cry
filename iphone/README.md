@@ -1,0 +1,38 @@
+# Cards May Cry for iPhone
+
+Play Action Preview 04 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
+
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.4/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. The standard Action 04 output from the release patch also works. Earlier patches, custom timings and ZIP archives won't load.
+3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
+4. Finish the card lesson normally. In a Sora fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** to spend your Style. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
+
+## Saves
+
+Use the game's save points. Pause and switching apps stop play and flush battery memory. Returning to the title, closing the app or losing power can discard progress since your last save point.
+
+In Files, back up **On My iPhone → Cards May Cry → CardsMayCry.srm** before deleting or reinstalling. To move a save from another emulator, fully close the app first and back up both saves. Copy your 32 KiB battery save into that folder using the exact filename. Emulator save states won't work. If the file changes during play, writing pauses to protect the replacement.
+
+## Build
+
+On a Mac with Xcode and its iOS SDK, install CMake and XcodeGen. Run from the repository root.
+
+```sh
+brew install cmake xcodegen
+bash iphone/prepare.sh
+open iphone/CardsMayCry.xcodeproj
+```
+
+Choose your signing team, use an available bundle identifier and run on an iPhone. For the unsigned package run `bash iphone/build.sh`. It writes `iphone/build/Cards-May-Cry.ipa`. The checked-in BPS is the standard release patch. To update it after rebuilding the [GBA patch](../README.md#build-from-source), copy the new BPS to `iphone/Action.bps` and put the matching patched game's SHA-256 digest in `iphone/target.sha256`. Never commit a game or save.
+
+The player uses [mGBA](https://github.com/mgba-emu/mgba/tree/d93e4449b8b2ed334e70bd1eb629d3a4484851cb) under MPL 2.0. [core.sh](core.sh) verifies the source download, sets the deployment target and builds its GBA libretro port as a static library. The app includes Notices.txt with the licenses, source link and libretro header notice.
+
+## Test the core on Linux
+
+Run from `iphone/` with CMake, a C compiler and your own patched game. The test boots the core for 1,800 frames with an in-memory save. It checks video, audio, reset and save retention.
+
+```sh
+bash core.sh build
+cc -O2 -Ibuild/mg/src/platform/libretro Engine.c test_engine.c build/out/mgba_libretro.a -lm -o build/test_engine
+build/test_engine /path/to/Cards-May-Cry-Action-04.gba
+```

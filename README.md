@@ -1,10 +1,14 @@
 # Cards May Cry · Action
 
-**[Get Action Preview 03](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.3/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.3/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Combat video](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.3/Cards-May-Cry-Counter.mp4) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
+**[Get Action Preview 04](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.4/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.4/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Combat video](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.4/Cards-May-Cry-Drive.mp4) &nbsp; · &nbsp; [iPhone app](iphone/) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
 
-Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**. In Sora's regular encounters, swing directly, roll out of an attack and jump into an air combo. The deck HUD stays off and you can keep attacking without stocking cards, winning a card comparison or reloading.
+Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**. In Sora's regular encounters and solo duels, swing directly, roll out of an attack and jump into an air combo. Sora’s deck HUD stays off and you can keep attacking without stocking cards, winning a card comparison or reloading.
 
-**New in Preview 03** · Roll through an enemy with **L**, release the D-pad and tap **R** halfway through the roll. Sora turns back to counter. A hit restores a little HP. Tap **A** instead to start a forward combo.
+**New in Preview 04** · Mix attacks to climb from D to SSS. At B or higher, press **L + R** for Drive. Sora gets faster, stronger opening swings. You can now take those moves into solo duels and play on [iPhone](iphone/).
+
+| S rank after a counter | Drive active |
+| --- | --- |
+| ![Style meter at S rank](screenshots/action/Style.png) | ![Sora attacks during Drive](screenshots/action/Drive.png) |
 
 | Ground strike | Air combo |
 | --- | --- |
@@ -14,9 +18,13 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 ## Play
 
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.3/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser.
+**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.4/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally.
+
+**Desktop patcher**
+
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.4/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser.
 2. Choose a clean 32 MiB US copy of the original GBA game (B8CE). The patcher works offline and saves a new file.
-3. Click **Save local game**. Open **Cards-May-Cry-Action-03.gba** in mGBA. Custom settings add a suffix to the filename. Back up your original save and use a separate save for this preview.
+3. Click **Save local game**. Open **Cards-May-Cry-Action-04.gba** in mGBA. Custom settings add a suffix to the filename. Back up your original save and use a separate save for this preview.
 
 If you already have a BPS patcher, apply the BPS directly to a clean original instead. Start fresh from the original even if you've played an earlier version. Keep full game files and saves private.
 
@@ -32,11 +40,18 @@ If you already have a BPS patcher, apply the BPS directly to a clean original in
 | **L** | Roll on the ground. Press left or right to pick a direction. Cancels a swing from frame 6. |
 | **L → A** | Tap A during the roll to start a light string in the direction of travel. |
 | **L → R** | Tap R during the roll to turn back and counter. A hit can restore HP. |
+| **L + R** | Spend B rank or higher on Drive. On iPhone, tap DRIVE. |
 | **B** | Jump. From frame 9 of a grounded swing, jump out of it and press A in the air. |
 
 Try **Up + R → A → Down + R**. Start close to the target. As the first hit lands, release Up and R and hold A. When the next hit connects, hold Down and R to descend. The rising strike lets you follow up at frame 14 if you connect.
 
 For a jump cancel, try **A → B → A → R**. Jump as the first swing connects, attack on the way up, then hold R until the finisher starts. A held attack checks for a follow-up after 14 frames, or 22 after a regular finisher.
+
+## Style and Drive
+
+The first hit earns three points. Switch moves to earn three more on contact. Repeating one move earns nothing extra. Each four points advances a rank through **D → C → B → A → S → SS → SSS**. The meter turns gold at B. Damage costs five points. After about 2.5 seconds without scoring, the meter starts falling.
+
+Press both shoulders at B or higher to spend your points. Drive lasts about 3.4 to 6 seconds depending on rank. The opening pair of light attacks use a stronger strike and can chain after 10 frames. The orange bars count down. Style starts over when Drive ends.
 
 ## Tune the roll
 
@@ -54,9 +69,11 @@ Change either setting in the offline patcher, then click **Save BPS patch** to s
 
 ## What still uses cards
 
-The introduction teaches the original controls. Map doors and room rewards still use cards. Deck menus remain in the game. Action bypasses the player deck in regular Sora fights, so card spells, items, sleights and healing cards aren't available there. Enemy AI still runs its own actions. The input change excludes Riku, link battles and special encounters flagged for the original battle controls.
+The introduction teaches the original controls. Map doors, room rewards and deck menus still use cards. Card spells, items, sleights and healing cards aren't available in Action fights. Enemies still use their own moves and may display attack cards. Riku, link play and the card lessons keep the original controls.
 
-This is an early combat preview. Scripted play in mGBA covered a Traverse Town save load, room synthesis, a full fight, its reward and the return to the map. Preview 03 tests covered hits, misses, both roll follow-ups and all three windows. The [silent gameplay clip](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.3/Cards-May-Cry-Counter.mp4) shows two counters in one fight. Preview 01 also passed checks for incoming damage, 31 swings without a reload, roll cancels and air attacks. Story progression, bosses, the full tutorial, Riku and physical hardware are unverified. Keep your main save separate.
+## Test coverage
+
+Scripted mGBA play covered loading a Traverse Town save, room synthesis, counters, a rise into an air combo, a dive, S rank, Drive, the reward, the return to the map and another encounter. The [silent gameplay clip](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.4/Cards-May-Cry-Drive.mp4) shows the first fight. Separate encounter tests exercised Guard Armor, Leon, Cloud, Hook, Axel, Vexen and a Riku opponent, including a Cloud victory. Those tests selected battles directly. Full story progression, every boss, the complete tutorial, Riku, link play and physical hardware remain unverified. Keep your main save separate.
 
 **Want the card-based version?** [Classic 1.1](CLASSIC.md) has the original downloadable IPS, combo preview and card editor.
 
