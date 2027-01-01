@@ -3,6 +3,7 @@ import SwiftUI
 struct Pad: UIViewRepresentable {
     let game: Game
     let wide: Bool
+    let arrows: Bool
     func makeUIView(context: Context) -> PadView {
         let view = PadView()
         view.wide = wide
@@ -12,17 +13,32 @@ struct Pad: UIViewRepresentable {
         view.send = { game.input.touch($0, move: $1) }
         return view
     }
-    func updateUIView(_ view: PadView, context: Context) { if view.wide != wide { view.wide = wide; view.setNeedsLayout() } }
+    func updateUIView(_ view: PadView, context: Context) {
+        if view.wide != wide { view.wide = wide; view.setNeedsLayout() }
+        if view.arrows != arrows { view.arrows = arrows }
+    }
     static func dismantleUIView(_ view: PadView, coordinator: ()) { view.send(0, nil) }
 }
 
 final class PadView: UIView {
     var wide = false
     var send: (UInt16, UInt16?) -> Void = { _, _ in }
+    var arrows = false {
+        didSet {
+            // Don't carry a held direction into a new menu or out of one.
+            if let steering { touches.removeValue(forKey: steering) }
+            steering = nil
+            offset = .zero
+            direction = 0
+            refresh()
+        }
+    }
+    private var direction: UInt16 = 0
     private var touches = [UITouch: UInt16]()
     private var buttons: [(String, UInt16, CGRect)] = []
     private var steering: UITouch?
     private var offset = CGPoint.zero
+    private var origin = CGPoint.zero
     private let impact = UIImpactFeedbackGenerator(style: .rigid)
     private var centerPad = CGPoint.zero
     private var unit: CGFloat = 0
@@ -35,6 +51,7 @@ final class PadView: UIView {
         previousSize = bounds.size
         previousWide = wide
         steering = nil
+        direction = 0
         offset = .zero
         touches.removeAll()
         buttons.removeAll()
@@ -71,16 +88,28 @@ final class PadView: UIView {
     override func touchesMoved(_ set: Set<UITouch>, with event: UIEvent?) {
         var strike: CGFloat = 0
         for t in set {
+            guard t.phase == .began || touches[t] != nil else { continue }
             let point = t.location(in: self)
             let dx = point.x - centerPad.x, dy = point.y - centerPad.y
             if steering == nil && t.phase == .began && unit > 0 && hypot(dx, dy) <= 1.52*unit {
                 steering = t
+                origin = hypot(dx, dy) < 0.5*unit ? point : centerPad
                 strike = max(strike, 0.3)
             }
             if t === steering {
-                let stick = Stick(x: dx/unit, y: dy/unit)
-                offset = stick.offset
-                touches[t] = stick.keys
+                guard unit > 0 else { continue }
+                if arrows {
+                    let key = Steering.arrow(x: dx/unit, y: dy/unit, previous: direction)
+                    if key != 0 && key != direction { strike = max(strike, 0.55) }
+                    direction = key
+                } else {
+                    let stick = Stick(x: (point.x-origin.x)/unit, y: (point.y-origin.y)/unit, previous: direction)
+                    // Follow an overextended thumb so reversing never requires dragging back across the screen.
+                    origin = CGPoint(x: point.x-stick.offset.x*unit, y: point.y-stick.offset.y*unit)
+                    offset = stick.offset
+                    direction = stick.keys
+                }
+                touches[t] = direction
                 continue
             }
             let next = buttons.first { $0.2.contains(point) }?.1 ?? 0
@@ -97,7 +126,7 @@ final class PadView: UIView {
     }
     override func touchesEnded(_ set: Set<UITouch>, with event: UIEvent?) {
         for t in set {
-            if t === steering { steering = nil; offset = .zero }
+            if t === steering { steering = nil; direction = 0; offset = .zero }
             touches.removeValue(forKey: t)
         }
         refresh()
@@ -114,8 +143,7 @@ final class PadView: UIView {
         }
     }
 
-    override func draw(_ rect: CGRect) {
-        guard let context = UIGraphicsGetCurrentContext() else { return }
+    private func drawStick(_ context: CGContext) {
         let gold = accent(1)
         let blue = accent(Input.rise)
         let track = UIBezierPath(arcCenter: centerPad, radius: unit*1.48, startAngle: 0, endAngle: 2 * .pi, clockwise: true)
@@ -143,6 +171,44 @@ final class PadView: UIView {
         context.restoreGState()
         let icon = UIImage(systemName: "crown.fill")?.withTintColor(gold, renderingMode: .alwaysOriginal)
         icon?.draw(in: CGRect(x: knob.x-unit*0.34, y: knob.y-unit*0.26, width: unit*0.68, height: unit*0.52))
+    }
+
+    private func drawArrows(_ context: CGContext) {
+        let gold = accent(1), blue = accent(Input.rise)
+        context.saveGState()
+        context.translateBy(x: centerPad.x, y: centerPad.y)
+        context.scaleBy(x: unit, y: unit)
+        let base = UIBezierPath(roundedRect: CGRect(x: -0.55, y: -0.55, width: 1.1, height: 1.1), cornerRadius: 0.14)
+        UIColor(red: 0.03, green: 0.08, blue: 0.17, alpha: 1).setFill()
+        base.fill()
+        for key: UInt16 in [16,128,32,64] {
+            let down = direction == key
+            let cap = UIBezierPath(roundedRect: CGRect(x: -0.49, y: down ? -1.39 : -1.45,
+                                                       width: 0.98, height: 1.04), cornerRadius: 0.19)
+            (down ? gold : accent(1024).withAlphaComponent(0.38)).setFill()
+            cap.fill()
+            (down ? UIColor.white : blue).setStroke()
+            cap.lineWidth = 0.04
+            cap.stroke()
+            let chevron = UIBezierPath()
+            chevron.move(to: CGPoint(x: -0.21, y: -0.84))
+            chevron.addLine(to: CGPoint(x: 0, y: -1.06))
+            chevron.addLine(to: CGPoint(x: 0.21, y: -0.84))
+            chevron.lineWidth = 0.10
+            chevron.lineCapStyle = .round
+            chevron.lineJoinStyle = .round
+            (down ? UIColor.black : UIColor.white).setStroke()
+            chevron.stroke()
+            context.rotate(by: .pi/2)
+        }
+        context.restoreGState()
+        UIImage(systemName: "crown.fill")?.withTintColor(gold, renderingMode: .alwaysOriginal)
+            .draw(in: CGRect(x: centerPad.x-unit*0.29, y: centerPad.y-unit*0.22, width: unit*0.58, height: unit*0.44))
+    }
+
+    override func draw(_ rect: CGRect) {
+        guard unit > 0, let context = UIGraphicsGetCurrentContext() else { return }
+        if arrows { drawArrows(context) } else { drawStick(context) }
         for (label, key, box) in buttons {
             let down = touches.values.contains(key)
             let color = accent(key)

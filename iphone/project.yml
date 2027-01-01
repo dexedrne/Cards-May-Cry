@@ -42,12 +42,14 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_USER_SCRIPT_SANDBOXING: YES
+        COMPRESS_PNG_FILES: NO
+        STRIP_PNG_TEXT: NO
     info:
       path: Vendor/Info.plist
       properties:
         CFBundleDisplayName: Cards May Cry
         CFBundleShortVersionString: "2.0.0"
-        CFBundleVersion: "15"
+        CFBundleVersion: "16"
         UILaunchScreen: {}
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true

@@ -103,3 +103,31 @@ var costumed = image
 try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "Roxas.bps")), to: &costumed)
 precondition(costumed.count == image.count && costumed != image)
 precondition(costumed[0x19350...0x19353] == image[0x19350...0x19353])
+
+for moving in [true,false] {
+    precondition(Steering.auto.arrows(moving: moving) == !moving)
+    precondition(Steering.dpad.arrows(moving: moving))
+    precondition(!Steering.stick.arrows(moving: moving))
+}
+for x in -15...15 {
+    for y in -15...15 {
+        for old: UInt16 in [0,16,32,64,128] {
+            let arrow = Steering.arrow(x: CGFloat(x)/10, y: CGFloat(y)/10, previous: old)
+            precondition(arrow.nonzeroBitCount <= 1)
+        }
+    }
+}
+precondition(Steering.arrow(x: 0.92, y: 1, previous: 128) == 128)
+precondition(Steering.arrow(x: 0.5, y: 1, previous: 128) == 32)
+precondition(Steering.arrow(x: 0, y: 0.1, previous: 16) == 0)
+precondition(Stick(x: 1, y: -0.4, previous: 144).keys == 144)
+precondition(Stick(x: 1, y: -0.4, previous: 128).keys == 128)
+precondition(Stick(x: 0.18, y: 0, previous: 128).keys == 128)
+precondition(Stick(x: 0.12, y: 0, previous: 128).keys == 0)
+
+var slide = Input()
+slide.touch(64)
+slide.touch(16)
+precondition(slide.frame(controller: 0) == 16)
+slide.touch(0)
+precondition(slide.frame(controller: 0) == 0)

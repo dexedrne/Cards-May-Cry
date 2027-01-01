@@ -26,7 +26,7 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 ## Play
 
-**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-15/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. Build 15 gives Roxas his black coat, silver chain and dark boots. The HP gauge and dialogue use the same new portrait. In Pause you can switch back to Sora. Save at a save point first.
+**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-16/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. Build 16 switches from a four-way D-pad in menus to an eight-way thumbstick in the field and in battle. Choose Auto, D-pad or Stick in Pause. In Pause you can switch back to Sora. Save at a save point first.
 
 **Roxas on GBA** · Apply [Roxas.bps](iphone/Roxas.bps) to the standard Action Preview 07 output. It changes the field and combat sprites, HP portraits and dialogue portraits while keeping the original story and move timings. Keep your base game, patched game and saves separate. The iPhone app includes both options.
 

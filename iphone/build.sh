@@ -20,6 +20,7 @@ stage=$(mktemp -d)
 trap 'rm -r "$stage"' EXIT
 mkdir "$stage/Payload"
 cp -R "$app" "$stage/Payload/"
+xcrun strip -S "$stage/Payload/CardsMayCry.app/CardsMayCry"
 out="$PWD/Cards-May-Cry.ipa"
 rm -f "$out"
 (cd "$stage" && zip -qr "$out" Payload)

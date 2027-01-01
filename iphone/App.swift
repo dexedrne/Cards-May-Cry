@@ -13,6 +13,7 @@ struct Console: View {
     @State private var reset = false
     @State private var changing = false
     @AppStorage("forceFlex") private var flex = false
+    @AppStorage("steering") private var steering = Steering.auto
     private let gold = Color(red: 1, green: 0.82, blue: 0.58)
 
     var body: some View {
@@ -57,6 +58,12 @@ struct Console: View {
                         Label("Open game", systemImage: "folder.fill")
                     }.buttonStyle(.borderedProminent).foregroundColor(.black).controlSize(.large)
                 }
+                Picker("Movement", selection: $steering) {
+                    Text("Auto").tag(Steering.auto)
+                    Text("D-pad").tag(Steering.dpad)
+                    Text("Stick").tag(Steering.stick)
+                }.pickerStyle(.segmented)
+                Text("Auto uses arrows for menus and the stick for exploring and fighting.").font(.callout)
                 Toggle("Flex layout", isOn: $flex).tint(.blue)
                 Text("Open flat in landscape for side controls. Fold to separate the screen and controls, or turn on Flex to split a flat display.").font(.callout)
                 Divider()
@@ -94,7 +101,7 @@ struct Console: View {
             }
             .frame(width: screen.width, height: screen.height)
             .position(x: screen.midX, y: screen.midY)
-            Pad(game: game, wide: layout.sidePads)
+            Pad(game: game, wide: layout.sidePads, arrows: steering.arrows(moving: cmc_movement()))
                 .frame(width: pad.width, height: pad.height)
                 .position(x: pad.midX, y: pad.midY)
             HStack(spacing: 12) {

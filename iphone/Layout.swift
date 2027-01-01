@@ -50,19 +50,35 @@ struct PlayLayout {
     }
 }
 
+enum Steering: String {
+    case auto, dpad, stick
+
+    func arrows(moving: Bool) -> Bool {
+        self == .dpad || (self == .auto && !moving)
+    }
+
+    // Stick to the current axis near a corner so one tap moves one menu row.
+    static func arrow(x: CGFloat, y: CGFloat, previous: UInt16) -> UInt16 {
+        guard max(abs(x), abs(y)) > (previous == 0 ? 0.31 : 0.23) else { return 0 }
+        let bias: CGFloat = previous & 192 != 0 ? 0.78 : previous & 48 != 0 ? 1.28 : 1
+        if abs(x) > abs(y) * bias { return x < 0 ? 64 : 128 }
+        return y < 0 ? 16 : 32
+    }
+}
+
 struct Stick {
     let offset: CGPoint
     let keys: UInt16
 
-    init(x: CGFloat, y: CGFloat) {
+    init(x: CGFloat, y: CGFloat, previous: UInt16 = 0) {
         let distance = hypot(x, y)
         let scale = max(1, distance)
         offset = CGPoint(x: x / scale, y: y / scale)
-        guard distance > 0.19 else { keys = 0; return }
-        // Split the travel into eight 45-degree sectors.
+        guard distance > (previous == 0 ? 0.22 : 0.15) else { keys = 0; return }
+        // Give the last direction a few degrees of slack at sector edges.
         var mask: UInt16 = 0
-        if abs(x) > abs(y)*0.414214 { mask |= x < 0 ? 64 : 128 }
-        if abs(y) > abs(x)*0.414214 { mask |= y < 0 ? 16 : 32 }
+        if abs(x) > abs(y)*(previous & 192 != 0 ? 0.35 : 0.46) { mask |= x < 0 ? 64 : 128 }
+        if abs(y) > abs(x)*(previous & 48 != 0 ? 0.35 : 0.46) { mask |= y < 0 ? 16 : 32 }
         keys = mask
     }
 }

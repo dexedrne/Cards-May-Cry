@@ -20,6 +20,8 @@ struct Input {
     mutating func touch(_ keys: UInt16, move: UInt16? = nil) {
         // A quick release can restore the steering thumb before the core polls.
         if let move { moveDirection = move }
+        // A slide before the next frame should not combine two menu rows.
+        if keys & 240 != 0 { presses &= ~(240 & ~keys) }
         presses |= keys & ~held
         held = keys
     }

@@ -4,6 +4,7 @@
 #include <stddef.h>
 bool cmc_open(const uint8_t *rom, size_t length, const uint8_t *save, size_t saveLength);
 void cmc_close(void);
+bool cmc_movement(void);
 void cmc_run(uint16_t keys);
 void cmc_reset(void);
 uint8_t *cmc_pixels(void);

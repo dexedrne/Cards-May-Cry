@@ -4,6 +4,28 @@
 #include <string.h>
 
 static bool running;
+static const uint8_t *iwram, *ewram;
+
+// B8CE mode manager, MapFldMain and BtlWork.paused. Both fighters use the
+// same callbacks. Menus can run inside a field or a paused battle.
+static uint32_t word(const uint8_t *p) {
+    return p[0] | (uint32_t)p[1]<<8 | (uint32_t)p[2]<<16 | (uint32_t)p[3]<<24;
+}
+bool cmc_movement(void) {
+    if (!running || !iwram || !ewram) return false;
+    switch (word(iwram+0x7488)) {
+    case 0x09ef6aa0: {
+        uint32_t field=word(ewram+0x34fb0);
+        return field==0x080e9b7d || field==0x080e9d95; // Main or StartBattle
+    }
+    case 0x09eceb40: {
+        uint32_t battle=word(ewram+0x39b84)-0x02000000u;
+        return battle<0x40000-0x70 && !ewram[battle+0x70];
+    }
+    case 0x09ef3c88: return true; // Hundred Acre Wood
+    default: return false;
+    }
+}
 static uint16_t keys;
 static uint8_t pixels[160][240][4];
 enum { OutputRate=32768 };
@@ -14,6 +36,17 @@ static int16_t samples[Capacity][2];
 static atomic_uint inPos, outPos;
 
 static bool environment(unsigned cmd,void *p) {
+    if(cmd==RETRO_ENVIRONMENT_SET_MEMORY_MAPS && p) {
+        const struct retro_memory_map *map=p;
+        iwram=ewram=NULL;
+        for(unsigned i=0;i<map->num_descriptors;i++) {
+            const struct retro_memory_descriptor *d=&map->descriptors[i];
+            if(!d->ptr || d->offset) continue;
+            if(d->start==0x03000000 && d->len>=0x8000) iwram=d->ptr;
+            if(d->start==0x02000000 && d->len>=0x40000) ewram=d->ptr;
+        }
+        return true;
+    }
     if(cmd==RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO) {
         double hz=((struct retro_system_av_info*)p)->timing.sample_rate;
         if(hz!=OutputRate && hz!=2*OutputRate && hz!=4*OutputRate && hz!=8*OutputRate) return false;
@@ -84,6 +117,7 @@ void cmc_run(uint16_t mask) {if(running) {keys=mask;retro_run();}}
 void cmc_reset(void) {if(running) {keys=0;retro_reset();outPos=inPos;}}
 void cmc_close(void) {
     if(running) {retro_unload_game();retro_deinit();running=false;}
+    iwram=ewram=NULL;
 }
 bool cmc_open(const uint8_t *rom,size_t length,const uint8_t *save,size_t saveLength) {
     if (!rom || length!=33554432 || memcmp(rom+0xac,"B8CE",4) ||

@@ -17,6 +17,7 @@ int main(int argc,char **argv) {
     assert(!cmc_open(rom,size,save,1));
     assert(cmc_open(rom,size,save,sizeof save));
     free(rom);
+    assert(!cmc_movement());
     assert(!memcmp(save,cmc_save(),sizeof save));
     float left[555],right[555];
     bool video=false,audio=false;
@@ -35,6 +36,7 @@ int main(int argc,char **argv) {
             assert(left[k]>=-1 && right[k]>=-1 && left[k]<=1 && right[k]<=1);
             if(left[k] || right[k]) audio=true;
         }
+        assert(!cmc_movement()); // Idle title and intro use the D-pad.
         uint8_t *pixels=cmc_pixels();
         for(int k=0;k<160*240*4;k+=400){
             if(pixels[k]>10) video=true;
@@ -50,6 +52,6 @@ int main(int argc,char **argv) {
     cmc_run(0);
     assert(!memcmp(save,cmc_save(),sizeof save));
     cmc_close();
-    assert(!cmc_save());
+    assert(!cmc_save() && !cmc_movement());
     puts("Core video, audio, reset and save checks passed");
 }
