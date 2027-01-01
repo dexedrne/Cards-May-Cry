@@ -98,6 +98,11 @@ for (x, y, mask) in [(0,0,0),(0,-1,16),(1,-1,144),(1,0,128),(2,2,160),
     precondition(hypot(stick.offset.x, stick.offset.y) <= 1.00001)
 }
 precondition(Stick(x: 0.12, y: 0.08).keys == 0)
+precondition(Stick(x: 0.18, y: 0).keys == 128)
+let stretch = Stick(x: 2, y: 0)
+let anchor = 2 - stretch.offset.x * Stick.travel
+precondition(Stick(x: 1.17 - anchor, y: 0, previous: stretch.keys).keys == 64)
+precondition(Steering.arrow(x: 0, y: 0.26, previous: 0) == 32)
 
 var costumed = image
 try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "Roxas.bps")), to: &costumed)
@@ -164,3 +169,26 @@ for size in [CGSize(width: 951, height: 669), CGSize(width: 844, height: 390),
         }
     }
 }
+
+let portrait = CGSize(width: 669, height: 951)
+let wide = CGSize(width: 951, height: 669)
+for side in [false, true] {
+    for mode in [PortraitMode.auto, .upright, .inverted] {
+        precondition(ConsoleTurn(mode: mode, inverted: false, size: wide, cameraOnRight: side) == .none)
+        for upsideDown in [true, false] {
+            let turn = ConsoleTurn(mode: mode, inverted: upsideDown, size: portrait, cameraOnRight: side)
+            precondition((turn == .half) == (mode == .inverted || (mode == .auto && upsideDown)))
+        }
+    }
+    let turn = ConsoleTurn(mode: .auto, inverted: true, size: wide, cameraOnRight: side)
+    precondition(turn == (side ? .left : .right))
+    precondition(turn.canvas(wide) == portrait)
+    let hinge = CGRect(x: 432, y: 0, width: 32, height: wide.height)
+    let band = turn.local(hinge, in: wide)
+    let rotated = PlayLayout(size: portrait, division: band, flex: false)
+    precondition(rotated.split && !rotated.controls.intersects(band) && !rotated.screen.intersects(band))
+    let back: ConsoleTurn = side ? .right : .left
+    precondition(back.local(band, in: portrait) == hinge)
+}
+let top = CGRect(x: 0, y: 0, width: 669, height: 380)
+precondition(ConsoleTurn.half.local(top, in: portrait).maxY == portrait.height)

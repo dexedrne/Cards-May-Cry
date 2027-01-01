@@ -59,7 +59,7 @@ enum Steering: String {
 
     // Stick to the current axis near a corner so one tap moves one menu row.
     static func arrow(x: CGFloat, y: CGFloat, previous: UInt16) -> UInt16 {
-        guard max(abs(x), abs(y)) > (previous == 0 ? 0.31 : 0.23) else { return 0 }
+        guard max(abs(x), abs(y)) > (previous == 0 ? 0.25 : 0.18) else { return 0 }
         let bias: CGFloat = previous & 192 != 0 ? 0.78 : previous & 48 != 0 ? 1.28 : 1
         if abs(x) > abs(y) * bias { return x < 0 ? 64 : 128 }
         return y < 0 ? 16 : 32
@@ -67,14 +67,15 @@ enum Steering: String {
 }
 
 struct Stick {
+    static let travel: CGFloat = 0.62
     let offset: CGPoint
     let keys: UInt16
 
     init(x: CGFloat, y: CGFloat, previous: UInt16 = 0) {
         let distance = hypot(x, y)
-        let scale = max(1, distance)
+        let scale = max(Stick.travel, distance)
         offset = CGPoint(x: x / scale, y: y / scale)
-        guard distance > (previous == 0 ? 0.22 : 0.15) else { keys = 0; return }
+        guard distance > (previous == 0 ? 0.17 : 0.13) else { keys = 0; return }
         // Give the last direction a few degrees of slack at sector edges.
         var mask: UInt16 = 0
         if abs(x) > abs(y)*(previous & 192 != 0 ? 0.35 : 0.46) { mask |= x < 0 ? 64 : 128 }
@@ -88,5 +89,35 @@ extension PlayLayout {
     var bezel: CGRect {
         let panel = sidePads ? screen.union(toolbar) : screen
         return panel.insetBy(dx: -6, dy: -6)
+    }
+}
+
+enum PortraitMode: String {
+    case auto, upright, inverted
+}
+
+// Some iPhones keep their previous interface orientation when inverted.
+enum ConsoleTurn: Int {
+    case none = 0, left = -90, right = 90, half = 180
+
+    init(mode: PortraitMode, inverted: Bool, size: CGSize, cameraOnRight: Bool) {
+        if size.width > size.height {
+            self = inverted && mode != .upright ? (cameraOnRight ? .left : .right) : .none
+        } else {
+            self = mode == .inverted || (mode == .auto && inverted) ? .half : .none
+        }
+    }
+
+    func canvas(_ size: CGSize) -> CGSize {
+        self == .left || self == .right ? CGSize(width: size.height, height: size.width) : size
+    }
+
+    func local(_ rect: CGRect, in size: CGSize) -> CGRect {
+        switch self {
+        case .none: return rect
+        case .half: return CGRect(x: size.width-rect.maxX, y: size.height-rect.maxY, width: rect.width, height: rect.height)
+        case .left: return CGRect(x: size.height-rect.maxY, y: rect.minX, width: rect.height, height: rect.width)
+        case .right: return CGRect(x: rect.minY, y: size.width-rect.maxX, width: rect.height, height: rect.width)
+        }
     }
 }

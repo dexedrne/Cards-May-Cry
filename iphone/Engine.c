@@ -1,4 +1,5 @@
 #include "Engine.h"
+#include "../action/layout.h"
 #include "libretro.h"
 #include <stdatomic.h>
 #include <string.h>
@@ -25,6 +26,47 @@ bool cmc_movement(void) {
     case 0x09ef3c88: return true; // Hundred Acre Wood
     default: return false;
     }
+}
+// The US title menu defaults to Load when it finds a regular save.
+// Require a deliberate hold only when moving from there to New Game.
+static bool hasLoad;
+static unsigned confirm;
+bool cmc_new_game(void) {
+    return hasLoad && running && iwram && ewram && word(iwram+0x7488)==0x09ef4e50 &&
+        word(ewram+0x34e98)==8 && !(word(ewram+0x34ec2)&0xffff);
+}
+static uint16_t title_input(uint16_t mask) {
+    if (!iwram || !ewram || word(iwram+0x7488)!=0x09ef4e50) {
+        hasLoad=false;
+    } else if (word(ewram+0x34e98)==6) {
+        hasLoad=(word(ewram+0x34ec2)&0xffff)==1;
+    }
+    const unsigned accept=(1u<<8)|(1u<<3); // libretro A and Start
+    if (!cmc_new_game() || !(mask&accept) || (mask&0xf0)) confirm=0;
+    else if (confirm<36) confirm++;
+    return cmc_new_game() && confirm<36 ? mask & ~accept : mask;
+}
+
+// Read only the verified Action task's live battle values. Style follows
+// BtlSoraWork in the patched cartridge, with 32-bit pointers on GBA.
+enum CMCCure cmc_cure(void) {
+    if (!running || !iwram || !ewram || word(iwram+0x7488)!=0x09eceb40) return CureField;
+    uint32_t b=word(ewram+0x39b84)-0x02000000u;
+    if (b>0x40000-BattlePhase-4 || ewram[b+0x70] || word(ewram+b+BattlePhase)>2 ||
+        (word(ewram+0x39bb0+GameFlags)&8) || (word(ewram+b+BattleFlags)&0x4000) ||
+        (word(ewram+b+BattleFlags+4)&8)) return CureField;
+    uint32_t w=word(ewram+b+BattlePlayer)-0x02000000u-SoraActor;
+    if (w>0x40000-NativeSize-20) return CureField;
+    const uint8_t *actor=ewram+w+SoraActor, *style=ewram+w+NativeSize;
+    uint32_t hp=word(actor+ActorHP);
+    if (style[19]) return CureUsed;
+    if (style[4] || style[5]) return CureDrive;
+    if ((hp&0xffff)>=(hp>>16)) return CureFull;
+    if (style[0]<8) return CureCharging;
+    uint32_t state=word(ewram+w+SoraState);
+    if (!(hp&0xffff) || (word(actor+ActorFlags)&2) || (word(ewram+b+BattleFlags)&0x01800000) ||
+        (word(ewram+b+BattleFlags+4)&0x200000) || (state!=1 && state!=3 && state!=16)) return CureWait;
+    return CureReady;
 }
 static uint16_t keys;
 static uint8_t pixels[160][240][4];
@@ -124,11 +166,13 @@ uint8_t *cmc_save(void) {
     return retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);
 }
 double cmc_rate(void) {return OutputRate;}
-void cmc_run(uint16_t mask) {if(running) {keys=mask;retro_run();}}
-void cmc_reset(void) {if(running) {keys=0;retro_reset();outPos=inPos;}}
+void cmc_run(uint16_t mask) {if(running) {keys=title_input(mask);retro_run();}}
+void cmc_reset(void) {if(running) {keys=confirm=0;hasLoad=false;retro_reset();outPos=inPos;}}
 void cmc_close(void) {
     if(running) {retro_unload_game();retro_deinit();running=false;}
     iwram=ewram=NULL;
+    hasLoad=false;
+    confirm=0;
 }
 bool cmc_open(const uint8_t *rom,size_t length,const uint8_t *save,size_t saveLength) {
     if (!rom || length!=33554432 || memcmp(rom+0xac,"B8CE",4) ||

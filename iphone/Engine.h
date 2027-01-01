@@ -5,6 +5,9 @@
 bool cmc_open(const uint8_t *rom, size_t length, const uint8_t *save, size_t saveLength);
 void cmc_close(void);
 bool cmc_movement(void);
+bool cmc_new_game(void);
+enum CMCCure { CureField, CureFull, CureDrive, CureCharging, CureWait, CureReady, CureUsed };
+enum CMCCure cmc_cure(void);
 void cmc_run(uint16_t keys);
 void cmc_reset(void);
 unsigned cmc_title(void);

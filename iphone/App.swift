@@ -14,20 +14,61 @@ struct Console: View {
     @State private var changing = false
     @AppStorage("forceFlex") private var flex = false
     @AppStorage("steering") private var steering = Steering.auto
+    @AppStorage("portraitMode") private var portraitMode = PortraitMode.auto
+    @State private var inverted = false
+    @State private var cameraOnRight = false
     private let gold = Color(red: 1, green: 0.82, blue: 0.58)
 
+    private func readOrientation() {
+        switch UIDevice.current.orientation {
+        case .portraitUpsideDown:
+            let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+                .first { $0.activationState == .foregroundActive }
+            cameraOnRight = scene?.interfaceOrientation == .landscapeLeft
+            inverted = true
+        case .portrait, .landscapeLeft, .landscapeRight: inverted = false
+        default: break // Keep the last direction when the phone lies flat.
+        }
+    }
+
     var body: some View {
-        ZStack {
-            Faceplate()
-            if !game.ready || game.paused {
-                Color(red: 0.025, green: 0.04, blue: 0.12).opacity(0.82).ignoresSafeArea()
-                menu
-            } else { play }
+        GeometryReader { proxy in
+            let turn = ConsoleTurn(mode: portraitMode, inverted: inverted, size: proxy.size,
+                                   cameraOnRight: cameraOnRight)
+            let size = turn.canvas(proxy.size)
+            let band = division(proxy).map { turn.local($0, in: proxy.size) }
+            ZStack {
+                if !game.ready || game.paused {
+                    Color(red: 0.025, green: 0.04, blue: 0.12).opacity(0.82).ignoresSafeArea()
+                    menu
+                } else {
+                    play(size: size, band: band, turn: turn)
+                }
+            }
+            .frame(width: size.width, height: size.height)
+            .rotationEffect(.degrees(Double(turn.rawValue)))
+            .position(x: proxy.size.width/2, y: proxy.size.height/2)
+            .background {
+                GeometryReader { full in
+                    let plate = turn.canvas(full.size)
+                    Faceplate().frame(width: plate.width, height: plate.height)
+                        .rotationEffect(.degrees(Double(turn.rawValue)))
+                        .position(x: full.size.width/2, y: full.size.height/2)
+                }.ignoresSafeArea()
+            }
         }
         .preferredColorScheme(.dark)
         .tint(gold)
-        .onAppear { game.restore() }
-        .onChange(of: phase) { if $0 != .active { game.pause() } }
+        .onAppear {
+            UIDevice.current.beginGeneratingDeviceOrientationNotifications()
+            readOrientation()
+            game.restore()
+        }
+        .onDisappear { UIDevice.current.endGeneratingDeviceOrientationNotifications() }
+        .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
+            readOrientation()
+        }
+        .onChange(of: phase) { if $0 == .active { readOrientation() } else { game.pause() } }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             do { game.open(try result.get()) }
             catch { game.message = error.localizedDescription }
@@ -66,12 +107,20 @@ struct Console: View {
                     Text("Stick").tag(Steering.stick)
                 }.pickerStyle(.segmented)
                 Text("Auto uses arrows for menus and the stick for exploring and fighting.").font(.callout)
+                Text("Portrait game view").font(.headline)
+                Picker("Portrait orientation", selection: $portraitMode) {
+                    Text("Auto").tag(PortraitMode.auto)
+                    Text("Upright").tag(PortraitMode.upright)
+                    Text("Upside down").tag(PortraitMode.inverted)
+                }.pickerStyle(.segmented)
+                Text("Flips the game and controls. Notification banners follow iOS orientation.").font(.callout)
                 Toggle("Flex layout", isOn: $flex).tint(.blue)
                 Text("Open flat in landscape for side controls. Fold to separate the screen and controls, or turn on Flex to split a flat display.").font(.callout)
                 Divider()
                 Text("A attacks · B jumps · L rolls or dashes · R hits hard").font(.headline)
                 Text("Get close and tap LAUNCH. A hit takes you up. Hold A to attack in the air, then tap SLAM to finish downward.")
-                Text("At B rank the meter turns gold. CURE spends two bars to restore ¼ HP. DRIVE spends your Style for faster attacks and refills your dash on air hits.")
+                Text("Land different attacks to build Style. At two gold bars, tap CURE to spend them and restore up to ¼ HP. Getting hit costs five Style points. DRIVE uses the same meter and blocks Cure until it ends.")
+                Text("To continue a save, choose Load and your file with A. With a save present, hold A or Start on New Game to begin again.")
                 Text("Tap B when an air hit connects to bounce. Tap L to dash again. On the ground, roll with L and tap R during the roll to counter.")
                 DisclosureGroup("Controller moves") {
                     Text("Move with the D-pad or left stick. Bottom attacks, right jumps, left strikes heavy and top rolls. Left trigger rises, right trigger dives. Press both shoulders for Drive. Hold down first to heal. Menu and Options send Start and Select.").padding(.top, 6)
@@ -91,9 +140,9 @@ struct Console: View {
         return nil
     }
 
-    private var play: some View {
-        GeometryReader { proxy in
-            let layout = PlayLayout(size: proxy.size, division: division(proxy), flex: flex)
+    private func play(size: CGSize, band: CGRect?, turn: ConsoleTurn) -> some View {
+        ZStack(alignment: .topLeading) {
+            let layout = PlayLayout(size: size, division: band, flex: flex)
             let screen = layout.screen, pad = layout.controls, bar = layout.toolbar
             Bezel(rect: layout.bezel)
             ZStack {
@@ -112,10 +161,11 @@ struct Console: View {
             .frame(width: screen.width, height: screen.height)
             .position(x: screen.midX, y: screen.midY)
             Pad(game: game, wide: layout.sidePads, arrows: steering.arrows(moving: cmc_movement()))
+                .id(turn)
                 .frame(width: pad.width, height: pad.height)
                 .position(x: pad.midX, y: pad.midY)
             HStack(spacing: 8) {
-                let canFold = proxy.size.height >= 480 && division(proxy) == nil
+                let canFold = size.height >= 480 && band == nil
                 if bar.width >= 480 { Speaker() }
                 Spacer(minLength: 0)
                 Button { game.pause() } label: {

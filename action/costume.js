@@ -142,16 +142,46 @@ function portraits(source,target,pick) {
 }
 
 // The HP gauge uses the player's 16 colors and three independent sprite frames.
-function hud(source,target,pick) {
+function hud(source,target) {
   const start=0xb20d20,end=start+1742;
   const {frames,at}=records(source,start,3,3);
-  const palette=[0,1,9,7,10,11,8,13,12,7,14,14,15,3,2,4];
-  const features=[
-    ["1999..99.", "ff1edf1ed", "dfeeddfed", "ddddddcdd", "dddddd7dd", "..7777dd."],
-    ["c7cd..77.", "dd19dd91d", "19dddcddc", "dddddd7dd", "dd9779ddd", "ddfff3ddd"],
-    ["2222..22.", "333333333", "9113dd911", "d33dddcdd", "dddddd7dd", "ddd77dddd"]
+  // Indexed directly in the player's palette. Keep the face in the gauge
+  // across normal, damage and low-HP expressions.
+  const head=[
+    ".................9.......",
+    ".............9..9b9...99.",
+    "............9b99ab9.99b9.",
+    "........9..9b8baaa99ab9..",
+    "....99..9bbbaaa7a8bbab9..",
+    ".....9bbaaa77abbba7aa799.",
+    "...99.9abbbbbaa77aa7ab89.",
+    "...9b77aa7777aabbb779ba9.",
+    "....9bbaabbbbba7aa7b77ab9",
+    "..997aa777aa77aba7ab978b9",
+    "...9abbaabbbaaba7ba7b9ab9",
+    ".997aa77ba77ab79ba7ba9aa9",
+    "..9baabaa7ab8a7ba7ba79ba9",
+    "...97777a7aba7ba7badc7aa9",
+    "..9baa77babab7a7dc779ca79",
+    "...977a979ba7c7cdddddda9.",
+    "..99aa9dc7a7d9997dd997d9.",
+    "...9a79cd7adff1efddfe1d9.",
+    "..9a779cd77ddfeefddfeec9.",
+    "...99a7979ddddddddddcdd9.",
+    "...9a7779ccddddddddddcd9.",
+    "..1119791ccddddddddddd9..",
+    "1222419111ccdddd977dd9...",
+    ".1111441111ccd8ddddd9....",
+    "....11224111cccdddd91121.",
+    ".......112241119999111...",
   ];
-  assert(features.every(rows=>rows.length===6 && rows.every(row=>/^[.1-9a-f]{9}$/.test(row))));
+  const expressions=[
+    [],
+    ["7ddccddccd7","d977ddd79dd","d9919dc119d","ddccdddcddd","dddddddcddc","dddddddcddd","ddd99199ddd","ddd9fff9ddd","ddd97779dd9"],
+    ["7ccddddd77d","d997cdd799d","dddccdddcdd","df119dd911d","dd33dddcddc","dddddddcddd","dddddddcddd","dddddddaddd","dddd7997dd9"]
+  ];
+  assert(head.length===26 && head.every(row=>/^[.1-9a-f]{25}$/.test(row)));
+  assert(expressions.flat().every(row=>/^[1-9a-f]{11}$/.test(row)));
   const portraits=new Set();
   for(const [frame,pieces] of frames.entries()) {
     const map=frameMap(pieces,at,end);
@@ -159,12 +189,8 @@ function hud(source,target,pick) {
     for(const [key,ids] of map) {
       const x=(key&1023)-512+3,y=(key>>10)-256+9;
       for(const id of ids) { put(target,id,0); tiles.add(id); }
-      if(x<1 || x>=29 || y<7) continue;
-      let color=palette[pick((x-1)*36,12+(y-7)*49)];
-      if(y>=29 && (x<8+(y-29)*2 || x>24-(y-29)*2)) color=0;
-      const hint=features[frame][y-21]?.[x-14];
-      if(hint && hint!==".") color=parseInt(hint,16);
-      put(target,ids[0],color);
+      const shade=expressions[frame][y-20]?.[x-14] ?? head[y-6]?.[x-3];
+      if(shade && shade!==".") put(target,ids[0],parseInt(shade,16));
     }
     assert.equal(tiles.size,(frame?17:18)*64);
     const pixels=Buffer.from(Array.from(tiles,id=>pixel(target,id)));
@@ -176,6 +202,30 @@ function hud(source,target,pick) {
 }
 
 function convert(source,sprites) {
+  // This profile uses a single pixel for each eye highlight and hair tip.
+  // Sampling the atlas at that scale used to drop the eye entirely.
+  const profile=[
+    "..........9.....",
+    ".........9b9....",
+    ".....99.9b89.9..",
+    ".....9b9b8a99b9.",
+    "..99.9b8ba7ab9..",
+    "..9bba77ab8ba99.",
+    ".99aab88ba77aba9",
+    ".9ab877aa7b8bb9.",
+    "..97ab8b7ab7aa9.",
+    ".9b8b7aaba7b7bb9",
+    "9ba7cb8a7ba7aa9.",
+    ".97997a997b7bb9.",
+    ".9e1dc79d7aa79..",
+    ".9efdd7dc7abbb9.",
+    ".9ddddd999aa99..",
+    "..9cdddc977b9...",
+    "..9ddd991.99....",
+    "...9991.........",
+  ];
+  assert(profile.length===18 && profile.every(row=>/^[.1-9a-f]{16}$/.test(row)));
+  const side=Array.from(profile.join(""),c=>c==="."?0:parseInt(c,16));
   const target=Buffer.from(source);
   let total=0,changed=0;
   for(const line of fs.readFileSync(path.join(__dirname,"sora.tsv"),"utf8").trim().split("\n")) {
@@ -186,7 +236,8 @@ function convert(source,sprites) {
       assert(target.subarray(start,end).equals(source.subarray(start,end)));
       continue;
     }
-    const head=sprites[{ff:0,fl:1,ll:2,bl:3,bb:4}[name.slice(4,6)]??0];
+    const head=/^sor1ll(00|01|02|50)$/.test(name) ? side :
+      sprites[{ff:0,fl:1,ll:2,bl:3,bb:4}[name.slice(4,6)]??0];
     const writes=new Map();
     for(const pieces of frames) {
       total++;
@@ -198,6 +249,7 @@ function convert(source,sprites) {
       const [cx,top]=anchor;
       const walk=name.endsWith("01");
       const run=name.endsWith("02");
+      const sideRun=name==="sor1ll02";
       const idle=pieces===frames[0] && (name.endsWith("00") || name==="sor1ll50");
       const standing=walk || idle;
       // The blade crosses both sleeves and boots. Keep its connected silver
@@ -241,11 +293,20 @@ function convert(source,sprites) {
         const x=(key&1023)-cx+8,y=(key>>10)-top,c=visible.get(key);
         const id=c?ids.find(i=>pixel(source,i)):ids[0];
         const u=(key&1023)-hip,v=(key>>10)-waist;
-        if(standing && y>=0 && y<17 && x>=-3 && x<=18) {
+        if((standing || sideRun) && y>=0 && y<(head===side?18:17) && x>=(sideRun?-5:-3) && x<=18) {
           const shade=x>=0 && x<16?head[y*16+x]:0;
-          if(shade || y<15) { writes.set(id,shade);continue; }
+          // On a run the back arm passes behind the head. Keep its outline
+          // and the shoulder instead of clearing the entire sprite rectangle.
+          if(shade || y<10 || (y<15 && (standing || x<12 || (c>=9 && c<=11)))) {
+            writes.set(id,shade);
+            continue;
+          }
         }
         if(blade.has(key) || gold.has(key)) continue;
+        if(sideRun && y>=10 && y<15 && x>=12 && x<=18 && c) {
+          writes.set(id,c===2 || c===3 || c===6 ? 2 : 1);
+          continue;
+        }
         if(!c && !(coat && v>=0 && v<length)) continue;
         let color=c;
         if(y>=0 && y<16 && x>=-2 && x<=18 && (c===10 || c===11)) {
@@ -276,7 +337,7 @@ function convert(source,sprites) {
   colors.forEach((c,i)=>target.writeUInt16LE((c>>19)|((c>>11&31)<<5)|((c>>3&31)<<10),0xf683a4+i*2));
   const pick=art(path.join(__dirname,"../art/Dialogue.png"),1024,1536,portraitColors);
   portraits(source,target,pick);
-  hud(source,target,pick);
+  hud(source,target);
   require("./title.js")(target);
   assert.equal(total,553);
   assert.equal(changed,550);
