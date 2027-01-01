@@ -7,6 +7,10 @@ Play Action Preview 04 on **iOS 16 or later**. The app includes the patch and an
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
 4. Finish the card lesson normally. In a Sora fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** to spend your Style. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
 
+<img src="../screenshots/action/iPhone.png" width="270" alt="Cards May Cry game import screen in the iPhone 17 Pro simulator">
+
+[Apple simulator launch check](https://github.com/dexedrne/Cards-May-Cry/actions/runs/53060912607) · The app launched to this screen without a game. Emulator gameplay was tested separately on Linux. Signing and play on a physical iPhone are unverified.
+
 ## Saves
 
 Use the game's save points. Pause and switching apps stop play and flush battery memory. Returning to the title, closing the app or losing power can discard progress since your last save point.
