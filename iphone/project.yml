@@ -53,7 +53,10 @@ targets:
       properties:
         CFBundleDisplayName: Cards May Cry
         CFBundleShortVersionString: "2.0.0"
-        CFBundleVersion: "26"
+        CFBundleVersion: "27"
+        GCSupportsControllerUserInteraction: true
+        GCSupportedGameControllers:
+          - ProfileName: ExtendedGamepad
         UILaunchScreen: {}
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true

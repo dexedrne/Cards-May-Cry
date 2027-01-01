@@ -1,4 +1,5 @@
 import SwiftUI
+import GameController
 import UniformTypeIdentifiers
 
 @main
@@ -12,6 +13,7 @@ struct Console: View {
     @State private var importing = false
     @State private var reset = false
     @State private var changing = false
+    @AppStorage("expandWithController") private var expandWithController = true
     @AppStorage("forceFlex") private var flex = false
     @AppStorage("steering") private var steering = Steering.auto
     @AppStorage("flipPortrait") private var flipPortrait = false
@@ -69,6 +71,8 @@ struct Console: View {
                     .accessibilityLabel("Cards May Cry")
                 if game.ready {
                     Button("Resume") { game.resume() }.buttonStyle(.borderedProminent).foregroundColor(.black).controlSize(.large)
+                    ControllerCheck()
+                    Toggle("Expand landscape with controller", isOn: $expandWithController).tint(.blue)
                     HStack(spacing: 24) {
                         Button(game.roxas ? "Switch to Sora" : "Switch to Roxas") { changing = true }
                         Button("Restart game") { reset = true }
@@ -118,7 +122,8 @@ struct Console: View {
 
     private func play(size: CGSize, band: CGRect?, turn: ConsoleTurn) -> some View {
         ZStack(alignment: .topLeading) {
-            let layout = PlayLayout(size: size, division: band, flex: flex)
+            let layout = PlayLayout(size: size, division: band, flex: flex,
+                                    gamepad: expandWithController && game.controllerActive)
             let screen = layout.screen, pad = layout.controls, bar = layout.toolbar
             Bezel(rect: layout.bezel)
             ZStack {
@@ -137,10 +142,12 @@ struct Console: View {
             .frame(width: screen.width, height: screen.height)
             .position(x: screen.midX, y: screen.midY)
             let battle = cmc_battle()
-            Pad(game: game, wide: layout.sidePads, arrows: steering.arrows(moving: cmc_movement()), battle: battle)
-                .id(turn)
-                .frame(width: pad.width, height: pad.height)
-                .position(x: pad.midX, y: pad.midY)
+            if !layout.expanded {
+                Pad(game: game, wide: layout.sidePads, arrows: steering.arrows(moving: cmc_movement()), battle: battle)
+                    .id(turn)
+                    .frame(width: pad.width, height: pad.height)
+                    .position(x: pad.midX, y: pad.midY)
+            }
             HStack(spacing: 8) {
                 let canFold = PlayLayout.canFlex(size, division: band)
                 if bar.width >= 480 { Speaker() }
@@ -148,6 +155,10 @@ struct Console: View {
                 Button { game.pause() } label: {
                     Label("Pause", systemImage: "pause.fill")
                         .frame(minWidth: 78, minHeight: 44)
+                }
+                if layout.expanded {
+                    Image(systemName: "gamecontroller.fill").foregroundColor(.mint)
+                        .accessibilityLabel("Controller active")
                 }
                 if battle.cure != CureField {
                     Spacer(minLength: 0)
@@ -183,6 +194,26 @@ struct Console: View {
                 }
             }
             .position(x: bar.midX, y: bar.midY)
+        }
+    }
+}
+
+private struct ControllerCheck: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1.0/30)) { _ in
+            let device = Game.controller
+            let pad = device?.extendedGamepad
+            VStack(alignment: .leading, spacing: 5) {
+                Label(device?.vendorName ?? (pad == nil ? "No controller detected" : "Controller connected"),
+                      systemImage: "gamecontroller.fill")
+                    .font(.headline).foregroundStyle(pad == nil ? Color.secondary : .mint)
+                if let pad {
+                    Text(Input.controllerLabel(Game.read(pad))).font(.callout.bold())
+                        .lineLimit(1).minimumScaleFactor(0.72)
+                }
+            }
+            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
         }
     }
 }

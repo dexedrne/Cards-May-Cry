@@ -26,7 +26,7 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 ## Play
 
-**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-26/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. Build 26 adds a double-tap counter. Tap L to roll and L again to turn back and strike. Auto switches from a four-way D-pad in menus to an eight-way thumbstick in the field and in battle. Choose Auto, D-pad or Stick in Pause. In Pause you can switch back to Sora. Save at a save point first.
+**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-27/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. Build 27 expands the landscape screen when you play with a controller. Open Pause to test your inputs. Auto switches from a four-way D-pad in menus to an eight-way thumbstick in the field and in battle. Choose Auto, D-pad or Stick in Pause. In Pause you can switch back to Sora. Save at a save point first.
 
 <img src="screenshots/action/Roxas-Title.png" width="480" alt="Roxas looking back at the Cards May Cry logo with the clock tower behind him">
 

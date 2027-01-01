@@ -21,8 +21,35 @@ final class Game: NSObject, ObservableObject {
         return nil
     }
 
+    @Published private(set) var controllerActive = false
+    private var connected: Bool?
+    private var waitForRelease = false
+
+    static var controller: GCController? {
+        GCController.controllers().first { $0.extendedGamepad != nil }
+    }
+
     private func gamepad() -> UInt16 {
-        guard let pad = GCController.controllers().lazy.compactMap({ $0.extendedGamepad }).first else { return 0 }
+        let pad = Self.controller?.extendedGamepad
+        if connected != (pad != nil) {
+            connected = pad != nil
+            print(pad == nil ? "CMC gamepad offline" : "CMC gamepad connected")
+        }
+        guard let pad else {
+            if controllerActive { controllerActive = false }
+            waitForRelease = false
+            return 0
+        }
+        let mask = Self.read(pad)
+        if waitForRelease {
+            if mask == 0 { waitForRelease = false }
+            return 0
+        }
+        if mask != 0 && !controllerActive { controllerActive = true }
+        return mask
+    }
+
+    static func read(_ pad: GCExtendedGamepad) -> UInt16 {
         let stick = pad.leftThumbstick
         let digital = Input.direction(pad.dpad.xAxis.value, pad.dpad.yAxis.value)
         var mask = digital != 0 ? digital : Input.direction(stick.xAxis.value, stick.yAxis.value)
@@ -160,6 +187,9 @@ final class Game: NSObject, ObservableObject {
 
     func resume() {
         guard ready, link == nil else { return }
+        if paused, let pad = Self.controller?.extendedGamepad {
+            waitForRelease = Self.read(pad) != 0
+        }
         paused = false
         lastTime = 0
         pending = 0

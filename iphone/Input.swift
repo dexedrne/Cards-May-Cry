@@ -42,6 +42,26 @@ struct Input {
         return keys
     }
 
+    static func controllerLabel(_ keys: UInt16) -> String {
+        var actions: [String] = []
+        if keys & 8 != 0 { actions.append("Start") }
+        if keys & 4 != 0 { actions.append("Select") }
+        if keys & 3072 == 3072 {
+            actions.append(keys & 32 != 0 ? "Cure" : "Drive")
+        } else if keys & 2048 != 0 {
+            actions.append(keys & 16 != 0 ? "Launch" : keys & 32 != 0 ? "Slam" : "Heavy")
+        } else {
+            if keys & 16 != 0 { actions.append("↑") }
+            if keys & 32 != 0 { actions.append("↓") }
+            if keys & 1024 != 0 { actions.append("Roll / Dash") }
+        }
+        if keys & 64 != 0 { actions.append("←") }
+        if keys & 128 != 0 { actions.append("→") }
+        if keys & 256 != 0 { actions.append("Attack") }
+        if keys & 1 != 0 { actions.append("Jump") }
+        return actions.isEmpty ? "Press a button or move the stick" : actions.joined(separator: "  ")
+    }
+
     static func direction(_ x: Float, _ y: Float) -> UInt16 {
         var keys: UInt16 = 0
         if abs(x) >= 0.4 { keys |= x < 0 ? 64 : 128 }

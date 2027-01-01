@@ -194,3 +194,21 @@ for size in [portrait, wide, CGSize(width: 390, height: 844), CGSize(width: 844,
 }
 let top = CGRect(x: 0, y: 0, width: 669, height: 380)
 precondition(ConsoleTurn.half.local(top, in: portrait).maxY == portrait.height)
+
+for (mask, name) in [(256,"Attack"), (1,"Jump"), (1024,"Roll / Dash"), (2048,"Heavy"),
+                     (2064,"Launch"), (2080,"Slam"), (3072,"Drive"), (3104,"Cure"),
+                     (8,"Start"), (4,"Select"), (144,"↑  →")] {
+    precondition(Input.controllerLabel(UInt16(mask)) == name)
+}
+for size in [wide, portrait, CGSize(width:812, height:354)] {
+    for flex in [true,false] {
+        let touch = PlayLayout(size:size, division:nil, flex:flex)
+        let pad = PlayLayout(size:size, division:nil, flex:flex, gamepad:true)
+        precondition(!touch.expanded && pad.expanded == (size.width > size.height))
+        precondition(pad.screen.width >= touch.screen.width)
+        precondition(abs(pad.screen.width/pad.screen.height-1.5) < 0.001)
+        precondition(!pad.screen.intersects(pad.toolbar))
+        if size == portrait { precondition(pad.screen == touch.screen && pad.controls == touch.controls) }
+        if size == wide { precondition(pad.screen.width > 900 && pad.toolbar.maxY <= wide.height) }
+    }
+}

@@ -8,7 +8,9 @@ struct PlayLayout {
     let sidePads: Bool
     let split: Bool
 
-    init(size: CGSize, division: CGRect?, flex: Bool) {
+    let expanded: Bool
+
+    init(size: CGSize, division: CGRect?, flex: Bool, gamepad: Bool = false) {
         let w = size.width, h = size.height
         let bounds = CGRect(origin: .zero, size: size)
         var display = bounds, pad = bounds
@@ -20,8 +22,9 @@ struct PlayLayout {
         }
         split = display != bounds
         sidePads = !split && w > h
+        expanded = sidePads && gamepad
         if sidePads {
-            let rail = 3.3 * Self.unit(size, side: true)
+            let rail = expanded ? 0 : 3.3 * Self.unit(size, side: true)
             display = bounds.insetBy(dx: rail, dy: 0)
             display.size.height = max(0,h-48)
         } else if !split {
