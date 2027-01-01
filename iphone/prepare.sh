@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p Vendor build
-cat Patch.swift test.swift > build/Check.swift
+cat Patch.swift Input.swift test.swift > build/Check.swift
 swift build/Check.swift
 export SDKROOT="$(xcrun --sdk iphoneos --show-sdk-path)"
 bash core.sh build -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDKROOT" \

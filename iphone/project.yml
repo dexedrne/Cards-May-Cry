@@ -7,9 +7,12 @@ targets:
     sources:
       - App.swift
       - Game.swift
+      - Input.swift
       - Pad.swift
       - Patch.swift
       - Engine.c
+      - path: Upgrade04.bps
+        buildPhase: resources
       - path: Action.bps
         buildPhase: resources
       - path: target.sha256
@@ -33,7 +36,7 @@ targets:
       properties:
         CFBundleDisplayName: Cards May Cry
         CFBundleShortVersionString: "2.0.0"
-        CFBundleVersion: "4"
+        CFBundleVersion: "5"
         UILaunchScreen: {}
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true

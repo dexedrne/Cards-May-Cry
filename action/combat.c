@@ -23,6 +23,36 @@ static int attack(u16 held, u32 battle_flags) {
     return (held & Up) ? Rise : Heavy;
 }
 
+// Low bits store one follow-up for the last five animation frames of a swing.
+// Bit 7 tracks the single air step available until landing.
+enum { Stepped=128, Quick=1, Strong=2, Lift=3, Drop=4 };
+static u16 combo_input(Style *s,int remaining,u16 held,u16 tap) {
+    if(remaining>5) { s->input&=Stepped; return 0; }
+    if(tap&(A|R)) {
+        int key=!(tap&R)?Quick:(held&Up)?Lift:(held&Down)?Drop:Strong;
+        s->input=(s->input&Stepped)|key;
+    }
+    if(remaining>0) return 0;
+    int key=s->input & ~Stepped;
+    s->input&=Stepped;
+    if(!key) return held;
+    // Keep the direction of a released command. A held R can still be steered.
+    if(key!=Quick && (held&R)) return held;
+    return (held&(Left|Right)) | (key==Quick?A:key==Lift?Up|R:key==Drop?Down|R:R);
+}
+
+static int air_step(u8 *w,Style *s) {
+    int age=half(w,0x154)-(w[0x190]==2?13:8);
+    if((s->input&Stepped) || age<0 || age>5 || !(half(w,0x15a)&2)) return 0;
+    // Return to Sora's native air control state after a confirmed hit.
+    s->input=Stepped;
+    word(w,0x74)&=~0x90;
+    word(w,0x38)=3;
+    word(w,0x154)=0;
+    word(w,0x150)=-960;
+    return 1;
+}
+
 // First frame, last frame, healing in sixteenths of maximum HP.
 extern const u8 roll_settings[3];
 
@@ -73,7 +103,11 @@ void control(void) {
     u16 held=*(u16*)0x02034000, tap=*(u16*)0x02034002;
     u16 frame=half(w,0x154);
     Style *s=style(w);
-    if((held&(L|R))==(L|R) && (s->drive || s->points>=8)) return;
+    if(state!=16 || (tap&(B|L))) s->input&=Stepped;
+    if((held&(L|R))==(L|R) && (s->drive || s->points>=8)) {
+        s->input&=Stepped;
+        return;
+    }
     int from_roll=0;
     if (state==30) {
         from_roll=roll_attack(frame,tap);
@@ -84,6 +118,7 @@ void control(void) {
         word(b,0x6c)|=0x400;
         if (from_roll==Counter && !(held & (Left|Right))) flags^=4;
     } else if ((flags&0x200) || (state!=1 && state!=3 && state!=16)) return;
+    if (state==16 && (tap&B) && (word(b,0x68)&Airborne) && air_step(w,s)) return;
     // Return to neutral on the jump edge so the native B handler runs this frame.
     if (!from_roll && (tap & B) && !(word(b,0x68)&Airborne)) {
         if (state==16 && frame>=9) {
@@ -102,10 +137,12 @@ void control(void) {
         word(p,0x14)=word(p,4);
         return;
     }
+    if (state==16) {
+        int delay=next_swing(w,word(b,0x68));
+        if (s->drive && w[0x192]!=Heavy && delay==14) delay=10;
+        held=combo_input(s,delay-frame,held,tap);
+    }
     if (!(held & (A|R))) return;
-    int delay=next_swing(w,word(b,0x68));
-    if (s->drive && w[0x192]!=Heavy && delay==14) delay=10;
-    if (state==16 && frame < delay) return;
     if (held & Left) flags|=4;
     else if (held & Right) flags&=~4;
     else if (!from_roll) {
@@ -139,6 +176,8 @@ extern int update_sora(u8 *);
 int player(u8 *work) {
     if (!active()) return update_sora(work);
     Style *s=style(work);
+    if(!(word(battle,0x68)&Airborne)) s->input&=~Stepped;
+    if(word(work,0x38)!=16) s->input&=Stepped;
     tick(s,half(work,0x6c),*(u16*)0x02034002,*(u16*)0x02034000);
     if (word(work,0x38)!=16) return update_sora(work);
     u8 *b=battle;

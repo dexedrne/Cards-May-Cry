@@ -5,7 +5,7 @@ enum CartridgeError: LocalizedError {
     case game, patch, save, engine
     var errorDescription: String? {
         switch self {
-        case .game: return "Choose the unzipped, clean US Chain of Memories .gba (32 MiB, B8CE) or this release’s standard patched game."
+        case .game: return "Choose the unzipped, clean US Chain of Memories .gba (32 MiB, B8CE) or a standard Preview 04 or 05 game."
         case .patch: return "Patch verification failed. Reinstall the app from the release."
         case .save: return "Expected a 32 KiB CardsMayCry.srm. Back up your save in Files before replacing it."
         case .engine: return "Couldn’t start the GBA core. Your save is unchanged."
@@ -21,18 +21,19 @@ enum Cartridge {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
-    static func load(_ url: URL) throws -> Data {
+    static func load(_ url: URL) throws -> (Data, Bool) {
         guard try url.resourceValues(forKeys: [.fileSizeKey]).fileSize == size else { throw CartridgeError.game }
         var rom = try Data(contentsOf: url)
-        guard let hash = Bundle.main.url(forResource: "target", withExtension: "sha256"),
-              let bps = Bundle.main.url(forResource: "Action", withExtension: "bps") else { throw CartridgeError.patch }
-        let expected = try String(contentsOf: hash, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
         let id = digest(rom)
-        if id == expected { return rom }
-        guard id == clean else { throw CartridgeError.game }
+        let upgraded = id == "cc26f113ce8a7a89f8ba843325fefffb712fde19a5d8712d65dfde1bcff371fb"
+        guard let hash = Bundle.main.url(forResource: "target", withExtension: "sha256"),
+              let bps = Bundle.main.url(forResource: upgraded ? "Upgrade04" : "Action", withExtension: "bps") else { throw CartridgeError.patch }
+        let expected = try String(contentsOf: hash, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
+        if id == expected { return (rom, false) }
+        guard id == clean || upgraded else { throw CartridgeError.game }
         try apply(Data(contentsOf: bps), to: &rom)
         guard digest(rom) == expected else { throw CartridgeError.patch }
-        return rom
+        return (rom, upgraded)
     }
 
     // Our encoder emits equal-length SourceRead and TargetRead patches only.

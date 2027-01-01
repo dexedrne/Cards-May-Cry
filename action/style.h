@@ -1,6 +1,6 @@
 // Per-encounter state lives in a 16-byte extension to Sora's task.
 typedef struct {
-    u8 points,last,idle;
+    u8 points,last,idle,input;
     u16 drive,hp;
     void *tiles,*palette;
 } Style;
@@ -65,7 +65,7 @@ static void glyph(Style *s,int x,int y,int id) {
 void style_init(u8 *work,void *args) {
     ((void(*)(u8*,void*))0x0801e099)(work,args);
     Style *s=style(work);
-    s->points=s->last=s->idle=0;
+    s->points=s->last=s->idle=s->input=0;
     s->drive=s->hp=0;
     s->tiles=s->palette=0;
 }

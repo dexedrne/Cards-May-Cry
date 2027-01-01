@@ -9,7 +9,7 @@ struct Pad: UIViewRepresentable {
         view.isMultipleTouchEnabled = true
         view.backgroundColor = .clear
         view.isOpaque = false
-        view.send = { game.keys = $0 }
+        view.send = { game.input.touch($0) }
         return view
     }
     func updateUIView(_ view: PadView, context: Context) { if view.wide != wide { view.wide = wide; view.setNeedsLayout() } }
@@ -24,9 +24,14 @@ final class PadView: UIView {
     private var active: UInt16 = 0
     private var centerPad = CGPoint.zero
     private var unit: CGFloat = 0
+    private var previousSize = CGSize.zero
+    private var previousWide = false
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        guard bounds.size != previousSize || wide != previousWide else { return }
+        previousSize = bounds.size
+        previousWide = wide
         touches.removeAll()
         buttons.removeAll()
         refresh()

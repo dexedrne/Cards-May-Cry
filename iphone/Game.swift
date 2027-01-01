@@ -1,5 +1,6 @@
 import SwiftUI
 import AVFoundation
+import GameController
 
 @MainActor
 final class Game: NSObject, ObservableObject {
@@ -7,7 +8,23 @@ final class Game: NSObject, ObservableObject {
     @Published var ready = false
     @Published var paused = false
     @Published var message: String?
-    var keys: UInt16 = 0
+    var input = Input()
+
+    private func gamepad() -> UInt16 {
+        guard let pad = GCController.controllers().lazy.compactMap({ $0.extendedGamepad }).first else { return 0 }
+        let stick = pad.leftThumbstick
+        let digital = Input.direction(pad.dpad.xAxis.value, pad.dpad.yAxis.value)
+        var mask = digital != 0 ? digital : Input.direction(stick.xAxis.value, stick.yAxis.value)
+        if pad.buttonA.isPressed { mask |= 256 }
+        if pad.buttonB.isPressed { mask |= 1 }
+        if pad.leftShoulder.isPressed || pad.buttonY.isPressed { mask |= 1024 }
+        if pad.rightShoulder.isPressed || pad.buttonX.isPressed { mask |= 2048 }
+        if pad.leftTrigger.isPressed { mask = (mask & ~32) | 16 | 2048 }
+        if pad.rightTrigger.isPressed { mask = (mask & ~16) | 32 | 2048 }
+        if pad.buttonMenu.isPressed { mask |= 8 }
+        if pad.buttonOptions?.isPressed == true { mask |= 4 }
+        return mask
+    }
     private var link: CADisplayLink?
     private var audio: AVAudioEngine?
     private var lastTime = 0.0, pending = 0.0
@@ -25,13 +42,13 @@ final class Game: NSObject, ObservableObject {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {
-            let rom = try Cartridge.load(url)
+            let (rom, upgraded) = try Cartridge.load(url)
             if FileManager.default.fileExists(atPath: slot.path) {
                 guard try slot.resourceValues(forKeys: [.fileSizeKey]).fileSize == 32768 else { throw CartridgeError.save }
                 saved = try Data(contentsOf: slot)
                 guard saved.count == 32768 else { throw CartridgeError.save }
             } else { saved = Data() }
-            if url != cache {
+            if url != cache || upgraded {
                 var dir = cache.deletingLastPathComponent()
                 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
                 var values = URLResourceValues()
@@ -86,7 +103,7 @@ final class Game: NSObject, ObservableObject {
     private func stop() {
         link?.invalidate()
         link = nil
-        keys = 0
+        input = Input()
         audio?.pause()
         paused = true
         UIApplication.shared.isIdleTimerDisabled = false
@@ -116,9 +133,10 @@ final class Game: NSObject, ObservableObject {
         pending += lastTime == 0 ? interval : min(3 * interval, timer.timestamp - lastTime)
         lastTime = timer.timestamp
         guard pending >= interval else { return }
+        let pad = gamepad()
         while pending >= interval {
             pending -= interval
-            cmc_run(keys)
+            cmc_run(input.frame(controller: pad))
             checkpoint += 1
         }
         if checkpoint >= 60 { checkpoint = 0; flush() }
