@@ -1,9 +1,8 @@
 import AppKit
 
-let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1024, pixelsHigh: 1024, bitsPerSample: 8,
-                              samplesPerPixel: 3, hasAlpha: false, isPlanar: false, colorSpaceName: .deviceRGB,
-                              bytesPerRow: 0, bitsPerPixel: 0)!
-NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)!
+let context = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 4096,
+                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
 let shade = NSGradient(starting: NSColor(red: 0.06, green: 0.04, blue: 0.12, alpha: 1),
                        ending: NSColor(red: 0.54, green: 0.04, blue: 0.19, alpha: 1))!
 shade.draw(in: NSRect(x: 0,y: 0,width: 1024,height: 1024), angle: 55)
@@ -24,4 +23,5 @@ for (x,y) in [(235,441),(481,455),(309,91),(801,600),(555,576)] {
 bolt.close()
 NSColor(red: 1, green: 0.84, blue: 0.61, alpha: 1).setFill()
 bolt.fill()
+let bitmap = NSBitmapImageRep(cgImage: context.makeImage()!)
 try bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[1]))
