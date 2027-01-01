@@ -277,6 +277,7 @@ function convert(source,sprites) {
   const pick=art(path.join(__dirname,"../art/Dialogue.png"),1024,1536,portraitColors);
   portraits(source,target,pick);
   hud(source,target,pick);
+  require("./title.js")(target);
   assert.equal(total,553);
   assert.equal(changed,550);
   console.error(changed,"visible poses across",total,"animation frames");

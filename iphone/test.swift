@@ -131,3 +131,9 @@ slide.touch(16)
 precondition(slide.frame(controller: 0) == 16)
 slide.touch(0)
 precondition(slide.frame(controller: 0) == 0)
+
+// A BPS skips pixels that already match in the real cartridge.
+for region in [0x17cf758..<0x17d3658,0x183e398..<0x183f398,0x176ed5a..<0x176f0da] {
+    precondition(costumed[region] != image[region])
+}
+precondition(costumed[0x183f398..<0x183fb98] == image[0x183f398..<0x183fb98])
