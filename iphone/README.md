@@ -2,19 +2,23 @@
 
 Play Action Preview 07 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-8/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-12/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
 2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 07 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
-4. Finish the card lesson normally. In a Sora fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **MEND** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
+4. Finish the card lesson normally. In a fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **CURE** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
 
 <img src="../screenshots/action/iPhone.png" width="270" alt="Cards May Cry game import screen in the iPhone simulator">
 
-[Preview 07 simulator launch check](https://github.com/dexedrne/Cards-May-Cry/actions/runs/53100945494) · The app launched to this screen without a game. Emulator gameplay was tested separately on Linux. Build 8 was signed and installed on a physical iPhone Duo. Gameplay and fold transitions on hardware are unverified.
+[Preview 07 simulator launch check](https://github.com/dexedrne/Cards-May-Cry/actions/runs/53100945494) · The app launched to this screen without a game. Emulator gameplay was tested separately on Linux. The screenshot shows the earlier import screen.
+
+## Choose a fighter
+
+Roxas starts by default. Choose **Pause → Switch to Sora** to play with the original sprites. The same command switches back. Save at a save point first because changing characters returns to the title. Both fighters use the same save, story, and moves. Some menu portraits, battle HUD art, and movies still show Sora.
 
 ## Touch and Flex
 
-- Open the phone flat in landscape. The D-pad and L sit on the left, with the attack and jump buttons on the right.
-- Tap **RISE** to send Up + R or **DIVE** to send Down + R. Keep steering left or right with the other thumb. Hold **A** to chain attacks.
+- Open the phone flat in landscape. The eight-way thumbstick and L sit on the left, with the attack and jump buttons on the right.
+- Drag the crown to move and lift to stop. Tap **LAUNCH** to go up on hit or **SLAM** to finish downward. Tap **CURE** at B rank to heal or **DRIVE** to boost attacks. Keep steering with the other thumb. Even a quick tap of LAUNCH, SLAM, DRIVE or CURE overrides up and down for its first frame. Hold **A** to chain attacks.
 - On iPhone Duo with iOS 27.1 or later, partially fold the display to put gameplay above the controls. A vertical fold puts the game on the left and controls on the right. Open flat to restore the regular layout.
 - Tap **Flex** on a tall enough display to keep the stacked layout while flat. Tap **Flat** to switch back. You can also change this preference in Pause.
 
@@ -25,13 +29,13 @@ Connect a controller with an extended gamepad layout before or during play. The 
 | Button position | Action |
 | --- | --- |
 | Left stick or D-pad | Move |
-| Bottom / right face | Attack / jump or air step |
-| Left / top face | Heavy / roll or air dash |
-| Left / right shoulder | Roll / heavy. Press both for Drive or hold Down and press both for Mend. |
-| Left / right trigger | Up + R / Down + R |
+| A (bottom) / B (right) | Attack / jump or air step |
+| X (left) / Y (top) | Heavy / roll or air dash |
+| Left / right shoulder | Roll / heavy. Press both for Drive or hold Down and press both for Cure. |
+| Left / right trigger | Launch / Slam |
 | Menu / Options | Start / Select |
 
-Try **left trigger → bottom → right → bottom → right trigger**. Press the right face button as the air attack connects. Use Pause on screen to return to the app menu.
+Try **LT → A → B → A → RT**. Press the right face button as the air attack connects. Use Pause on screen to return to the app menu.
 
 ## Upgrading and saves
 
@@ -62,11 +66,11 @@ For a private install, you can add your own verified `Action.gba` and optional 3
 
 Never commit a game or save.
 
-The player uses [mGBA](https://github.com/mgba-emu/mgba/tree/d93e4449b8b2ed334e70bd1eb629d3a4484851cb) under MPL 2.0. [core.sh](core.sh) verifies the source download, sets the deployment target and builds its GBA libretro port as a static library. The app includes Notices.txt with the licenses, source link and libretro header notice.
+The player uses [mGBA](https://github.com/mgba-emu/mgba/tree/d93e4449b8b2ed334e70bd1eb629d3a4484851cb) under MPL 2.0. [core.sh](core.sh) verifies the source download, sets the deployment target, drains the full audio buffer each frame to handle sample rate changes and builds its GBA libretro port as a static library. The app includes Notices.txt with the licenses, source link and libretro header notice.
 
 ## Test the core on Linux
 
-Run from `iphone/` with CMake, a C compiler and your own patched game. The test boots the core for 1,800 frames with an in-memory save. It checks video, audio, reset and save retention.
+Run from `iphone/` with CMake, a C compiler and your own patched game. The test drives 1,800 display ticks with an in-memory save, skipping two ticks each second while audio keeps playing. It checks video, audio, reset and save retention.
 
 ```sh
 bash core.sh build

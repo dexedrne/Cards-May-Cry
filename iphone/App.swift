@@ -11,13 +11,14 @@ struct Console: View {
     @Environment(\.scenePhase) private var phase
     @State private var importing = false
     @State private var reset = false
+    @State private var changing = false
     @AppStorage("forceFlex") private var flex = false
     private let gold = Color(red: 1, green: 0.82, blue: 0.58)
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(red: 0.31, green: 0.06, blue: 0.16), Color(red: 0.06, green: 0.05, blue: 0.11)],
-                           startPoint: .topTrailing, endPoint: .bottomLeading).ignoresSafeArea()
+            LinearGradient(colors: [.black, Color(red: 0.025, green: 0.055, blue: 0.13), .black],
+                           startPoint: .top, endPoint: .bottom).ignoresSafeArea()
             if !game.ready || game.paused { menu } else { play }
         }
         .preferredColorScheme(.dark)
@@ -31,6 +32,9 @@ struct Console: View {
         .alert("Cards May Cry", isPresented: Binding(get: { game.message != nil }, set: { if !$0 { game.message = nil } })) {
             Button("OK") { game.message = nil }
         } message: { Text(game.message ?? "") }
+        .confirmationDialog("Switch fighters and restart? Progress since your last save point will be lost.", isPresented: $changing, titleVisibility: .visible) {
+            Button(game.roxas ? "Play as Sora" : "Play as Roxas") { game.changeFighter() }
+        }
         .confirmationDialog("Return to the title? Progress since your last in-game save will be lost.", isPresented: $reset, titleVisibility: .visible) {
             Button("Restart game", role: .destructive) { cmc_reset(); game.resume() }
         }
@@ -39,23 +43,27 @@ struct Console: View {
     private var menu: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 17) {
-                Text("ACTION   /   07").font(.headline.monospaced()).foregroundColor(gold)
-                (Text("Cards ") + Text("May Cry").foregroundColor(.pink))
-                    .font(.system(size: 44, weight: .black, design: .serif)).italic().minimumScaleFactor(0.65).lineLimit(1)
+                Image("Logo").resizable().scaledToFit().frame(width: 256, height: 256).frame(height: 158).clipped()
+                    .accessibilityLabel("Cards May Cry")
                 if game.ready {
                     Button("Resume") { game.resume() }.buttonStyle(.borderedProminent).foregroundColor(.black).controlSize(.large)
-                    Button("Restart game") { reset = true }
+                    HStack(spacing: 24) {
+                        Button(game.roxas ? "Switch to Sora" : "Switch to Roxas") { changing = true }
+                        Button("Restart game") { reset = true }
+                    }
                 } else {
                     Text("Choose your clean US copy of Chain of Memories (.gba) in Files. The patch runs here and your original stays untouched.")
                     Button { importing = true } label: {
                         Label("Open game", systemImage: "folder.fill")
                     }.buttonStyle(.borderedProminent).foregroundColor(.black).controlSize(.large)
                 }
-                Toggle("Flex layout", isOn: $flex).tint(.pink)
+                Toggle("Flex layout", isOn: $flex).tint(.blue)
                 Text("Open flat in landscape for side controls. Fold to separate the screen and controls, or turn on Flex to split a flat display.").font(.callout)
                 Divider()
-                Text("A   Chain      B   Jump\nL   Roll/Dash  R   Heavy").font(.headline.monospaced())
-                Text("After the card tutorial, try ↑ + R then A. Tap B as the air hit connects, attack again and finish with ↓ + R. Tap RISE to launch, DIVE to finish or L to air dash. Air steps restore your dash, as do aerial hits during Drive. At B rank, tap DRIVE to power up or MEND to spend two bars on HP.")
+                Text("A attacks · B jumps · L rolls or dashes · R hits hard").font(.headline)
+                Text("Get close and tap LAUNCH. A hit takes you up. Hold A to attack in the air, then tap SLAM to finish downward.")
+                Text("At B rank the meter turns gold. CURE spends two bars to restore ¼ HP. DRIVE spends your Style for faster attacks and refills your dash on air hits.")
+                Text("Tap B when an air hit connects to bounce. Tap L to dash again. On the ground, roll with L and tap R during the roll to counter.")
                 DisclosureGroup("Controller moves") {
                     Text("Move with the D-pad or left stick. Bottom attacks, right jumps, left strikes heavy and top rolls. Left trigger rises, right trigger dives. Press both shoulders for Drive. Hold down first to heal. Menu and Options send Start and Select.").padding(.top, 6)
                 }
@@ -101,6 +109,7 @@ struct Console: View {
                 }
             }
             .font(.subheadline.bold())
+            .buttonStyle(.bordered).buttonBorderShape(.capsule)
             .frame(width: bar.width, height: bar.height)
             .position(x: bar.midX, y: bar.midY)
         }

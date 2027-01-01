@@ -6,12 +6,21 @@
 static bool running;
 static uint16_t keys;
 static uint8_t pixels[160][240][4];
-static double rate;
+enum { OutputRate=32768 };
+static unsigned ratio=1, phase;
+static int sumL, sumR;
 enum { Capacity=8192, Mask=Capacity-1, SaveSize=32768 };
 static int16_t samples[Capacity][2];
 static atomic_uint inPos, outPos;
 
 static bool environment(unsigned cmd,void *p) {
+    if(cmd==RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO) {
+        double hz=((struct retro_system_av_info*)p)->timing.sample_rate;
+        if(hz!=OutputRate && hz!=2*OutputRate && hz!=4*OutputRate && hz!=8*OutputRate) return false;
+        ratio=(unsigned)hz/OutputRate;
+        phase=sumL=sumR=0;
+        return true;
+    }
     if(cmd==RETRO_ENVIRONMENT_SET_PIXEL_FORMAT) return *(unsigned *)p==RETRO_PIXEL_FORMAT_RGB565;
     if(cmd==RETRO_ENVIRONMENT_GET_CAN_DUPE) { *(bool *)p=true; return true; }
     return cmd==RETRO_ENVIRONMENT_GET_INPUT_BITMASKS;
@@ -37,16 +46,25 @@ static int16_t input(unsigned port,unsigned device,unsigned index,unsigned id) {
 }
 static size_t batch(const int16_t *data,size_t frames) {
     unsigned i=inPos, freeFrames=Capacity-(i-outPos);
-    for(unsigned n=0;n<frames && n<freeFrames;n++,i++) {
-        samples[i&Mask][0]=data[n*2];
-        samples[i&Mask][1]=data[n*2+1];
+    for(size_t n=0;n<frames;n++) {
+        sumL+=data[n*2];
+        sumR+=data[n*2+1];
+        if(++phase<ratio) continue;
+        if(freeFrames) {
+            samples[i&Mask][0]=sumL/(int)ratio;
+            samples[i&Mask][1]=sumR/(int)ratio;
+            ++i;
+            --freeFrames;
+        }
+        phase=sumL=sumR=0;
     }
     inPos=i;
     return frames;
 }
 static void audio(int16_t l,int16_t r) { int16_t pair[]={l,r}; batch(pair,1); }
-void cmc_sound(float *left,float *right,unsigned frames) {
-    unsigned o=outPos, end=inPos;
+unsigned cmc_queued(void) {return inPos-outPos;}
+unsigned cmc_sound(float *left,float *right,unsigned frames) {
+    unsigned start=outPos, o=start, end=inPos;
     for(unsigned n=0;n<frames;n++) {
         if(o==end) {left[n]=right[n]=0;continue;}
         left[n]=samples[o&Mask][0]/32768.f;
@@ -54,15 +72,16 @@ void cmc_sound(float *left,float *right,unsigned frames) {
         o++;
     }
     outPos=o;
+    return o-start;
 }
 uint8_t *cmc_pixels(void) {return &pixels[0][0][0];}
 uint8_t *cmc_save(void) {
     if(!running || retro_get_memory_size(RETRO_MEMORY_SAVE_RAM)<SaveSize) return NULL;
     return retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);
 }
-double cmc_rate(void) {return rate;}
+double cmc_rate(void) {return OutputRate;}
 void cmc_run(uint16_t mask) {if(running) {keys=mask;retro_run();}}
-void cmc_reset(void) {if(running) {keys=0;retro_reset();}}
+void cmc_reset(void) {if(running) {keys=0;retro_reset();outPos=inPos;}}
 void cmc_close(void) {
     if(running) {retro_unload_game();retro_deinit();running=false;}
 }
@@ -83,7 +102,7 @@ bool cmc_open(const uint8_t *rom,size_t length,const uint8_t *save,size_t saveLe
     running=true;
     struct retro_system_av_info av;
     retro_get_system_av_info(&av);
-    rate=av.timing.sample_rate;
+    if(!environment(RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO,&av)) {cmc_close();return false;}
     if(saveLength) {
         uint8_t *dest=cmc_save();
         if(!dest) {cmc_close();return false;}

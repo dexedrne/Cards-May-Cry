@@ -1,4 +1,4 @@
-<h1><img src="art/Wordmark.png" width="480" alt="Cards May Cry"></h1>
+<h1><img src="art/Logo.png" width="480" alt="Cards May Cry"></h1>
 
 **[Get Action Preview 07](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Combat video](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry-Air-Step.mp4) &nbsp; · &nbsp; [iPhone app](iphone/) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
 
@@ -26,7 +26,13 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 ## Play
 
-**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-8/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. Build 8 adds landscape touch controls, one-tap Rise and Dive, and a Flex layout.
+**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-12/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. Build 12 adds a Roxas costume with dialogue portraits, a crown thumbstick, button hints and haptics. In Pause you can switch back to Sora. Save at a save point first.
+
+**Roxas on GBA** · Apply [Roxas.bps](iphone/Roxas.bps) to the standard Action Preview 07 output. It changes the field and combat sprites and the dialogue portraits while keeping the original story and move timings. Keep your base game, patched game and saves separate. The iPhone app includes both options.
+
+<img src="screenshots/action/Roxas.png" width="480" alt="Roxas speaking in Castle Oblivion in the patched GBA game">
+
+To rebuild the costume with Node and ImageMagick, run `node action/costume.js Action-07.gba art/Roxas.png local.bps` with your patched file. The converter uses the US sprite layouts from [Pheenoh/khcom](https://github.com/Pheenoh/khcom/tree/5dc49b75068bfe24e07bdaf365570d64682680c3/config/assets).
 
 **Desktop patcher**
 
@@ -47,7 +53,7 @@ If you already have a BPS patcher, apply the BPS directly to a clean original in
 | **Down + R** | Dive into a finisher while airborne. |
 | **L** | Roll on the ground. Press left or right to pick a direction. Cancels a swing from frame 6. |
 | **L in midair** | Start each flight with one dash. An air step or an aerial hit during Drive recharges it. Use the D-pad or go straight ahead. You can still take damage. |
-| **Down + L + R** | Mend. Spend eight Style points to recover a quarter of maximum HP, rounded up. No cost at full health. On iPhone, tap MEND. |
+| **Down + L + R** | Mend. Spend eight Style points to recover a quarter of maximum HP, rounded up. No cost at full health. On iPhone, tap CURE. |
 | **L → A** | Tap A during the roll to start a light string in the direction of travel. |
 | **L → R** | Tap R during the roll to turn back and counter. A hit can restore HP. |
 | **L + R** | Spend B rank or higher on Drive. On iPhone, tap DRIVE. |

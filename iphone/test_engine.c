@@ -21,10 +21,17 @@ int main(int argc,char **argv) {
     float left[555],right[555];
     bool video=false,audio=false;
     assert(cmc_rate()==32768);
+    // Simulate 60 Hz, skipping two display ticks each second while the
+    // audio device keeps requesting 32768 stereo samples per second.
+    int steps=0;
     for(int i=0;i<1800;i++){
-        cmc_run(0);
-        cmc_sound(left,right,555);
-        for(int k=0;k<555;k++){
+        if(i%60<58){
+            for(int j=0;j<5 && cmc_queued()<2048;j++){cmc_run(0);steps++;}
+            assert(cmc_queued()>=2048 && cmc_queued()<2700);
+        }
+        unsigned count=(i+1)*32768/60-i*32768/60;
+        assert(cmc_sound(left,right,count)==count);
+        for(unsigned k=0;k<count;k++){
             assert(left[k]>=-1 && right[k]>=-1 && left[k]<=1 && right[k]<=1);
             if(left[k] || right[k]) audio=true;
         }
@@ -34,9 +41,12 @@ int main(int argc,char **argv) {
             assert(pixels[k+3]==255);
         }
     }
+    printf("30 s, %d GBA frames, no short audio reads\n",steps);
+    assert(steps>=1790 && steps<=1800);
     assert(video && audio);
     memcpy(save,cmc_save(),sizeof save);
     cmc_reset();
+    assert(!cmc_queued());
     cmc_run(0);
     assert(!memcmp(save,cmc_save(),sizeof save));
     cmc_close();

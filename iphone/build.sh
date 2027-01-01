@@ -7,6 +7,9 @@ xcodebuild -project CardsMayCry.xcodeproj -target CardsMayCry -configuration Rel
 cd build
 app=Products/Release-iphoneos/CardsMayCry.app
 plutil -lint "$app/Info.plist"
+cmp "$app/Roxas.bps" ../Roxas.bps
+cmp "$app/roxas.sha256" ../roxas.sha256
+cmp "$app/Logo.png" ../../art/Logo.png
 cmp "$app/Action.bps" ../Action.bps
 cmp "$app/Upgrade06.bps" ../Upgrade06.bps
 cmp "$app/Upgrade05.bps" ../Upgrade05.bps

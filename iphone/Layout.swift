@@ -49,3 +49,20 @@ struct PlayLayout {
         side ? min(54, size.width/17, size.height/6.7) : min(70, size.width/6.9, size.height/5.95)
     }
 }
+
+struct Stick {
+    let offset: CGPoint
+    let keys: UInt16
+
+    init(x: CGFloat, y: CGFloat) {
+        let distance = hypot(x, y)
+        let scale = max(1, distance)
+        offset = CGPoint(x: x / scale, y: y / scale)
+        guard distance > 0.19 else { keys = 0; return }
+        // Split the travel into eight 45-degree sectors.
+        var mask: UInt16 = 0
+        if abs(x) > abs(y)*0.414214 { mask |= x < 0 ? 64 : 128 }
+        if abs(y) > abs(x)*0.414214 { mask |= y < 0 ? 16 : 32 }
+        keys = mask
+    }
+}

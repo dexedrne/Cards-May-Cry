@@ -4,19 +4,22 @@ struct Input {
     static let dive: UInt16 = 2048 | 32
 
     // Let a single combat button override the thumb still steering on the pad.
-    static func combine(_ touches: some Sequence<UInt16>) -> UInt16 {
+    static func combine(_ touches: some Sequence<UInt16>) -> (keys: UInt16, move: UInt16?) {
         var keys: UInt16 = 0, vertical: UInt16 = 0
         for key in touches {
             keys |= key
             if key == rise || key == dive || key == 3104 || key == 3072 { vertical |= key }
         }
         if vertical != 0 { keys = (keys & ~48) | (vertical & 48) }
-        return keys
+        return (keys, vertical == 0 ? nil : vertical & 48)
     }
 
     private var held: UInt16 = 0
     private var presses: UInt16 = 0
-    mutating func touch(_ keys: UInt16) {
+    private var moveDirection: UInt16?
+    mutating func touch(_ keys: UInt16, move: UInt16? = nil) {
+        // A quick release can restore the steering thumb before the core polls.
+        if let move { moveDirection = move }
         presses |= keys & ~held
         held = keys
     }
@@ -24,6 +27,10 @@ struct Input {
     mutating func frame(controller: UInt16) -> UInt16 {
         var keys = held | presses | controller
         presses = 0
+        if let moveDirection {
+            keys = (keys & ~48) | moveDirection
+            self.moveDirection = nil
+        }
         // Current directions take priority over a just-released opposite.
         for axis in [UInt16(48), UInt16(192)] where keys & axis == axis {
             keys &= ~axis

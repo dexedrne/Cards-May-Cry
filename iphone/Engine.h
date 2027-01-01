@@ -9,4 +9,5 @@ void cmc_reset(void);
 uint8_t *cmc_pixels(void);
 uint8_t *cmc_save(void);
 double cmc_rate(void);
-void cmc_sound(float *left, float *right, unsigned frames);
+unsigned cmc_queued(void);
+unsigned cmc_sound(float *left, float *right, unsigned frames);

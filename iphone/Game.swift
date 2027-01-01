@@ -8,6 +8,7 @@ final class Game: NSObject, ObservableObject {
     @Published var ready = false
     @Published var paused = false
     @Published var message: String?
+    @Published private(set) var roxas = UserDefaults.standard.object(forKey: "roxas") as? Bool ?? true
     var input = Input()
 
     private func gamepad() -> UInt16 {
@@ -42,6 +43,22 @@ final class Game: NSObject, ObservableObject {
         }
     }
 
+    func changeFighter() {
+        guard ready, paused else { return }
+        flush()
+        guard message == nil else { return }
+        let previous = roxas
+        ready = false
+        roxas.toggle()
+        open(cache)
+        if ready {
+            UserDefaults.standard.set(roxas, forKey: "roxas")
+        } else {
+            roxas = previous
+            open(cache)
+        }
+    }
+
     func open(_ url: URL, starter: URL? = nil) {
         guard !ready else { return }
         let scoped = url.startAccessingSecurityScopedResource()
@@ -57,7 +74,18 @@ final class Game: NSObject, ObservableObject {
                 try dir.setResourceValues(values)
                 try rom.write(to: cache, options: .atomic)
             }
-            let ok = rom.withUnsafeBytes { r in
+            // The verified base remains in cache so switching never rewrites the cartridge.
+            var playable = rom
+            if roxas {
+                guard let bps = Bundle.main.url(forResource: "Roxas", withExtension: "bps"),
+                      let hash = Bundle.main.url(forResource: "roxas", withExtension: "sha256") else {
+                    throw CartridgeError.patch
+                }
+                try Cartridge.apply(Data(contentsOf: bps), to: &playable)
+                let expected = try String(contentsOf: hash, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
+                guard Cartridge.digest(playable) == expected else { throw CartridgeError.patch }
+            }
+            let ok = playable.withUnsafeBytes { r in
                 saved.withUnsafeBytes { s in
                     cmc_open(r.bindMemory(to: UInt8.self).baseAddress, r.count,
                              s.bindMemory(to: UInt8.self).baseAddress, s.count)
@@ -121,7 +149,16 @@ final class Game: NSObject, ObservableObject {
         paused = false
         lastTime = 0
         pending = 0
-        do { try audio?.start() } catch { message = "Audio unavailable. Pause and resume to retry." }
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .default)
+            try session.setPreferredIOBufferDuration(0.01)
+            try session.setActive(true)
+            if let audio {
+                refillAudio()
+                try audio.start()
+            }
+        } catch { message = "Audio unavailable. Pause and resume to retry." }
         UIApplication.shared.isIdleTimerDisabled = true
         let timer = CADisplayLink(target: self, selector: #selector(render(_:)))
         timer.preferredFramesPerSecond = 60
@@ -129,16 +166,34 @@ final class Game: NSObject, ObservableObject {
         link = timer
     }
 
-    @objc private func render(_ timer: CADisplayLink) {
-        let interval = 4389.0 / 262144.0
-        pending += lastTime == 0 ? interval : min(3 * interval, timer.timestamp - lastTime)
-        lastTime = timer.timestamp
-        guard pending >= interval else { return }
+    private func step(_ pad: UInt16) {
+        cmc_run(input.frame(controller: pad))
+        checkpoint += 1
+    }
+
+    // Let the output clock set the pace. Four frames cover display jitter
+    // without introducing input lag in the picture.
+    private func refillAudio() {
         let pad = gamepad()
-        while pending >= interval {
-            pending -= interval
-            cmc_run(input.frame(controller: pad))
-            checkpoint += 1
+        for _ in 0..<5 {
+            if cmc_queued() >= 2048 { break }
+            step(pad)
+        }
+    }
+
+    @objc private func render(_ timer: CADisplayLink) {
+        if audio?.isRunning == true {
+            refillAudio()
+        } else {
+            let interval = 4389.0 / 262144.0
+            pending += lastTime == 0 ? interval : min(3 * interval, timer.timestamp - lastTime)
+            lastTime = timer.timestamp
+            guard pending >= interval else { return }
+            let pad = gamepad()
+            while pending >= interval {
+                pending -= interval
+                step(pad)
+            }
         }
         if checkpoint >= 60 { checkpoint = 0; flush() }
         guard let p = cmc_pixels(),

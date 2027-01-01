@@ -55,11 +55,11 @@ try Data(repeating: 9, count: 32768).write(to: seed)
 let progress = try Cartridge.loadSave(slot, starter: seed)
 precondition(progress == initial)
 
-precondition(Input.combine([32|64, Input.rise]) == 64|Input.rise)
-precondition(Input.combine([16|128, Input.dive]) == 128|Input.dive)
-precondition(Input.combine([32,3072]) == 3072)
-precondition(Input.combine([16,3104]) == 3104)
-precondition(Input.combine([64,256,1]) == 321)
+precondition(Input.combine([32|64, Input.rise]).keys == 64|Input.rise)
+precondition(Input.combine([16|128, Input.dive]).keys == 128|Input.dive)
+precondition(Input.combine([32,3072]).keys == 3072)
+precondition(Input.combine([16,3104]).keys == 3104)
+precondition(Input.combine([64,256,1]).keys == 321)
 for (w,h) in [(951,669),(890,626),(626,890),(669,951),(466,678),(375,667),(812,354),(320,500)] {
     let size = CGSize(width:CGFloat(w),height:CGFloat(h))
     let box = CGRect(origin:.zero,size:size)
@@ -78,3 +78,28 @@ for band in [CGRect(x:0,y:287,width:890,height:42),CGRect(x:410,y:0,width:36,hei
         precondition(area.intersection(band).isEmpty)
     }
 }
+
+for move in [Input.rise, Input.dive, 3072, 3104] {
+    let steer: UInt16 = (move & 32 == 0 ? 32 : 16) | 64
+    var pad = Input()
+    pad.touch(steer)
+    precondition(pad.frame(controller: 0) == steer)
+    let tap = Input.combine([steer, move])
+    pad.touch(tap.keys, move: tap.move)
+    pad.touch(steer)
+    precondition(pad.frame(controller: 0) == move | 64)
+    precondition(pad.frame(controller: 0) == steer)
+}
+
+for (x, y, mask) in [(0,0,0),(0,-1,16),(1,-1,144),(1,0,128),(2,2,160),
+                     (0,1,32),(-1,1,96),(-4,1,64),(-1,-1,80)] {
+    let stick = Stick(x: CGFloat(x), y: CGFloat(y))
+    precondition(stick.keys == UInt16(mask))
+    precondition(hypot(stick.offset.x, stick.offset.y) <= 1.00001)
+}
+precondition(Stick(x: 0.12, y: 0.08).keys == 0)
+
+var costumed = image
+try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "Roxas.bps")), to: &costumed)
+precondition(costumed.count == image.count && costumed != image)
+precondition(costumed[0x19350...0x19353] == image[0x19350...0x19353])

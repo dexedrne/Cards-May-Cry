@@ -18,6 +18,12 @@ targets:
         buildPhase: resources
       - path: Upgrade04.bps
         buildPhase: resources
+      - path: ../art/Logo.png
+        buildPhase: resources
+      - path: Roxas.bps
+        buildPhase: resources
+      - path: roxas.sha256
+        buildPhase: resources
       - path: Action.bps
         buildPhase: resources
       - path: target.sha256
@@ -41,7 +47,7 @@ targets:
       properties:
         CFBundleDisplayName: Cards May Cry
         CFBundleShortVersionString: "2.0.0"
-        CFBundleVersion: "8"
+        CFBundleVersion: "12"
         UILaunchScreen: {}
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
