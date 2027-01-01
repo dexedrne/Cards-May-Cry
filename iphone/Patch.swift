@@ -20,8 +20,9 @@ enum Cartridge {
     static func loadSave(_ slot: URL, starter: URL?) throws -> Data {
         let existing = FileManager.default.fileExists(atPath: slot.path)
         guard let url = existing ? slot : starter else { return Data() }
-        guard try url.resourceValues(forKeys: [.fileSizeKey]).fileSize == 32768 else { throw CartridgeError.save }
-        let save = try Data(contentsOf: url)
+        let file = try FileHandle(forReadingFrom: url)
+        defer { try? file.close() }
+        let save = try file.read(upToCount: 32769) ?? Data()
         guard save.count == 32768 else { throw CartridgeError.save }
         if !existing { try save.write(to: slot, options: .withoutOverwriting) }
         return save
