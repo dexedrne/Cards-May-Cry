@@ -23,15 +23,14 @@ function decompFlags(root) {
           "-isystem",path.join(dir,"tools/agbcc/include")];
 }
 
-function compile() {
-  const flags=decompFlags(process.env.KHCOM_DIR);
+function compile(source,entry,address,{hooks=false,flags=[]}={}) {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "cmc-"));
   const run = (name, ...args) => execFileSync(name, args, {cwd, encoding:"utf8"});
   try {
     run("clang","-target","arm-none-eabi","-mcpu=arm7tdmi","-mthumb","-Oz","-Wall","-Wextra",
-      "-ffreestanding",...flags,"-c",path.join(__dirname,"combat.c"),"-o","combat.o");
-    run("arm-none-eabi-as",path.join(__dirname,"hooks.s"),"-o","hooks.o");
-    run("arm-none-eabi-ld","-Ttext=0x09ff0000","-e","input","hooks.o","combat.o","-o","action.elf");
+      "-ffreestanding",...flags,"-c",path.join(__dirname,source),"-o","code.o");
+    if(hooks) run("arm-none-eabi-as",path.join(__dirname,"hooks.s"),"-o","hooks.o");
+    run("arm-none-eabi-ld","-Ttext=0x"+address.toString(16),"-e",entry,...(hooks?["hooks.o"]:[]),"code.o","-o","action.elf");
     run("arm-none-eabi-objcopy","-O","binary","-j",".text","-j",".rodata","action.elf","action.bin");
     const symbols = {};
     for (const row of run("arm-none-eabi-nm","action.elf").split("\n")) {
@@ -83,7 +82,9 @@ async function assemble(source) {
   const rise = 0x13400c + 24 * (12 + 8 * 3 + 2);
   target.writeUInt32LE(72,rise+4);
   target.writeUInt32LE(390,rise+8);
-  const {symbols,code} = compile();
+  const {symbols,code} = compile("combat.c","input",0x09ff0000,{
+    hooks:true, flags:decompFlags(process.env.KHCOM_DIR)
+  });
   const tail = 0x1ff0000;
   if (!code.length || code.length > 0x8000 ||
       !target.subarray(tail,tail+code.length).every(x=>x===255))
@@ -173,5 +174,5 @@ async function main(file) {
   const digest=require("node:crypto").createHash("sha256").update(target).digest("hex");
   fs.writeFileSync(path.join(dir,"target.sha256"),digest+"\n");
 }
-module.exports={build,encode:(a,b,copies)=>Buffer.from(encode(a,b,copies))};
+module.exports={build,compile,encode:(a,b,copies)=>Buffer.from(encode(a,b,copies))};
 if (require.main===module) main(process.argv[2]).catch(e=>{console.error(e.message);process.exitCode=1;});

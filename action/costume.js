@@ -355,7 +355,7 @@ const swings={
 };
 const facing={l:"ll",d:"lean",f:"fl",b:"bb",r:"bl"};
 
-function convert(source,sprites) {
+function convert(source,sprites,portrait) {
   const target=Buffer.from(source);
   let total=0,changed=0;
   for(const line of fs.readFileSync(path.join(__dirname,"sora.tsv"),"utf8").trim().split("\n")) {
@@ -476,7 +476,7 @@ function convert(source,sprites) {
   const pick=art(path.join(__dirname,"../art/Dialogue.png"),1024,1536,portraitColors);
   portraits(source,target,pick);
   hud(source,target);
-  require("./title.js")(target);
+  require("./title.js")(target,portrait);
   assert.equal(total,553);
   assert.equal(changed,550);
   console.error(changed,"visible poses across",total,"animation frames");
@@ -546,10 +546,10 @@ function renameDialogue(source,target) {
   return copies;
 }
 
-function main(game,atlas,out) {
+function main(game,atlas,out,portrait) {
   const source=fs.readFileSync(game);
   assert.equal(hash(source),fs.readFileSync(path.join(__dirname,"../iphone/target.sha256"),"utf8").trim(),"Use Action 08");
-  const target=convert(source,heads(atlas));
+  const target=convert(source,heads(atlas),portrait);
   const patch=encode(source,target,renameDialogue(source,target));
   assert.deepEqual(apply(source,patch),target);
   fs.writeFileSync(out,patch,{flag:"wx"});

@@ -40,6 +40,8 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 To rebuild the costume with Node and ImageMagick, run `node action/costume.js Action-08.gba art/Roxas.png local.bps` with your patched file. The converter uses the US sprite layouts from [Pheenoh/khcom](https://github.com/Pheenoh/khcom/tree/5dc49b75068bfe24e07bdaf365570d64682680c3/config/assets).
 
+**Floating GBA title** · Use a transparent 540 × 768 PNG with the character on its own. With Clang and GNU Arm Embedded binutils installed, run `node action/costume.js Action-08.gba art/Roxas.png float.bps RoxasFloat.png`. Apply `float.bps` directly to Action 08 in place of `Roxas.bps`. The character floats two pixels each way over Twilight Town while the logo and menus stay put. Omit the PNG for the still title. The iPhone app handles its own title animation.
+
 **Desktop patcher**
 
 1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-29/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser.

@@ -28,17 +28,20 @@ const banks=[
 const rgb555=([r,g,b])=>(r>>3)|((g>>3)<<5)|((b>>3)<<10);
 
 function background(rom, pixels, map, first) {
-  assert.equal(pixels.length,120*160*3);
+  const stride=pixels.length/(120*160);
+  assert(stride===3 || stride===4);
+  if(stride===4) rom.fill(0,map,map+0x800);
   for(let ty=0;ty<20;ty++) for(let tx=0;tx<30;tx++) {
     const cell=map+2*(ty*32+tx);
-    if(tx<15) { rom.writeUInt16LE(1,cell); continue; }
+    if(tx<15) { rom.writeUInt16LE(stride===4?0:1,cell); continue; }
     const tile=first+ty*15+tx-15;
     let min=Infinity;
     for(const [bank,colors] of banks.entries()) {
       const data=Buffer.alloc(32);
       let error=0;
       for(let i=0;i<64;i++) {
-        const src=3*((ty*8+(i>>3))*120+(tx-15)*8+(i&7));
+        const src=stride*((ty*8+(i>>3))*120+(tx-15)*8+(i&7));
+        if(stride===4 && pixels[src+3]<128) continue;
         let best=Infinity,index=0;
         for(let j=0;j<colors.length;j++) {
           const [r,g,b]=colors[j];
@@ -113,15 +116,43 @@ function opening(rom) {
   }
 }
 
-module.exports=function title(rom) {
+function floatingTitle(rom,portrait) {
+  const file="png:"+path.resolve(portrait);
+  assert.equal(run("magick",["identify","-format","%wx%h",file]).toString(),"540x768");
+  const pixels=run("magick",[file,"-filter","Lanczos","-resize","90x128!","-depth","8","rgba:-"]);
+  assert.equal(pixels.length,90*128*4);
+  // Match the iPhone framing, leaving room above and below for the scroll.
+  const sprite=Buffer.alloc(120*160*4);
+  for(let y=0;y<128;y++) pixels.copy(sprite,4*((y+8)*120+30),y*360,(y+1)*360);
+  const alpha=pixels.filter((_,i)=>i%4===3);
+  assert(alpha.some(a=>a<128) && alpha.some(a=>a>=128),"Use a transparent sprite");
+  assert(rom.subarray(0x17c77b8,0x17c77b8+32).every(x=>x===0));
+  background(rom,sprite,0x183e398,2);
+  const town=run("magick",[art("Twilight.png"),"-resize","120x160!","-gravity","east",
+    "-crop","104x160+0+0","+repage","-background","white","-extent","120x160","-depth","8","rgb:-"]);
+  background(rom,town,0x183eb98,302);
+
+  const at=0x1fe0000;
+  const {symbols,code}=require("./build.js").compile("float.c","floating_title",0x08000000+at);
+  assert.equal(rom.readUInt32LE(0x1ef4e58),0x080d5d41);
+  assert.equal(symbols.floating_title,0x08000000+at);
+  assert(code.length>0 && code.length<=0x10000 && rom.subarray(at,at+code.length).every(x=>x===255));
+  code.copy(rom,at);
+  rom.writeUInt32LE(symbols.floating_title|1,0x1ef4e58);
+}
+
+module.exports=function title(rom,portrait) {
   opening(rom);
   const base=0x184a418;
   for(const [i,row] of banks.entries()) for(const [j,c] of row.entries())
     rom.writeUInt16LE(rgb555(c),base+2*(16*i+j+1));
   // Leave tile zero, the overlay at the end of the bank and palette 15 intact.
   rom.fill(0x11,0x17c77b8+32,0x17c77b8+64);
-  background(rom,render(true),0x183e398,2);
-  background(rom,render(false),0x183eb98,302);
+  if(portrait) floatingTitle(rom,portrait);
+  else {
+    background(rom,render(true),0x183e398,2);
+    background(rom,render(false),0x183eb98,302);
+  }
   // Indigo behind the silver lettering, sunset gold on the heart and subtitle.
   const tint=(addr,row)=>row.split(" ").forEach((hex,i)=>
     rom.writeUInt16LE(rgb555(hex.match(/../g).map(c=>parseInt(c,16))),addr+2*i));
@@ -131,9 +162,10 @@ module.exports=function title(rom) {
   subtitle(rom);
   assert(rom.subarray(0x17cf798,0x17cf798+240*64).every(index=>index>=176));
   for(const [map,first] of [[0x183e398,2],[0x183eb98,302]]) {
+    const left=portrait && first===2 ? 0 : 1;
     for(let y=0;y<20;y++) for(let x=0;x<30;x++) {
       const cell=rom.readUInt16LE(map+2*(y*32+x));
-      assert.equal(cell&1023,x<15?1:first+y*15+x-15);
+      assert.equal(cell&1023,x<15?left:first+y*15+x-15);
       assert((cell>>12)<banks.length);
     }
   }
