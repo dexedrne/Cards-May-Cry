@@ -26,7 +26,7 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 ## Play
 
-**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally.
+**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-8/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. Build 8 adds landscape touch controls, one-tap Rise and Dive, and a Flex layout.
 
 **Desktop patcher**
 
@@ -109,7 +109,7 @@ node action/build.js "/path/to/clean.gba"
 node action/test.js "/path/to/clean.gba"
 ```
 
-The build writes an offline HTML patcher, the standard BPS, two iPhone upgrade patches and the target digest to `dist/`. Upgrades use the [previous patches](action/fixtures) to reconstruct each standard build in memory. [combat.c](action/combat.c) handles inputs, cancels and hit detection. [hooks.s](action/hooks.s) connects those changes to the US game's input, card display and player update routines. [build.js](action/build.js) compiles the Thumb code, checks the destination space and emits only the differences. [test.js](action/test.js) decodes the patch independently and checks its output against the build.
+The build writes an offline HTML patcher, the standard BPS, three iPhone upgrade patches and the target digest to `dist/`. Upgrades use the [previous patches](action/fixtures) to reconstruct each standard build in memory. [combat.c](action/combat.c) handles inputs, cancels and hit detection. [hooks.s](action/hooks.s) connects those changes to the US game's input, card display and player update routines. [build.js](action/build.js) compiles the Thumb code, checks the destination space and emits only the differences. [test.js](action/test.js) decodes the patch independently and checks its output against the build.
 
 ### Build with the khcom decompilation
 

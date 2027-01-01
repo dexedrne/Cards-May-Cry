@@ -2,14 +2,21 @@
 
 Play Action Preview 07 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-8/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
 2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 07 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
 4. Finish the card lesson normally. In a Sora fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **MEND** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
 
 <img src="../screenshots/action/iPhone.png" width="270" alt="Cards May Cry game import screen in the iPhone simulator">
 
-[Preview 07 simulator launch check](https://github.com/dexedrne/Cards-May-Cry/actions/runs/53100945494) · The app launched to this screen without a game. Emulator gameplay was tested separately on Linux. Signing and play on a physical iPhone are unverified.
+[Preview 07 simulator launch check](https://github.com/dexedrne/Cards-May-Cry/actions/runs/53100945494) · The app launched to this screen without a game. Emulator gameplay was tested separately on Linux. Build 8 was signed and installed on a physical iPhone Duo. Gameplay and fold transitions on hardware are unverified.
+
+## Touch and Flex
+
+- Open the phone flat in landscape. The D-pad and L sit on the left, with the attack and jump buttons on the right.
+- Tap **RISE** to send Up + R or **DIVE** to send Down + R. Keep steering left or right with the other thumb. Hold **A** to chain attacks.
+- On iPhone Duo with iOS 27.1 or later, partially fold the display to put gameplay above the controls. A vertical fold puts the game on the left and controls on the right. Open flat to restore the regular layout.
+- Tap **Flex** on a tall enough display to keep the stacked layout while flat. Tap **Flat** to switch back. You can also change this preference in Pause.
 
 ## Physical controllers
 
@@ -36,7 +43,7 @@ In Files, back up **On My iPhone → Cards May Cry → CardsMayCry.srm** before 
 
 ## Build
 
-On a Mac with Xcode and its iOS SDK, install CMake and XcodeGen. Run from the repository root.
+For automatic fold detection use Xcode 27.1 or later with its iOS SDK. On a Mac, install CMake and XcodeGen. Run from the repository root.
 
 ```sh
 brew install cmake xcodegen

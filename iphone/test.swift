@@ -54,3 +54,27 @@ precondition(loaded == initial)
 try Data(repeating: 9, count: 32768).write(to: seed)
 let progress = try Cartridge.loadSave(slot, starter: seed)
 precondition(progress == initial)
+
+precondition(Input.combine([32|64, Input.rise]) == 64|Input.rise)
+precondition(Input.combine([16|128, Input.dive]) == 128|Input.dive)
+precondition(Input.combine([32,3072]) == 3072)
+precondition(Input.combine([16,3104]) == 3104)
+precondition(Input.combine([64,256,1]) == 321)
+for (w,h) in [(951,669),(890,626),(626,890),(669,951),(466,678),(375,667),(812,354),(320,500)] {
+    let size = CGSize(width:CGFloat(w),height:CGFloat(h))
+    let box = CGRect(origin:.zero,size:size)
+    for manual in [false,true] {
+        let p = PlayLayout(size:size,division:nil,flex:manual)
+        precondition(box.contains(p.screen) && box.contains(p.toolbar) && box.contains(p.controls))
+        precondition(abs(p.screen.width/p.screen.height-1.5)<0.001)
+        precondition(p.sidePads == (w>h && !(manual && h>=480)))
+        if !p.sidePads { precondition(p.screen.maxY <= p.controls.minY) }
+    }
+}
+for band in [CGRect(x:0,y:287,width:890,height:42),CGRect(x:410,y:0,width:36,height:626)] {
+    let p = PlayLayout(size:CGSize(width:890,height:626),division:band,flex:false)
+    precondition(p.split && !p.sidePads)
+    for area in [p.screen,p.toolbar,p.controls] {
+        precondition(area.intersection(band).isEmpty)
+    }
+}

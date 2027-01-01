@@ -36,8 +36,8 @@ final class PadView: UIView {
         buttons.removeAll()
         refresh()
         let w = bounds.width, h = bounds.height
-        unit = min(57, w / 6.9, h / (wide ? 5.92 : 5.5))
-        let d = unit, side = 1.62*d, y = h - (wide ? 3.26 : 2.58)*d
+        unit = PlayLayout.unit(bounds.size, side: wide)
+        let d = unit, side = 1.62*d, y = h - (wide ? 3.26 : 2.52)*d
         centerPad = CGPoint(x: side, y: y)
         func add(_ label: String, _ key: UInt16, _ x: CGFloat, _ y: CGFloat, _ width: CGFloat = 1, _ height: CGFloat = 1) {
             buttons.append((label,key,CGRect(x:x-width*d/2,y:y-height*d/2,width:width*d,height:height*d)))
@@ -48,12 +48,14 @@ final class PadView: UIView {
         add("▶",128,side+d,y)
         add("A",256,w-0.89*d,y-0.45*d,1.46,1.46)
         add("B",1,w-2.32*d,y+0.46*d,1.34,1.34)
-        add("L",1024,side,y-2.14*d,2.8,0.88)
-        add("R",2048,w-side,y-2.14*d,2.8,0.88)
-        add("MEND",3104,w-side-0.75*d,y+1.69*d,1.46,0.87)
-        add("DRIVE",3072,w-side+0.75*d,y+1.69*d,1.46,0.87)
-        add("SELECT",4,wide ? side : side-0.72*d,h-0.45*d,wide ? 2.4 : 1.45,0.8)
-        add("START",8,wide ? w-side : side+0.8*d,h-0.45*d,wide ? 2.4 : 1.45,0.8)
+        add("L",1024,side,y-2.14*d,2.94,0.96)
+        add("R",2048,w-side,y-2.88*d,2.96,0.96)
+        add("RISE",Input.rise,w-side-0.75*d,y-1.76*d,1.46,0.96)
+        add("DIVE",Input.dive,w-side+0.75*d,y-1.76*d,1.46,0.96)
+        add("MEND",3104,w-side-0.75*d,y+1.69*d,1.46,0.96)
+        add("DRIVE",3072,w-side+0.75*d,y+1.69*d,1.46,0.96)
+        add("SELECT",4,wide ? side : side-0.72*d,h-0.52*d,wide ? 2.4 : 1.45,0.92)
+        add("START",8,wide ? w-side : side+0.8*d,h-0.52*d,wide ? 2.4 : 1.45,0.92)
         setNeedsDisplay()
     }
 
@@ -71,7 +73,7 @@ final class PadView: UIView {
         return buttons.first { $0.2.contains(p) }?.1 ?? 0
     }
     private func refresh() {
-        active = touches.values.reduce(0, |)
+        active = Input.combine(touches.values)
         send(active)
         setNeedsDisplay()
     }
@@ -88,7 +90,7 @@ final class PadView: UIView {
     override func draw(_ rect: CGRect) {
         for (label, key, box) in buttons {
             let down = (active & key) == key && !(key == 3072 && (active & 32) != 0)
-            let color = key == 3104 ? UIColor.systemTeal : key == 3072 ? UIColor.systemOrange : key == 256 ? UIColor.systemPink : UIColor(white: 0.32, alpha: 1)
+            let color = key == Input.rise || key == Input.dive ? UIColor.systemIndigo : key == 3104 ? UIColor.systemTeal : key == 3072 ? UIColor.systemOrange : key == 256 ? UIColor.systemPink : UIColor(white: 0.32, alpha: 1)
             let path = UIBezierPath(roundedRect: box.insetBy(dx: 2,dy: 2), cornerRadius: box.width == box.height && (key == 1 || key == 256) ? box.width/2 : 12)
             (down ? UIColor.white : color.withAlphaComponent(0.68)).setFill()
             path.fill()

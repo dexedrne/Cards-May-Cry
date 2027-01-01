@@ -8,6 +8,7 @@ targets:
       - App.swift
       - Game.swift
       - Input.swift
+      - Layout.swift
       - Pad.swift
       - Patch.swift
       - Engine.c
@@ -40,7 +41,7 @@ targets:
       properties:
         CFBundleDisplayName: Cards May Cry
         CFBundleShortVersionString: "2.0.0"
-        CFBundleVersion: "7"
+        CFBundleVersion: "8"
         UILaunchScreen: {}
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true

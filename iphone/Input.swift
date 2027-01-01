@@ -1,5 +1,19 @@
 // libretro joypad bits. Keep press edges until the next emulated frame.
 struct Input {
+    static let rise: UInt16 = 2048 | 16
+    static let dive: UInt16 = 2048 | 32
+
+    // Let a single combat button override the thumb still steering on the pad.
+    static func combine(_ touches: some Sequence<UInt16>) -> UInt16 {
+        var keys: UInt16 = 0, vertical: UInt16 = 0
+        for key in touches {
+            keys |= key
+            if key == rise || key == dive || key == 3104 || key == 3072 { vertical |= key }
+        }
+        if vertical != 0 { keys = (keys & ~48) | (vertical & 48) }
+        return keys
+    }
+
     private var held: UInt16 = 0
     private var presses: UInt16 = 0
     mutating func touch(_ keys: UInt16) {

@@ -11,6 +11,7 @@ struct Console: View {
     @Environment(\.scenePhase) private var phase
     @State private var importing = false
     @State private var reset = false
+    @AppStorage("forceFlex") private var flex = false
     private let gold = Color(red: 1, green: 0.82, blue: 0.58)
 
     var body: some View {
@@ -50,9 +51,11 @@ struct Console: View {
                         Label("Open game", systemImage: "folder.fill")
                     }.buttonStyle(.borderedProminent).foregroundColor(.black).controlSize(.large)
                 }
+                Toggle("Flex layout", isOn: $flex).tint(.pink)
+                Text("Open flat in landscape for side controls. Fold to separate the screen and controls, or turn on Flex to split a flat display.").font(.callout)
                 Divider()
                 Text("A   Chain      B   Jump\nL   Roll/Dash  R   Heavy").font(.headline.monospaced())
-                Text("After the card tutorial, try ↑ + R then A. Tap B as the air hit connects, attack again and finish with ↓ + R. Tap L to air dash. Air steps and aerial hits during Drive restore your dash. At B rank, tap DRIVE to power up or MEND to spend two bars on HP.")
+                Text("After the card tutorial, try ↑ + R then A. Tap B as the air hit connects, attack again and finish with ↓ + R. Tap RISE to launch, DIVE to finish or L to air dash. Air steps restore your dash, as do aerial hits during Drive. At B rank, tap DRIVE to power up or MEND to spend two bars on HP.")
                 DisclosureGroup("Controller moves") {
                     Text("Move with the D-pad or left stick. Bottom attacks, right jumps, left strikes heavy and top rolls. Left trigger rises, right trigger dives. Press both shoulders for Drive. Hold down first to heal. Menu and Options send Start and Select.").padding(.top, 6)
                 }
@@ -62,26 +65,44 @@ struct Console: View {
         }
     }
 
+    private func division(_ proxy: GeometryProxy) -> CGRect? {
+        #if compiler(>=6.4)
+        if #available(iOS 27.1, *) {
+            return proxy.reservedRegions(kind: .division).first?.frame
+        }
+        #endif
+        return nil
+    }
+
     private var play: some View {
         GeometryReader { proxy in
-            let w = proxy.size.width, h = proxy.size.height
-            let wide = w > h
-            let width = wide ? min(w - 6.64*min(57,h/5.92), (h-46)*1.5) : min(w, (h-44)*0.73)
-            let top = wide ? (h - width/1.5 - 44)/2 : 0
-            ZStack(alignment: .top) {
-                VStack(spacing: 0) {
-                    ZStack {
-                        Color.black
-                        if let image = game.frame {
-                            Image(decorative: image, scale: 1).resizable().interpolation(.none)
-                        }
-                    }.frame(width: width, height: width/1.5)
-                    Button { game.pause() } label: {
-                        Label("Pause", systemImage: "pause.fill").font(.headline).frame(minWidth: 110, minHeight: 44)
+            let layout = PlayLayout(size: proxy.size, division: division(proxy), flex: flex)
+            let screen = layout.screen, pad = layout.controls, bar = layout.toolbar
+            ZStack {
+                Color.black
+                if let image = game.frame {
+                    Image(decorative: image, scale: 1).resizable().interpolation(.none)
+                }
+            }
+            .frame(width: screen.width, height: screen.height)
+            .position(x: screen.midX, y: screen.midY)
+            Pad(game: game, wide: layout.sidePads)
+                .frame(width: pad.width, height: pad.height)
+                .position(x: pad.midX, y: pad.midY)
+            HStack(spacing: 12) {
+                Button { game.pause() } label: {
+                    Label("Pause", systemImage: "pause.fill").frame(minWidth: 72, minHeight: 44)
+                }
+                if proxy.size.height >= 480 && division(proxy) == nil {
+                    Button { flex.toggle() } label: {
+                        Label(flex ? "Flat" : "Flex", systemImage: "rectangle.split.1x2")
+                            .frame(minWidth: 72, minHeight: 44)
                     }
-                }.padding(.top, top)
-                Pad(game: game, wide: wide).padding(.top, wide ? 0 : width/1.5+44)
-            }.frame(width: w, height: h)
+                }
+            }
+            .font(.subheadline.bold())
+            .frame(width: bar.width, height: bar.height)
+            .position(x: bar.midX, y: bar.midY)
         }
     }
 }
