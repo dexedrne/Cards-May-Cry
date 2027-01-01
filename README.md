@@ -26,7 +26,7 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 ## Play
 
-**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-19/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. Build 18 opens with Roxas above the rooftops of Twilight Town. Auto switches from a four-way D-pad in menus to an eight-way thumbstick in the field and in battle. Choose Auto, D-pad or Stick in Pause. In Pause you can switch back to Sora. Save at a save point first.
+**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-20/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. Build 18 opens with Roxas above the rooftops of Twilight Town. Auto switches from a four-way D-pad in menus to an eight-way thumbstick in the field and in battle. Choose Auto, D-pad or Stick in Pause. In Pause you can switch back to Sora. Save at a save point first.
 
 <img src="screenshots/action/Roxas-Title.png" width="480" alt="Roxas looking back at the Cards May Cry logo with the clock tower behind him">
 

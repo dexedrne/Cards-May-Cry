@@ -2,7 +2,7 @@
 
 Play Action Preview 07 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-19/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-20/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
 2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 07 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
 4. Finish the card lesson normally. In a fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **CURE** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
@@ -19,7 +19,7 @@ To use your own title portrait, put a **1040 × 1600** PNG named `RoxasTitle.png
 
 ## Touch and Flex
 
-Buttons turn gold while held. The crown sits in the middle of the movement pad.
+The twilight faceplate surrounds the game screen. Pause and Flex sit below it in landscape and above the controls when folded. Buttons turn gold while held. The crown sits in the middle of the movement pad.
 
 - In landscape the left thumb controls movement. **Auto** shows four arrows on the title screen, in menus, during Room Synthesis and when battle is paused. Tap an arrow or slide between arrows. The gold arrow shows the active direction.
 - Exploring and fighting use the eight-way stick. Start on the crown and drag. Drag past the rim and the stick follows your thumb, so a short movement back changes direction. Lift and press again when the control changes.

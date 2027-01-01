@@ -150,3 +150,17 @@ for map in [0x183e398, 0x183eb98] {
     }
 }
 precondition(titled[0x184a41c] == 0xe0 && titled[0x184a41d] == 0x7f)
+
+for size in [CGSize(width: 951, height: 669), CGSize(width: 844, height: 390),
+             CGSize(width: 390, height: 844)] {
+    for flex in [false, true] {
+        let layout = PlayLayout(size: size, division: nil, flex: flex)
+        precondition(layout.bezel.contains(layout.screen))
+        if layout.sidePads {
+            precondition(layout.bezel.contains(layout.toolbar))
+            precondition(layout.screen.width == layout.toolbar.width)
+        } else if layout.split {
+            precondition(!layout.bezel.intersects(layout.toolbar))
+        }
+    }
+}

@@ -10,6 +10,10 @@ struct Pad: UIViewRepresentable {
         view.isMultipleTouchEnabled = true
         view.backgroundColor = .clear
         view.isOpaque = false
+        view.layer.shadowColor = UIColor.black.cgColor
+        view.layer.shadowRadius = 2
+        view.layer.shadowOffset = CGSize(width: 0, height: 3)
+        view.layer.shadowOpacity = 0.65
         view.send = { game.input.touch($0, move: $1) }
         return view
     }

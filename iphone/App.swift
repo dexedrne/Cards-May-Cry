@@ -18,9 +18,11 @@ struct Console: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [.black, Color(red: 0.025, green: 0.055, blue: 0.13), .black],
-                           startPoint: .top, endPoint: .bottom).ignoresSafeArea()
-            if !game.ready || game.paused { menu } else { play }
+            Faceplate()
+            if !game.ready || game.paused {
+                Color(red: 0.025, green: 0.04, blue: 0.12).opacity(0.82).ignoresSafeArea()
+                menu
+            } else { play }
         }
         .preferredColorScheme(.dark)
         .tint(gold)
@@ -93,10 +95,11 @@ struct Console: View {
         GeometryReader { proxy in
             let layout = PlayLayout(size: proxy.size, division: division(proxy), flex: flex)
             let screen = layout.screen, pad = layout.controls, bar = layout.toolbar
+            Bezel(rect: layout.bezel)
             ZStack {
                 Color.black
                 if game.titleFade != 0, let art = game.backdrop {
-                    Image(uiImage: art).resizable()
+                    Image(uiImage: art).resizable().interpolation(.high)
                         .overlay(Color.white.opacity(Double(game.titleFade >> 8)/255))
                         .opacity(Double(game.titleFade & 255)/255)
                         .frame(width: screen.width*104/240, height: screen.height)
@@ -111,22 +114,96 @@ struct Console: View {
             Pad(game: game, wide: layout.sidePads, arrows: steering.arrows(moving: cmc_movement()))
                 .frame(width: pad.width, height: pad.height)
                 .position(x: pad.midX, y: pad.midY)
-            HStack(spacing: 12) {
+            HStack(spacing: 8) {
+                let canFold = proxy.size.height >= 480 && division(proxy) == nil
+                if bar.width >= 480 { Speaker() }
+                Spacer(minLength: 0)
                 Button { game.pause() } label: {
-                    Label("Pause", systemImage: "pause.fill").frame(minWidth: 72, minHeight: 44)
+                    Label("Pause", systemImage: "pause.fill")
+                        .frame(minWidth: 78, minHeight: 44)
                 }
-                if proxy.size.height >= 480 && division(proxy) == nil {
+                if bar.width >= 352 {
+                    Spacer(minLength: 0)
+                    HStack(spacing: 6) {
+                        Image(systemName: "crown.fill").font(.system(size: 13))
+                        Text("CARDS MAY CRY").tracking(1.2)
+                    }
+                    .foregroundStyle(LinearGradient(colors: [.white, gold, .orange], startPoint: .top, endPoint: .bottom))
+                    .shadow(color: .black, radius: 1, y: 1)
+                }
+                if canFold {
+                    Spacer(minLength: 0)
                     Button { flex.toggle() } label: {
                         Label(flex ? "Flat" : "Flex", systemImage: "rectangle.split.1x2")
-                            .frame(minWidth: 72, minHeight: 44)
+                            .frame(minWidth: 78, minHeight: 44)
                     }
                 }
+                Spacer(minLength: 0)
+                if bar.width >= 480 { Speaker() }
             }
             .font(.custom("AvenirNextCondensed-HeavyItalic", size: 17))
-            .tint(gold)
-            .buttonStyle(.plain)
+            .foregroundStyle(Color(red: 1, green: 0.95, blue: 0.81))
+            .buttonStyle(.plain).lineLimit(1).minimumScaleFactor(0.8)
+            .padding(.horizontal, 12)
             .frame(width: bar.width, height: bar.height)
+            .background {
+                if !layout.sidePads {
+                    RoundedRectangle(cornerRadius: 10).fill(Color.indigo.opacity(0.85))
+                        .overlay(Color.black.opacity(0.45)).clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+            }
             .position(x: bar.midX, y: bar.midY)
         }
+    }
+}
+
+// The printed shell extends behind the safe area. Only the display and
+// controls are inset, so the thumb targets never move with the artwork.
+struct Faceplate: View {
+    private static let printArt = UIImage(contentsOfFile:
+        Bundle.main.bundleURL.appending(path: "Faceplate.jpg").path)
+    var body: some View {
+        GeometryReader { proxy in
+            let w = proxy.size.width, h = proxy.size.height
+            let artHeight = w < h ? h*0.72 : max(h, w*0.54)
+            Color(red: 0.025, green: 0.045, blue: 0.18)
+            if let artwork = Self.printArt {
+                Image(uiImage: artwork).resizable()
+                    .frame(width: max(w, artHeight*1.12), height: artHeight)
+                    .position(x: w/2, y: w < h ? h-artHeight/2 : h/2)
+                    .overlay(LinearGradient(colors: [.clear, .indigo.opacity(0.07),
+                                                       Color(red: 0.03, green: 0.04, blue: 0.18).opacity(0.52)],
+                                            startPoint: .top, endPoint: .bottom))
+            }
+        }
+        .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
+struct Bezel: View {
+    let rect: CGRect
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        shape.fill(LinearGradient(colors: [Color(white: 0.22), Color(red: 0.055, green: 0.06, blue: 0.13),
+                                           Color(red: 0.10, green: 0.12, blue: 0.23)],
+                                  startPoint: .top, endPoint: .bottom))
+            .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.8), .indigo.opacity(0.6), .black, .white.opacity(0.35)],
+                                                       startPoint: .top, endPoint: .bottom), lineWidth: 1.5))
+            .shadow(color: .black.opacity(0.6), radius: 4, y: 3)
+            .frame(width: rect.width, height: rect.height)
+            .position(x: rect.midX, y: rect.midY)
+            .allowsHitTesting(false)
+    }
+}
+
+struct Speaker: View {
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(0..<5, id: \.self) { i in
+                Capsule().fill(Color.black.opacity(0.8))
+                    .frame(width: 3, height: CGFloat(18-abs(2-i)*3))
+                    .shadow(color: .white.opacity(0.45), radius: 0.4, y: 1)
+            }
+        }.rotationEffect(.degrees(18)).accessibilityHidden(true)
     }
 }

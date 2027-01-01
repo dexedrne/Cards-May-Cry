@@ -36,7 +36,7 @@ struct PlayLayout {
         let width = max(0, min(display.width, display.height*1.5))
         screen = CGRect(x: display.midX-width/2, y: display.midY-width/3, width: width, height: width/1.5)
         if sidePads {
-            toolbar = CGRect(x: display.minX, y: screen.maxY, width: display.width, height: 48)
+            toolbar = CGRect(x: screen.minX, y: screen.maxY, width: screen.width, height: 48)
         } else {
             toolbar = CGRect(x: pad.minX, y: pad.minY, width: pad.width, height: 48)
             pad.origin.y += 48
@@ -80,5 +80,13 @@ struct Stick {
         if abs(x) > abs(y)*(previous & 192 != 0 ? 0.35 : 0.46) { mask |= x < 0 ? 64 : 128 }
         if abs(y) > abs(x)*(previous & 48 != 0 ? 0.35 : 0.46) { mask |= y < 0 ? 16 : 32 }
         keys = mask
+    }
+}
+
+extension PlayLayout {
+    // The toolbar lives on the other half of the hinge in Flex mode.
+    var bezel: CGRect {
+        let panel = sidePads ? screen.union(toolbar) : screen
+        return panel.insetBy(dx: -6, dy: -6)
     }
 }
