@@ -219,3 +219,17 @@ for size in [wide, portrait, CGSize(width:812, height:354)] {
         if size == wide { precondition(pad.screen.width > 900 && pad.toolbar.maxY <= wide.height) }
     }
 }
+
+let still = TitleFloat.sprite(height: 1600, step: 0)
+precondition(still == CGRect(x: 138, y: 78, width: 900, height: 1280))
+for step in 0...TitleFloat.period {
+    let frame = TitleFloat.sprite(height: 1600, step: step)
+    precondition(frame.size == still.size && frame.minX == still.minX)
+    precondition(frame.minY >= 54 && frame.minY <= 102 && frame.maxY < 1600)
+    if step > 0 {
+        let previous = TitleFloat.sprite(height: 1600, step: step-1)
+        precondition(abs(frame.minY - previous.minY) < 0.6)
+    }
+}
+precondition(TitleFloat.sprite(height: 1600, step: 66).minY == 54)
+precondition(TitleFloat.sprite(height: 1600, step: 198).minY == 102)

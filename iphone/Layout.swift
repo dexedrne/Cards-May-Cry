@@ -1,6 +1,16 @@
 import Foundation
 import CoreGraphics
 
+enum TitleFloat {
+    static let period = 264
+    // The title occupies the rightmost 104 x 160 GBA pixels.
+    static func sprite(height: CGFloat, step: Int) -> CGRect {
+        let scale = height / 1600
+        let drift = 24 * sin(2 * CGFloat.pi * CGFloat(step) / CGFloat(period))
+        return CGRect(x: 138 * scale, y: (78 - drift) * scale, width: 900 * scale, height: 1280 * scale)
+    }
+}
+
 struct PlayLayout {
     let screen: CGRect
     let controls: CGRect

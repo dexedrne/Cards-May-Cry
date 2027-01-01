@@ -9,6 +9,7 @@ struct CardsMayCry: App {
 
 struct Console: View {
     @StateObject private var game = Game()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var phase
     @State private var importing = false
     @State private var reset = false
@@ -137,11 +138,23 @@ struct Console: View {
             ZStack {
                 Color.black
                 if game.titleFade != 0, let art = game.backdrop {
-                    Image(uiImage: art).resizable().interpolation(.high)
-                        .overlay(Color.white.opacity(Double(game.titleFade >> 8)/255))
-                        .opacity(Double(game.titleFade & 255)/255)
-                        .frame(width: screen.width*104/240, height: screen.height)
-                        .frame(width: screen.width, alignment: .trailing)
+                    let width = screen.width * 104 / 240
+                    ZStack(alignment: .topLeading) {
+                        if let sprite = game.titleSprite {
+                            let box = TitleFloat.sprite(height: screen.height, step: reduceMotion ? 0 : game.titleStep)
+                            Image(uiImage: art).resizable().interpolation(.high)
+                                .scaledToFill().frame(width: width, height: screen.height, alignment: .trailing)
+                            Image(uiImage: sprite).resizable().interpolation(.none)
+                                .frame(width: box.width, height: box.height)
+                                .offset(x: box.minX, y: box.minY)
+                        } else {
+                            Image(uiImage: art).resizable().interpolation(.high)
+                        }
+                    }
+                    .frame(width: width, height: screen.height).clipped()
+                    .overlay(Color.white.opacity(Double(game.titleFade >> 8)/255))
+                    .opacity(Double(game.titleFade & 255)/255)
+                    .frame(width: screen.width, alignment: .trailing)
                 }
                 if let image = game.frame {
                     Image(decorative: image, scale: 1).resizable().interpolation(.none)

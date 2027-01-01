@@ -12,8 +12,18 @@ final class Game: NSObject, ObservableObject {
     var input = Input()
     private(set) var titleFade: UInt32 = 0
     private(set) var backdrop: UIImage?
+    private(set) var titleSprite: UIImage?
+    private(set) var titleStep = 0
 
     private func loadBackdrop() -> UIImage? {
+        for root in [URL.documentsDirectory, Bundle.main.bundleURL] {
+            if let sprite = UIImage(contentsOfFile: root.appending(path: "RoxasFloat.png").path),
+               sprite.size == CGSize(width: 540, height: 768),
+               let sky = UIImage(named: "Twilight") {
+                titleSprite = sprite
+                return sky
+            }
+        }
         for root in [URL.documentsDirectory, Bundle.main.bundleURL] {
             if let image = UIImage(contentsOfFile: root.appending(path: "RoxasTitle.png").path),
                image.size == CGSize(width: 1040, height: 1600) { return image }
@@ -112,6 +122,8 @@ final class Game: NSObject, ObservableObject {
             // The verified base remains in cache so switching never rewrites the cartridge.
             var playable = rom
             titleFade = 0
+            titleStep = 0
+            titleSprite = nil
             backdrop = roxas ? loadBackdrop() : nil
             if roxas {
                 guard let bps = Bundle.main.url(forResource: "Roxas", withExtension: "bps"),
@@ -217,6 +229,7 @@ final class Game: NSObject, ObservableObject {
 
     private func step(_ pad: UInt16) {
         cmc_run(input.frame(controller: pad))
+        if titleSprite != nil && titleFade != 0 { titleStep = (titleStep + 1) % TitleFloat.period }
         checkpoint += 1
     }
 
@@ -246,6 +259,7 @@ final class Game: NSObject, ObservableObject {
         }
         if checkpoint >= 60 { checkpoint = 0; flush() }
         titleFade = backdrop == nil ? 0 : cmc_title()
+        if titleFade == 0 { titleStep = 0 }
         guard let p = cmc_pixels(),
               let provider = CGDataProvider(data: Data(bytes: p, count: 240*160*4) as CFData) else { return }
         frame = CGImage(width: 240, height: 160, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: 960,
