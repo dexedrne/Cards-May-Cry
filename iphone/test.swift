@@ -7,6 +7,9 @@ for n in 0..<patch.count {
     catch CartridgeError.patch {}
 }
 var image = Data(count: Cartridge.size)
+// The reserved ROM tail contains 0xff. BPS skips bytes that already match.
+image.replaceSubrange(0x1ff0000..<Cartridge.size, with: Data(repeating: 0xff, count: 65536))
+var upgrade = image
 try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "Action.bps")), to: &image)
 precondition(image[0x19350] == 0 && image[0x19351] == 0x4b)
 
@@ -23,7 +26,6 @@ keys.touch(32)
 precondition(keys.frame(controller: 0) == 32)
 precondition(Input.direction(-0.8, 0.95) == 80)
 precondition(Input.direction(0.3, -0.1) == 0)
-var upgrade = Data(count: Cartridge.size)
 try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "../action/fixtures/Preview04.bps")), to: &upgrade)
 try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "Upgrade04.bps")), to: &upgrade)
 precondition(image == upgrade)
