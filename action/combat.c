@@ -138,6 +138,12 @@ int active(void) {
         && !(word(b,BattleFlags+4)&8);
 }
 
+// Show the Style gauge Leon describes while the lesson owns input.
+int action_hud(void) {
+    return active() || (battle && (word(battle,BattleFlags+4)&8) &&
+        !(*(u32*)(0x02039bb0+GameFlags)&8));
+}
+
 void control(void) {
     u8 *b=battle, *p=*(u8**)(b+BattlePlayer);
     if (!p || (word(b,BattleFlags)&0x01800000) || (word(b,BattleFlags+4)&0x200000)) return;
@@ -226,7 +232,7 @@ int player(u8 *work) {
     if(!(word(battle,BattleFlags)&Airborne)) s->input&=~Stepped;
     drift(work,s,word(battle,BattleFlags));
     if(word(work,SoraState)!=16) s->input&=Stepped;
-    tick(s,half(work,SoraActor+ActorHP),*(u16*)0x02034002,*(u16*)0x02034000);
+    tick(s,half(work,SoraActor+ActorHP),*(u16*)0x02034002,*(u16*)0x02034000,*(u16*)(0x02039bb0+GameCP));
     if (word(work,SoraState)!=16) return update_sora(work);
     u8 *b=battle;
     const u32 owner=0x20000000;

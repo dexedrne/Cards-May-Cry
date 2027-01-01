@@ -44,5 +44,6 @@ FIELD(BattleFlags,BtlWork,flags,0x68);
 FIELD(BattleTarget,BtlWork,actor2,0x78);
 FIELD(BattlePlayer,BtlWork,actor,0x7c);
 FIELD(BattlePhase,BtlWork,unk_0A0,0xa0);
+FIELD(GameCP,GameState,progression.cp,0xfa);
 FIELD(GameFlags,GameState,flags,8);
 #undef FIELD

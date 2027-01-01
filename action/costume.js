@@ -1,5 +1,5 @@
 "use strict";
-// Convert an original five-angle sprite atlas into a local Preview 07 costume.
+// Convert an original five-angle sprite atlas into a local Preview 08 costume.
 // Layout from Pheenoh/khcom config/assets/sprites_{sora,fld,btl,evt,continue}.yaml.
 const fs = require("node:fs"), path = require("node:path");
 const {execFileSync} = require("node:child_process");
@@ -109,6 +109,12 @@ function portraits(source,target,pick) {
     if(x<0||x>=60||y<0||y>=88) return 0;
     return pick((x+.5)*1024/60,(y+.5)*1536/88);
   }
+  // Paint at native resolution so the upper lash, iris and catchlight
+  // survive palette conversion. The far eye is narrower in three-quarter view.
+  const near=["881111118","111111111","1dcaf1bc1","8ccaabbc8","78dabbc87","778888877"];
+  const far=["811118","111111","1afbcd","8aabcc","8abbc8","788887"];
+  const closed=["8888888","7777788","7888877","2111112","7888877","7777777"];
+  const lips=["773333377","772222277","771111177","779999977","778888877"];
   for(const [pose,[start,len,n,a]] of dialogue.entries()) {
     const {frames,at}=records(source,start,n,a);
     const filled=new Set();
@@ -119,18 +125,28 @@ function portraits(source,target,pick) {
         let c=sample(x,y);
         if(y>60 && (x<y-56 || x>119-y)) c=0;
         const state=index%5;
-        const eye=(x>=29 && x<=35) || (x>=44 && x<=47);
-        if(eye && y>=41 && y<=44 && ((pose===4 && index===0) || (pose!==4 && (state===1||state===2)))) {
-          const blink=pose===4||state===2;
-          if(blink || y<43) c=y===43 ? 1 : y===42 ? 9 : 7;
+        const blink=pose===4 ? index===0 : state===2;
+        const squint=pose!==4 && state===1;
+        const stern=pose===2 || pose===3 || pose===5;
+        if(y>=40 && y<=45) {
+          const row=y-40;
+          const u=x-28,v=x-43;
+          const eye=near[row][u] ?? far[row][v];
+          if(eye) {
+            const shade=blink ? closed[row][v>=0?v:u*6>>3] :
+              squint && row<=2 ? (row===2?"1":"8") : eye;
+            c=parseInt(shade,16);
+          }
         }
-        if((state===3||state===4||pose===4 && index>0) && x>=36 && x<=41 && y>=54 && y<=57) {
-          const open=state===4||pose===4&&index===2;
-          if(y===54) c=1;
-          if(y===55) c=open?2:9;
-          if(y===56&&open) c=9;
+        if(stern && x>=29 && x<=36 && y===37+Math.floor((x-29)/3)) c=2;
+        if(x>=35 && x<=43 && y>=53 && y<=57) {
+          const open=pose===4 ? index : state>=3 ? state-2 : 0;
+          const u=x-35;
+          if(open) c=parseInt(lips[open===1 && y>=55?4:y-53][u],16);
+          else if(y===54) c=u===0 || u===8 ? 7 : stern?2:9;
+          else if(!stern && y===53 && u===0) c=9;
+          else if(y===55 && u>=3 && u<=5) c=8;
         }
-        if((pose===2 || pose===3 || pose===5) && x>=29 && x<=35 && y===38+Math.floor((x-29)/3)) c=2;
         for(const id of ids) if(!filled.has(id)) {
           put(target,id,c);
           filled.add(id);
@@ -145,43 +161,42 @@ function portraits(source,target,pick) {
 function hud(source,target) {
   const start=0xb20d20,end=start+1742;
   const {frames,at}=records(source,start,3,3);
-  // Indexed directly in the player's palette. Keep the face in the gauge
-  // across normal, damage and low-HP expressions.
+  // Right-facing profile traced from the title, in the gauge palette.
   const head=[
-    ".................9.......",
-    ".............9..9b9...99.",
-    "............9b99ab9.99b9.",
-    "........9..9b8baaa99ab9..",
-    "....99..9bbbaaa7a8bbab9..",
-    ".....9bbaaa77abbba7aa799.",
-    "...99.9abbbbbaa77aa7ab89.",
-    "...9b77aa7777aabbb779ba9.",
-    "....9bbaabbbbba7aa7b77ab9",
-    "..997aa777aa77aba7ab978b9",
-    "...9abbaabbbaaba7ba7b9ab9",
-    ".997aa77ba77ab79ba7ba9aa9",
-    "..9baabaa7ab8a7ba7ba79ba9",
-    "...97777a7aba7ba7badc7aa9",
-    "..9baa77babab7a7dc779ca79",
-    "...977a979ba7c7cdddddda9.",
-    "..99aa9dc7a7d9997dd997d9.",
-    "...9a79cd7adff1efddfe1d9.",
-    "..9a779cd77ddfeefddfeec9.",
-    "...99a7979ddddddddddcdd9.",
-    "...9a7779ccddddddddddcd9.",
-    "..1119791ccddddddddddd9..",
-    "1222419111ccdddd977dd9...",
-    ".1111441111ccd8ddddd9....",
-    "....11224111cccdddd91121.",
-    ".......112241119999111...",
+    "............9............",
+    "...........9b9...........",
+    ".......9...9b89..........",
+    "......9b9..9a8b9.........",
+    "......9b7997ab8b9..9.....",
+    "...99.9b8b7b7a8b9.9b9....",
+    ".99bb97b8b7b7a8a99ab9....",
+    "..97b8b7b8aa79b7ab8f9.99.",
+    ".99aab8a7b8b7aa7aab9.9b9.",
+    "9b8bba7aa7b8a7bbbaa7ab89.",
+    ".97aabbab7a8b77aaabb879..",
+    "..9ab87a8a7b8a7ab87779...",
+    ".9b8797b8a7ab8a7a8bbba99.",
+    "9ba7a7b8a7a7aba97a7788b9.",
+    ".977a7ba7bd9a8a7d7ba799..",
+    "..9a77a7adc7ab79c7ab8b9..",
+    ".9a7797d7dcc7ac9919a7ab9.",
+    ".979dc9dcddc79df1e97b979.",
+    "..9acc9ddddd7ddfeec9a9.9.",
+    ".1197dccddddddddddd979...",
+    "12219dc9cddddddddddc9....",
+    ".11221cc9cddddd99799.....",
+    "..11261119ddddddd9.......",
+    "....1122119cdddd9........",
+    "......1121199999.........",
+    "........11111............",
   ];
   const expressions=[
     [],
-    ["7ddccddccd7","d977ddd79dd","d9919dc119d","ddccdddcddd","dddddddcddc","dddddddcddd","ddd99199ddd","ddd9fff9ddd","ddd97779dd9"],
-    ["7ccddddd77d","d997cdd799d","dddccdddcdd","df119dd911d","dd33dddcddc","dddddddcddd","dddddddcddd","dddddddaddd","dddd7997dd9"]
+    ["cc997","d77cc","119dc","ccdd9","dddc9","19999","9ffd9","9779."],
+    ["c9977","ddc99","df1e9","dd3dc","dddc9","dd799","d779.","dd9.."]
   ];
   assert(head.length===26 && head.every(row=>/^[.1-9a-f]{25}$/.test(row)));
-  assert(expressions.flat().every(row=>/^[1-9a-f]{11}$/.test(row)));
+  assert(expressions.flat().every(row=>/^[.1-9a-f]{5}$/.test(row)));
   const portraits=new Set();
   for(const [frame,pieces] of frames.entries()) {
     const map=frameMap(pieces,at,end);
@@ -189,7 +204,7 @@ function hud(source,target) {
     for(const [key,ids] of map) {
       const x=(key&1023)-512+3,y=(key>>10)-256+9;
       for(const id of ids) { put(target,id,0); tiles.add(id); }
-      const shade=expressions[frame][y-20]?.[x-14] ?? head[y-6]?.[x-3];
+      const shade=expressions[frame][y-22]?.[x-18] ?? head[y-6]?.[x-3];
       if(shade && shade!==".") put(target,ids[0],parseInt(shade,16));
     }
     assert.equal(tiles.size,(frame?17:18)*64);
@@ -201,31 +216,114 @@ function hud(source,target) {
   assert(target.subarray(start,at).equals(source.subarray(start,at)));
 }
 
-function convert(source,sprites) {
-  // This profile uses a single pixel for each eye highlight and hair tip.
-  // Sampling the atlas at that scale used to drop the eye entirely.
-  const profile=[
+// A full turn on the native 16 x 18 grid. The engine mirrors the left views.
+const movement={
+  ff:[
+    ".........9......",
+    "........9b9.9...",
+    "....9..9b8979...",
+    "...9b99b8a7b9...",
+    ".9.9babb7bba999.",
+    ".9b7aab7b8bbb79.",
+    "..9abbab8a77a9..",
+    ".97b8aba7abbba9.",
+    "9bbaab8a7b87abb9",
+    ".9a7b8ac7ba7ba9.",
+    ".9b7ba7d7ac7ab9.",
+    ".97c997dd799c79.",
+    ".9cd1efddfe1dc9.",
+    ".9cdeefdddeedc9.",
+    "..99dddcdddd99..",
+    "....9dd77dd9....",
+    ".....9cddc9.....",
+    "......9999......",
+  ],
+  fl:[
     "..........9.....",
-    ".........9b9....",
-    ".....99.9b89.9..",
-    ".....9b9b8a99b9.",
-    "..99.9b8ba7ab9..",
-    "..9bba77ab8ba99.",
-    ".99aab88ba77aba9",
-    ".9ab877aa7b8bb9.",
-    "..97ab8b7ab7aa9.",
-    ".9b8b7aaba7b7bb9",
-    "9ba7cb8a7ba7aa9.",
-    ".97997a997b7bb9.",
-    ".9e1dc79d7aa79..",
-    ".9efdd7dc7abbb9.",
-    ".9ddddd999aa99..",
-    "..9cdddc977b9...",
-    "..9ddd991.99....",
-    "...9991.........",
-  ];
-  assert(profile.length===18 && profile.every(row=>/^[.1-9a-f]{16}$/.test(row)));
-  const side=Array.from(profile.join(""),c=>c==="."?0:parseInt(c,16));
+    ".........9b9.9..",
+    "........9b8979..",
+    "....9..9b8a7b9..",
+    "..9.9b9b8a7ab99.",
+    "..9babb7ab8bba79",
+    "...9aaa78b77abb9",
+    ".99baabb7abba79.",
+    "9b8abb8a7ba7abb9",
+    ".9ab8a7d7a7b7a9.",
+    ".9a7ba7c7b7a7bb9",
+    ".97997d997acd79.",
+    "..9efdd1efdca9..",
+    "..9efddeefdc979.",
+    "..9ddcddddc9a9..",
+    "...9d77ddc979...",
+    "....9dddc99.....",
+    ".....9999.......",
+  ],
+  ll:[
+    "..........9.....",
+    ".........9b9.9..",
+    "........9b8979..",
+    "....9..9b8a7b9..",
+    "..9.9b9b8a7ab99.",
+    "..9babb7ab8bba79",
+    "...9aaa78b77abb9",
+    ".99baabb7abba79.",
+    "9b8abb8a7ba7abb9",
+    ".9ab8a7d7a7b7a9.",
+    "..97ba7ca7ba7bb9",
+    ".9b79997b7aad79.",
+    ".9791ef7a7dc79..",
+    "..9deefd7dca79..",
+    ".9cdddddc99ab9..",
+    "..9d7ddc9.979...",
+    "..9ddd99...9....",
+    "...999..........",
+  ],
+  bl:[
+    "..........9.....",
+    ".........9b9.9..",
+    "........9b8979..",
+    "....9..9b8a7b9..",
+    "..9.9b9b8a7ab99.",
+    "..9babb7ab8bba79",
+    "...9aaa78b77abb9",
+    ".99baabb7abba79.",
+    "9b8abb8a7bab8bb9",
+    ".9ab8a77bba7ba9.",
+    "..97ba7ab7ab7bb9",
+    ".9b7a7bab7ba779.",
+    ".97a7ba77ab7a9..",
+    "..97ca7a7a7aa79.",
+    "..9dc77a77a779..",
+    "...9c9a7797a9...",
+    "....9.979.99....",
+    ".......9........",
+  ],
+  bb:[
+    ".........9......",
+    "........9b9.9...",
+    "....9..9b8979...",
+    "...9b99b8a7b9...",
+    ".9.9babb7bba999.",
+    ".9b7aab7b8bbb79.",
+    "..9abbab8a77a9..",
+    ".97b8aba7abbba9.",
+    "9bbaab8a7b87abb9",
+    ".9a7bba77ba7ba9.",
+    "9bb7aa7ab7aa7ab9",
+    ".97ba7aba7ba779.",
+    "..9a7ba77ab7a9..",
+    ".97aaa7a7a7aa79.",
+    "..97777a77a779..",
+    "...9a9a7797a9...",
+    "....9.979.99....",
+    ".......9........",
+  ],
+};
+for(const [angle,rows] of Object.entries(movement)) {
+  assert(rows.length===18 && rows.every(row=>/^[.1-9a-f]{16}$/.test(row)));
+  movement[angle]=Array.from(rows.join(""),c=>c==="."?0:parseInt(c,16));
+}
+function convert(source,sprites) {
   const target=Buffer.from(source);
   let total=0,changed=0;
   for(const line of fs.readFileSync(path.join(__dirname,"sora.tsv"),"utf8").trim().split("\n")) {
@@ -236,8 +334,8 @@ function convert(source,sprites) {
       assert(target.subarray(start,end).equals(source.subarray(start,end)));
       continue;
     }
-    const head=/^sor1ll(00|01|02|50)$/.test(name) ? side :
-      sprites[{ff:0,fl:1,ll:2,bl:3,bb:4}[name.slice(4,6)]??0];
+    const angle=name.slice(4,6);
+    const atlas=sprites[{ff:0,fl:1,ll:2,bl:3,bb:4}[angle]??0];
     const writes=new Map();
     for(const pieces of frames) {
       total++;
@@ -249,9 +347,11 @@ function convert(source,sprites) {
       const [cx,top]=anchor;
       const walk=name.endsWith("01");
       const run=name.endsWith("02");
-      const sideRun=name==="sor1ll02";
+
       const idle=pieces===frames[0] && (name.endsWith("00") || name==="sor1ll50");
       const standing=walk || idle;
+      const redraw=standing || run || name.endsWith("03") || name==="sor1ll51" || name==="sor1ll53";
+      const head=redraw?movement[angle]:atlas;
       // The blade crosses both sleeves and boots. Keep its connected silver
       // pixels even when they lie below the hem or above the character.
       const silver=new Set(), blade=new Set(), legs=[];
@@ -293,19 +393,14 @@ function convert(source,sprites) {
         const x=(key&1023)-cx+8,y=(key>>10)-top,c=visible.get(key);
         const id=c?ids.find(i=>pixel(source,i)):ids[0];
         const u=(key&1023)-hip,v=(key>>10)-waist;
-        if((standing || sideRun) && y>=0 && y<(head===side?18:17) && x>=(sideRun?-5:-3) && x<=18) {
+        if(blade.has(key) || gold.has(key)) continue;
+        if(redraw && y>=0 && y<18 && x>=-5 && x<=20) {
           const shade=x>=0 && x<16?head[y*16+x]:0;
-          // On a run the back arm passes behind the head. Keep its outline
-          // and the shoulder instead of clearing the entire sprite rectangle.
-          if(shade || y<10 || (y<15 && (standing || x<12 || (c>=9 && c<=11)))) {
+          // Clear stray spikes while retaining the arm behind the head.
+          if(shade || (y<15 && (standing || (x>=0 && x<16 && y<10) || (c>=9 && c<=11) || (x<12 && x>=0)))) {
             writes.set(id,shade);
             continue;
           }
-        }
-        if(blade.has(key) || gold.has(key)) continue;
-        if(sideRun && y>=10 && y<15 && x>=12 && x<=18 && c) {
-          writes.set(id,c===2 || c===3 || c===6 ? 2 : 1);
-          continue;
         }
         if(!c && !(coat && v>=0 && v<length)) continue;
         let color=c;
@@ -345,11 +440,54 @@ function convert(source,sprites) {
   return target;
 }
 
+// US event and card-message scripts contain aligned pointers to UTF-16.
+function renameDialogue(source,target) {
+  const old=Buffer.from("Sora","utf16le"), name=Buffer.from("Roxas","utf16le");
+  const lines=new Map(), copies=[];
+  for(let i=source.indexOf(old,0xf80000);i>=0;i=source.indexOf(old,i+old.length)) {
+    let start=i;
+    while(source.readUInt16LE(start-2)) start-=2;
+    lines.set(start,0);
+  }
+  let to=0x1f00000;
+  function append(from,end) {
+    if(end===from) return;
+    copies.push({from,to,length:end-from});
+    to+=source.copy(target,to,from,end);
+  }
+  assert(target.subarray(to,to+0x10000).every(b=>b===255));
+  for(const [first,end] of [[0xf80000,0x1030000],[0x1ee8008,0x1ee9200]]) {
+    for(let ptr=first;ptr<end;ptr+=4) {
+      const start=source.readUInt32LE(ptr)-0x08000000;
+      if(!lines.has(start)) continue;
+      if(!lines.get(start)) {
+        lines.set(start,to);
+        let from=start;
+        for(let i=start;;i+=2) {
+          if(!source.readUInt16LE(i)) { append(from,i+2); break; }
+          if(source.subarray(i,i+old.length).equals(old)) {
+            append(from,i);
+            to+=name.copy(target,to);
+            from=i+old.length;
+          }
+        }
+        assert(to<=0x1f10000);
+        const text=target.toString("utf16le",lines.get(start),to);
+        assert(text.includes("Roxas") && !text.includes("Sora"));
+      }
+      target.writeUInt32LE(0x08000000+lines.get(start),ptr);
+    }
+  }
+  // One duplicate exclamation in the US bank is unreferenced.
+  assert.deepEqual([...lines].filter(([,at])=>!at).map(([start])=>start),[0xfee02c]);
+  return copies;
+}
+
 function main(game,atlas,out) {
   const source=fs.readFileSync(game);
-  assert.equal(hash(source),fs.readFileSync(path.join(__dirname,"../iphone/target.sha256"),"utf8").trim(),"Use Action 07");
+  assert.equal(hash(source),fs.readFileSync(path.join(__dirname,"../iphone/target.sha256"),"utf8").trim(),"Use Action 08");
   const target=convert(source,heads(atlas));
-  const patch=encode(source,target);
+  const patch=encode(source,target,renameDialogue(source,target));
   assert.deepEqual(apply(source,patch),target);
   fs.writeFileSync(out,patch,{flag:"wx"});
   console.log(hash(target));

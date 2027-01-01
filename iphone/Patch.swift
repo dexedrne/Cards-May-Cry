@@ -5,7 +5,7 @@ enum CartridgeError: LocalizedError {
     case game, patch, save, engine
     var errorDescription: String? {
         switch self {
-        case .game: return "Choose the unzipped, clean US Chain of Memories .gba (32 MiB, B8CE) or a standard Preview 04 through 07 game."
+        case .game: return "Choose the unzipped, clean US Chain of Memories .gba (32 MiB, B8CE) or a standard Preview 04 through 08 game."
         case .patch: return "Patch verification failed. Reinstall the app from the release."
         case .save: return "Expected a 32 KiB CardsMayCry.srm. Back up your save in Files before replacing it."
         case .engine: return "Couldn’t start the GBA core. Your save is unchanged."
@@ -59,6 +59,7 @@ enum Cartridge {
         case "cc26f113ce8a7a89f8ba843325fefffb712fde19a5d8712d65dfde1bcff371fb": patchName = "Upgrade04"
         case "810e12a2cd78e638b6d80c50115de48226107b6f810616c70df914634a8e6979": patchName = "Upgrade05"
         case "7a664cf345119196a8b1d3818d5bd0017de8b5fe403af9b6d706d4c2b17ecc4d": patchName = "Upgrade06"
+        case "e02eb59fcbcf0977915699c1fa6d45e29b6c8f1f60a4594c415442c63a62ef0f": patchName = "Upgrade07"
         default: patchName = "Action"
         }
         let upgraded = patchName != "Action"
@@ -72,11 +73,12 @@ enum Cartridge {
         return (rom, upgraded)
     }
 
-    // Our encoder emits equal-length SourceRead and TargetRead patches only.
+    // SourceCopy always reads the original cartridge, even after earlier writes.
     static func apply(_ patch: Data, to rom: inout Data) throws {
         let end = patch.count - 12
         guard end > 4, patch.starts(with: "BPS1".utf8) else { throw CartridgeError.patch }
-        var i = 4, pos = 0
+        let source = rom
+        var i = 4, pos = 0, relative = 0
         func number() throws -> Int {
             var result = 0
             for shift in stride(from: 0, through: 28, by: 7) {
@@ -91,8 +93,14 @@ enum Cartridge {
         guard try number() == rom.count, try number() == rom.count, try number() == 0 else { throw CartridgeError.patch }
         while i < end {
             let op = try number(), length = (op >> 2) + 1
-            guard pos + length <= rom.count, op & 3 <= 1 else { throw CartridgeError.patch }
-            if op & 1 == 1 {
+            guard pos + length <= rom.count, op & 3 <= 2 else { throw CartridgeError.patch }
+            if op & 3 == 2 {
+                let delta = try number()
+                relative += delta & 1 == 0 ? delta >> 1 : -(delta >> 1)
+                guard relative >= 0, relative + length <= source.count else { throw CartridgeError.patch }
+                rom.replaceSubrange(pos..<(pos + length), with: source[relative..<(relative + length)])
+                relative += length
+            } else if op & 1 == 1 {
                 guard i + length <= end else { throw CartridgeError.patch }
                 rom.replaceSubrange(pos..<(pos + length), with: patch[i..<(i + length)])
                 i += length

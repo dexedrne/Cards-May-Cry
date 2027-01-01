@@ -14,6 +14,7 @@ struct Console: View {
     @State private var reset = false
     @State private var changing = false
     @AppStorage("expandWithController") private var expandWithController = true
+    @AppStorage("skipScenes") private var skipScenes = false
     @AppStorage("forceFlex") private var flex = false
     @AppStorage("steering") private var steering = Steering.auto
     @AppStorage("flipPortrait") private var flipPortrait = false
@@ -47,7 +48,8 @@ struct Console: View {
         }
         .preferredColorScheme(.dark)
         .tint(gold)
-        .onAppear { game.restore() }
+        .onAppear { cmc_skip_scenes(skipScenes); game.restore() }
+        .onChange(of: skipScenes) { cmc_skip_scenes($0) }
         .onChange(of: phase) { if $0 != .active { game.pause() } }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             do { game.open(try result.get()) }
@@ -71,8 +73,11 @@ struct Console: View {
                     .accessibilityLabel("Cards May Cry")
                 if game.ready {
                     Button("Resume") { game.resume() }.buttonStyle(.borderedProminent).foregroundColor(.black).controlSize(.large)
+                    Toggle("Skip story cutscenes", isOn: $skipScenes).tint(.blue)
+                    Text("Skips scripted scenes, speeds through movies and keeps combat lessons. Hold Start for a single story scene.").font(.callout)
                     ControllerCheck()
                     Toggle("Expand landscape with controller", isOn: $expandWithController).tint(.blue)
+                    Text("In full-screen landscape, tap the picture to pause.").font(.callout)
                     HStack(spacing: 24) {
                         Button(game.roxas ? "Switch to Sora" : "Switch to Roxas") { changing = true }
                         Button("Restart game") { reset = true }
@@ -99,11 +104,12 @@ struct Console: View {
                 Divider()
                 Text("A attacks · B jumps · L rolls or dashes · R hits hard").font(.headline)
                 Text("Get close and tap LAUNCH. A hit takes you up. Hold A to attack in the air, then tap SLAM to finish downward.")
-                Text("Alternate light and heavy hits to build Style. At 8 points, tap green CURE to restore the HP shown, or amber DRIVE to boost attacks. Getting hit costs five Style points. DRIVE uses the same meter and blocks Cure until it ends.")
+                Text("Style is your combo rank. Mix up hits for 3 points. Taking damage costs 5. Every 4 points raises your rank from D to C, B, A, S, SS and SSS.")
+                Text("At B (8 points), spend 8 on Cure or all your points on Drive. Drive boosts attacks and blocks Cure. Each +25 CP at level up adds 0.2 seconds to Drive, up to 3 extra seconds.")
                 Text("To continue a save, choose Load and your file with A. With a save present, hold A or Start on New Game to begin again.")
                 Text("Tap B when an air hit connects to bounce. Tap L to dash again. On the ground, tap L to roll. Tap L again while it’s blue to turn back and counter. A hit restores up to 1/16 HP without spending Style. To aim instead, press R partway through the roll.")
                 DisclosureGroup("Controller moves") {
-                    Text("Move with the D-pad or left stick. Bottom attacks, right jumps, left strikes heavy and top rolls. Tap the top button again during the roll to counter. Left trigger rises, right trigger dives. Press both shoulders for Drive. Hold down first to heal. Menu and Options send Start and Select.").padding(.top, 6)
+                    Text("Move with the D-pad or left stick. Bottom attacks, right jumps, left strikes heavy and top rolls. Tap the top button again during the roll to counter. LT and LB both send L. RT and RB both send R. Use Up + R to launch or Down + R in the air to slam. Press both shoulders for Drive. Hold down first to heal. Menu and Options send Start and Select.").padding(.top, 6)
                 }
                 Text("Use in-game save points. Back up CardsMayCry.srm in Files before deleting the app.").foregroundColor(gold)
                 Link("mGBA core · MPL 2.0 · source", destination: URL(string: "https://github.com/mgba-emu/mgba/tree/d93e4449b8b2ed334e70bd1eb629d3a4484851cb")!)
@@ -125,7 +131,7 @@ struct Console: View {
             let layout = PlayLayout(size: size, division: band, flex: flex,
                                     gamepad: expandWithController && game.controllerActive)
             let screen = layout.screen, pad = layout.controls, bar = layout.toolbar
-            Bezel(rect: layout.bezel)
+            if !layout.expanded { Bezel(rect: layout.bezel) }
             ZStack {
                 Color.black
                 if game.titleFade != 0, let art = game.backdrop {
@@ -140,6 +146,13 @@ struct Console: View {
                 }
             }
             .frame(width: screen.width, height: screen.height)
+            .overlay {
+                if layout.expanded {
+                    Button { game.pause() } label: {
+                        Color.clear.contentShape(Rectangle())
+                    }.buttonStyle(.plain).accessibilityLabel("Pause")
+                }
+            }
             .position(x: screen.midX, y: screen.midY)
             let battle = cmc_battle()
             if !layout.expanded {
@@ -147,53 +160,41 @@ struct Console: View {
                     .id(turn)
                     .frame(width: pad.width, height: pad.height)
                     .position(x: pad.midX, y: pad.midY)
-            }
-            HStack(spacing: 8) {
-                let canFold = PlayLayout.canFlex(size, division: band)
-                if bar.width >= 480 { Speaker() }
-                Spacer(minLength: 0)
-                Button { game.pause() } label: {
-                    Label("Pause", systemImage: "pause.fill")
-                        .frame(minWidth: 78, minHeight: 44)
-                }
-                if layout.expanded {
-                    Image(systemName: "gamecontroller.fill").foregroundColor(.mint)
-                        .accessibilityLabel("Controller active")
-                }
-                if battle.cure != CureField {
+                HStack(spacing: 8) {
+                    let canFold = PlayLayout.canFlex(size, division: band)
+                    if bar.width >= 480 { Speaker() }
                     Spacer(minLength: 0)
-                    BattleMeter(battle: battle, compact: bar.width < (canFold ? 430 : 340))
-                } else if bar.width >= 352 {
-                    Spacer(minLength: 0)
-                    HStack(spacing: 6) {
-                        Image(systemName: "crown.fill").font(.system(size: 13))
-                        Text("CARDS MAY CRY").tracking(1.2)
-                    }
-                    .foregroundStyle(LinearGradient(colors: [.white, gold, .orange], startPoint: .top, endPoint: .bottom))
-                    .shadow(color: .black, radius: 1, y: 1)
-                }
-                if canFold {
-                    Spacer(minLength: 0)
-                    Button { flex.toggle() } label: {
-                        Label(flex ? "Flat" : "Flex", systemImage: "rectangle.split.1x2")
+                    Button { game.pause() } label: {
+                        Label("Pause", systemImage: "pause.fill")
                             .frame(minWidth: 78, minHeight: 44)
                     }
+                    if battle.cure != CureField {
+                        Spacer(minLength: 0)
+                        BattleMeter(battle: battle, compact: bar.width < (canFold ? 430 : 340))
+                    }
+                    if canFold {
+                        Spacer(minLength: 0)
+                        Button { flex.toggle() } label: {
+                            Label(flex ? "Flat" : "Flex", systemImage: "rectangle.split.1x2")
+                                .frame(minWidth: 78, minHeight: 44)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    if bar.width >= 480 { Speaker() }
                 }
-                Spacer(minLength: 0)
-                if bar.width >= 480 { Speaker() }
-            }
-            .font(.custom("AvenirNextCondensed-HeavyItalic", size: 17))
-            .foregroundStyle(Color(red: 1, green: 0.95, blue: 0.81))
-            .buttonStyle(.plain).lineLimit(1).minimumScaleFactor(0.8)
-            .padding(.horizontal, 12)
-            .frame(width: bar.width, height: bar.height)
-            .background {
-                if !layout.sidePads {
-                    RoundedRectangle(cornerRadius: 10).fill(Color.indigo.opacity(0.85))
-                        .overlay(Color.black.opacity(0.45)).clipShape(RoundedRectangle(cornerRadius: 10))
+                .font(.custom("AvenirNextCondensed-HeavyItalic", size: 17))
+                .foregroundStyle(Color(red: 1, green: 0.95, blue: 0.81))
+                .buttonStyle(.plain).lineLimit(1).minimumScaleFactor(0.8)
+                .padding(.horizontal, 12)
+                .frame(width: bar.width, height: bar.height)
+                .background {
+                    if !layout.sidePads {
+                        RoundedRectangle(cornerRadius: 10).fill(Color.indigo.opacity(0.85))
+                            .overlay(Color.black.opacity(0.45)).clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
                 }
+                .position(x: bar.midX, y: bar.midY)
             }
-            .position(x: bar.midX, y: bar.midY)
         }
     }
 }
@@ -233,7 +234,7 @@ struct BattleMeter: View {
             if !compact {
                 HStack(spacing: 3) {
                     ForEach(0..<6) { i in
-                        let units = driving ? Double(battle.drive)/60 : Double(battle.points)/4
+                        let units = driving ? Double(battle.drive)/90 : Double(battle.points)/4
                         Capsule().fill(.white.opacity(0.19))
                             .overlay(alignment: .leading) {
                                 Capsule().fill(tint).frame(width: 14 * max(0, min(1, units - Double(i))))
@@ -243,7 +244,7 @@ struct BattleMeter: View {
                 }
             }
             Text(battle.canReverse ? "COUNTER" : battle.roll == RollHit ? "COUNTER HIT" :
-                 driving ? "DRIVE " + battle.driveTime : "STYLE " + rank)
+                 driving ? "DRIVE " + battle.driveTime : "STYLE " + rank + (battle.driveReady ? " · READY" : " · " + battle.charge))
                 .foregroundStyle(tint).monospacedDigit()
         }
         .font(.system(size: compact ? 12 : 14, weight: .heavy, design: .rounded))

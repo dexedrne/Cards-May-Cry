@@ -8,6 +8,10 @@ async function test(file) {
   const a=Buffer.alloc(32768), b=Buffer.from(a);
   b[0]=1;b[128]=2;b[32767]=3;
   assert.deepEqual(apply(a,encode(a,b)),b);
+  const original=Buffer.from([1,2,3]), rotated=Buffer.from([3,1,2]);
+  const moved=encode(original,rotated,[{from:2,to:0,length:1},{from:0,to:1,length:2}]);
+  assert.equal(moved[7]&3,2);
+  assert.deepEqual(apply(original,moved),rotated);
   await assert.rejects(build(a),/B8CE/);
   if (!file) return;
   const clean=fs.readFileSync(file);
@@ -24,7 +28,7 @@ async function test(file) {
   const bundled=fs.readFileSync(__dirname+"/../iphone/Action.bps");
   const digest=fs.readFileSync(__dirname+"/../iphone/target.sha256","utf8").trim();
   assert.equal(require("node:crypto").createHash("sha256").update(apply(clean,bundled)).digest("hex"),digest);
-  for(const id of ["04","05","06"]) {
+  for(const id of ["04","05","06","07"]) {
     const old=apply(clean,fs.readFileSync(__dirname+"/fixtures/Preview"+id+".bps"));
     assert(apply(old,fs.readFileSync(__dirname+"/../iphone/Upgrade"+id+".bps")).equals(apply(clean,bundled)));
   }
@@ -34,6 +38,23 @@ async function test(file) {
     const addr=patched.readUInt32LE(start+4);
     assert((addr&1) && addr>=0x09ff0001 && addr<0x0a000000);
   }
+  assert.equal(patched[0x5de4c],42);
+  assert.equal(patched[0x5db74],48);
+  assert.equal(patched[0x5e59c],64);
+  for(const id of [72,116,117,118,119,120,121]) {
+    const at=patched.readUInt32LE(0x1ee8008+20*id+12)-0x08000000;
+    assert(at>=0x1ff8000 && at<patched.length);
+    const text=patched.toString("utf16le",at).split("\0")[0];
+    assert(text && text.split("\n").length<=6);
+  }
+  const roxas=apply(patched,fs.readFileSync(__dirname+"/../iphone/Roxas.bps"));
+  const afterLeon=0xfc6584;
+  function speakerText(rom) {
+    const pos=rom.readUInt32LE(afterLeon)-0x08000000;
+    return rom.toString("utf16le",pos,pos+120).split("\0")[0];
+  }
+  assert(speakerText(patched).includes("Sora"));
+  assert.equal(speakerText(roxas),speakerText(patched).replace("Sora","Roxas"));
   const task=0x1edae40;
   assert.equal(patched.readUInt32LE(task+20),0x1c0);
   for(const offset of [4,16]){

@@ -55,10 +55,8 @@ final class Game: NSObject, ObservableObject {
         var mask = digital != 0 ? digital : Input.direction(stick.xAxis.value, stick.yAxis.value)
         if pad.buttonA.isPressed { mask |= 256 }
         if pad.buttonB.isPressed { mask |= 1 }
-        if pad.leftShoulder.isPressed || pad.buttonY.isPressed { mask |= 1024 }
-        if pad.rightShoulder.isPressed || pad.buttonX.isPressed { mask |= 2048 }
-        if pad.leftTrigger.isPressed { mask = (mask & ~32) | 16 | 2048 }
-        if pad.rightTrigger.isPressed { mask = (mask & ~16) | 32 | 2048 }
+        if pad.leftShoulder.isPressed || pad.leftTrigger.isPressed || pad.buttonY.isPressed { mask |= 1024 }
+        if pad.rightShoulder.isPressed || pad.rightTrigger.isPressed || pad.buttonX.isPressed { mask |= 2048 }
         if pad.buttonMenu.isPressed { mask |= 8 }
         if pad.buttonOptions?.isPressed == true { mask |= 4 }
         return mask
@@ -132,6 +130,13 @@ final class Game: NSObject, ObservableObject {
                 }
             }
             guard ok else { throw CartridgeError.engine }
+            if roxas {
+                for i in 1...3 {
+                    guard let url = Bundle.main.url(forResource: "RoxasHit" + String(i), withExtension: "pcm"),
+                          let clip = try? Data(contentsOf: url, options: .mappedIfSafe) else { continue }
+                    clip.withUnsafeBytes { cmc_add_voice($0.baseAddress, $0.count) }
+                }
+            }
             ready = true
             configureAudio()
             resume()

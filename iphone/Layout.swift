@@ -26,7 +26,7 @@ struct PlayLayout {
         if sidePads {
             let rail = expanded ? 0 : 3.3 * Self.unit(size, side: true)
             display = bounds.insetBy(dx: rail, dy: 0)
-            display.size.height = max(0,h-48)
+            if !expanded { display.size.height = max(0,h-48) }
         } else if !split {
             display.size.height = max(0,min(w/1.5,h*0.51,h-238))
             pad.origin.y = display.maxY
@@ -34,7 +34,9 @@ struct PlayLayout {
         }
         let width = max(0, min(display.width, display.height*1.5))
         screen = CGRect(x: display.midX-width/2, y: display.midY-width/3, width: width, height: width/1.5)
-        if sidePads {
+        if expanded {
+            toolbar = .zero
+        } else if sidePads {
             toolbar = CGRect(x: screen.minX, y: screen.maxY, width: screen.width, height: 48)
         } else {
             toolbar = CGRect(x: pad.minX, y: pad.minY, width: pad.width, height: 48)

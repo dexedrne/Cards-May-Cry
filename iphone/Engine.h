@@ -12,9 +12,12 @@ typedef struct {
     enum CMCCure cure;
     unsigned hp, maxHP, points, drive;
     enum CMCRoll roll;
+    bool contact;
 } CMCBattle;
 CMCBattle cmc_battle(void);
 void cmc_clear_commands(void);
+void cmc_skip_scenes(bool enabled);
+void cmc_add_voice(const void *data, size_t bytes);
 void cmc_run(uint16_t keys);
 void cmc_reset(void);
 unsigned cmc_title(void);

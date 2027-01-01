@@ -21,7 +21,7 @@ original:
 hud:
     push {r4,r5,lr}
     movs r5,r0
-    bl active
+    bl action_hud
     cmp r0,#0
     beq draw
     bl style_draw

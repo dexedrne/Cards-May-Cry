@@ -6,6 +6,10 @@ for n in 0..<patch.count {
     do { try Cartridge.apply(patch.prefix(n), to: &rom); fatalError("accepted truncated input") }
     catch CartridgeError.patch {}
 }
+var moved = Data([1, 2, 3])
+let copyPatch = Data("BPS1".utf8) + Data([131,131,128,130,132,134,135]) + Data(repeating: 0, count: 12)
+try Cartridge.apply(copyPatch, to: &moved)
+precondition(moved == Data([3, 1, 2]))
 var image = Data(count: Cartridge.size)
 // The reserved ROM tail contains 0xff. BPS skips bytes that already match.
 image.replaceSubrange(0x1ff0000..<Cartridge.size, with: Data(repeating: 0xff, count: 65536))
@@ -26,7 +30,7 @@ keys.touch(32)
 precondition(keys.frame(controller: 0) == 32)
 precondition(Input.direction(-0.8, 0.95) == 80)
 precondition(Input.direction(0.3, -0.1) == 0)
-for version in ["04","05","06"] {
+for version in ["04","05","06","07"] {
     var upgrade = blank
     try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "../action/fixtures/Preview" + version + ".bps")), to: &upgrade)
     try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "Upgrade" + version + ".bps")), to: &upgrade)
@@ -207,7 +211,10 @@ for size in [wide, portrait, CGSize(width:812, height:354)] {
         precondition(!touch.expanded && pad.expanded == (size.width > size.height))
         precondition(pad.screen.width >= touch.screen.width)
         precondition(abs(pad.screen.width/pad.screen.height-1.5) < 0.001)
-        precondition(!pad.screen.intersects(pad.toolbar))
+        if pad.expanded {
+            precondition(pad.toolbar.isEmpty && abs(pad.screen.width-min(size.width,1.5*size.height)) < 0.001)
+            precondition(abs(pad.screen.midY-size.height/2) < 0.001)
+        }
         if size == portrait { precondition(pad.screen == touch.screen && pad.controls == touch.controls) }
         if size == wide { precondition(pad.screen.width > 900 && pad.toolbar.maxY <= wide.height) }
     }

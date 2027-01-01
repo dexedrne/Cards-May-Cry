@@ -1,11 +1,11 @@
 # Cards May Cry for iPhone
 
-Play Action Preview 07 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
+Play Action Preview 08 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-27/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
-2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 07 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-28/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 08 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
-4. Finish the card lesson normally. In a fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **CURE** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
+4. Press **A** to advance through the opening lesson and Leon’s combat tips. In a fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **CURE** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
 
 <img src="../screenshots/action/iPhone.png" width="270" alt="Cards May Cry game import screen in the iPhone simulator">
 
@@ -13,13 +13,17 @@ Play Action Preview 07 on **iOS 16 or later**. The app includes the patch and an
 
 ## Choose a fighter
 
-Roxas starts by default. His title screen shows a high-resolution pixel portrait against the Twilight Town sunset. Sora keeps his original title screen. Choose **Pause → Switch to Sora** to play with the original sprites. The same command switches back. Save at a save point first because changing characters returns to the title. Both fighters use the same save, story, and moves. The HP portrait changes when Roxas takes damage or runs low on health. Some menus and movies still show Sora.
+Roxas starts by default. His title screen shows a high-resolution pixel portrait against the Twilight Town sunset. Sora keeps his original title screen. Choose **Pause → Switch to Sora** to play with the original sprites. The same command switches back. Save at a save point first because changing characters returns to the title. Both fighters use the same save, story, and moves. Story dialogue uses the selected name. The HP portrait changes when Roxas takes damage or runs low on health. Some menus and movies still show Sora.
 
 To use your own title portrait, put a **1040 × 1600** PNG named `RoxasTitle.png` in the Cards May Cry folder in Files and reopen the app. It fills the right side behind the logo and menu. Delete the PNG and reopen to restore the included portrait.
 
 Choose **Load** and press **A** on your file to continue from a save point. **Resume** in the pause menu returns to the current screen. When the title defaults to Load, hold **A** or **Start** for about 0.6 seconds on **New Game** to start over.
 
+Turn on **Pause → Skip story cutscenes** to skip supported scenes and fast-forward movies silently at up to 8×. Lessons, map doors and menus still need input. Leave the option off and hold Start during a story event to skip just that scene.
+
 ## In battle
+
+Style is a combo grade. Vary your attacks to earn 3 points per new hit. Taking damage costs 5. Each 4 points advances one rank through D, C, B, A, S, SS and SSS. At B you can use Cure or Drive. Each +25 CP upgrade adds 0.2 seconds of Drive, up to +3 seconds at 650 CP.
 
 ![Duo landscape preview with Roxas at B rank, 74 of 80 HP, Cure showing +6 HP and Drive ready](../screenshots/iphone/Battle.png)
 
@@ -52,7 +56,7 @@ The twilight faceplate surrounds the game screen. In either landscape direction 
 
 Connect an extended gamepad before or during play. Open **Pause** to see the first compatible controller and try the buttons. The panel shows the mapped command without advancing the game. Release the controls before resuming. The name comes from iOS and can differ from the name printed on your controller.
 
-Use a stick or button during play to expand the landscape screen. The picture keeps its 3:2 shape, and Pause and the battle meter stay visible. Disconnect the controller to bring touch controls back, or turn off **Pause → Expand landscape with controller** to use touch and controller together. Portrait and Flex keep touch controls.
+Use a stick or button during play to expand the landscape screen. The game fills the largest 3:2 rectangle on screen. The extra toolbar and bezel disappear. Tap the picture to pause. Disconnect the controller to bring touch controls back, or turn off **Pause → Expand landscape with controller** to use touch and controller together. Portrait and Flex keep touch controls.
 
 | Button position | Action |
 | --- | --- |
@@ -60,14 +64,14 @@ Use a stick or button during play to expand the landscape screen. The picture ke
 | A (bottom) / B (right) | Attack / jump or air step |
 | X (left) / Y (top) | Heavy / roll or air dash. Tap Y again during a roll to counter. |
 | Left / right shoulder | Roll / heavy. Press both for Drive or hold Down and press both for Cure. |
-| Left / right trigger | Launch / Slam |
+| LT / RT | Same as L / R. Hold Up with RT to launch or Down with RT in the air to slam. |
 | Menu / Options | Start / Select |
 
-Try **LT → A → B → A → RT**. Press the right face button as the air attack connects. Use Pause on screen to return to the app menu.
+Try **Up + RT → A → B → A → Down + RT**. Press the right face button as the air attack connects. Tap the game picture in full-screen mode to return to the app menu.
 
 ## Upgrading and saves
 
-Back up your save before updating. Installing over Preview 04, 05 or 06 with the same app identity lets the app upgrade the standard cached game on launch. It checks the result before replacing its private copy. If your signing tool creates a separate app, import your game and move a copy of your save manually.
+Back up your save before updating. Installing over Preview 04 through 07 with the same app identity lets the app upgrade the standard cached game on launch. It checks the result before replacing its private copy. If your signing tool creates a separate app, import your game and move a copy of your save manually.
 
 Use the game's save points. Pause and switching apps stop play and flush battery memory. Returning to the title, closing the app or losing power can discard progress since your last save point.
 
@@ -83,16 +87,18 @@ bash iphone/prepare.sh
 open iphone/CardsMayCry.xcodeproj
 ```
 
-Choose your signing team, use an available bundle identifier and run on an iPhone. For the unsigned package run `bash iphone/build.sh`. It writes `iphone/build/Cards-May-Cry.ipa`. The checked-in BPS is the standard release patch. To update it after rebuilding the [GBA patch](../README.md#build-from-source), copy the three matching outputs together.
+Choose your signing team, use an available bundle identifier and run on an iPhone. For the unsigned package run `bash iphone/build.sh`. It writes `iphone/build/Cards-May-Cry.ipa`. The checked-in BPS is the standard release patch. To update it after rebuilding the [GBA patch](../README.md#build-from-source), copy the matching outputs together and regenerate the Roxas patch from the standard game.
 
 ```sh
 cp dist/Cards-May-Cry-Action.bps iphone/Action.bps
-cp dist/Upgrade04.bps dist/Upgrade05.bps dist/Upgrade06.bps dist/target.sha256 iphone/
+cp dist/Upgrade04.bps dist/Upgrade05.bps dist/Upgrade06.bps dist/Upgrade07.bps dist/target.sha256 iphone/
 ```
 
 For a private install, you can add your own verified `Action.gba` and optional 32 KiB `Starter.srm` to the app bundle before signing. The player uses these on first launch only. A cached game or existing save takes priority. Never distribute that build.
 
-Never commit a game or save.
+Optional local Roxas battle voices use up to three mono signed 16-bit little-endian PCM files at 32768 Hz, each at most one second long. Put `RoxasHit1.pcm`, `RoxasHit2.pcm` and `RoxasHit3.pcm` in the private app bundle before signing. They play on confirmed hits.
+
+Never commit a game, voice clip or save.
 
 The player uses [mGBA](https://github.com/mgba-emu/mgba/tree/d93e4449b8b2ed334e70bd1eb629d3a4484851cb) under MPL 2.0. [core.sh](core.sh) verifies the source download, sets the deployment target, drains the full audio buffer each frame to handle sample rate changes and builds its GBA libretro port as a static library. The app includes Notices.txt with the licenses, source link and libretro header notice.
 
@@ -103,7 +109,7 @@ Run from `iphone/` with CMake, a C compiler and your own patched game. The test 
 ```sh
 bash core.sh build
 cc -O2 -Ibuild/mg/src/platform/libretro Engine.c test_engine.c build/out/mgba_libretro.a -lm -o build/test_engine
-build/test_engine /path/to/Cards-May-Cry-Action-07.gba
+build/test_engine /path/to/Cards-May-Cry-Action-08.gba
 cc -O2 -Ibuild/mg/src/platform/libretro test_controls.c build/out/mgba_libretro.a -lm -o build/test_controls
 build/test_controls
 ```

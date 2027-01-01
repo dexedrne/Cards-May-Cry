@@ -22,12 +22,18 @@ function apply(base,patch) {
   assert.equal(number(),base.length);
   const target=Buffer.alloc(number());
   assert.equal(number(),0);
-  let pos=0;
+  let pos=0,relative=0;
   while (i<end) {
     const command=number(), length=(command>>>2)+1;
     assert(pos+length<=target.length);
     if ((command&3)===0) base.copy(target,pos,pos,pos+length);
-    else {
+    else if ((command&3)===2) {
+      const delta=number();
+      relative+=(delta&1?-1:1)*(delta>>>1);
+      assert(relative>=0 && relative+length<=base.length);
+      base.copy(target,pos,relative,relative+length);
+      relative+=length;
+    } else {
       assert.equal(command&3,1);
       assert(i+length<=end);
       patch.copy(target,pos,i,i+length);

@@ -19,7 +19,13 @@ static void score(Style *s,u8 move) {
         s->idle=150;
     }
 }
-static void tick(Style *s,u16 hp,u16 tap,u16 held) {
+// Each CP choice adds twelve frames, up to three extra seconds.
+static unsigned drive_bonus(unsigned cp) {
+    volatile unsigned bonus=0; // Keep Thumb builds independent of a division runtime.
+    while(cp>=300 && bonus<180) { cp-=25; bonus+=12; }
+    return bonus;
+}
+static void tick(Style *s,u16 hp,u16 tap,u16 held,u16 cp) {
     if(hp<s->hp) {
         s->points=s->points>5?s->points-5:0;
         s->last=0;
@@ -29,7 +35,7 @@ static void tick(Style *s,u16 hp,u16 tap,u16 held) {
     if(s->drive) {
         s->drive--;
     } else if((held&(L|R))==(L|R) && (tap&(L|R)) && !(held&Down) && s->points>=8) {
-        s->drive=120+10*s->points;
+        s->drive=120+10*s->points+drive_bonus(cp);
         s->last=s->points=s->idle=0;
     } else if(s->idle) s->idle--;
     else {
@@ -99,7 +105,7 @@ void style_draw(void) {
         if(rank>=6) glyph(s,22,136,4);
     }
     for(int i=0;i<6;i++) {
-        int lit=s->drive ? s->drive>60*i : s->points>=4*(i+1);
+        int lit=s->drive ? s->drive>90*i : s->points>=4*(i+1);
         glyph(s,6+8*i,144,lit?(s->drive?12:rank>=2?11:10):9);
     }
 }

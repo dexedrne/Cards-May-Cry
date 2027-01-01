@@ -132,4 +132,22 @@ int main(void) {
     assert(cmc_battle().roll==RollHit);
     work[SoraMove]=1;
     assert(cmc_battle().roll==RollOff);
+
+    int16_t sound[]={12000,-12000}, pair[]={30000,-30000};
+    cmc_add_voice(sound,3);
+    assert(!count);
+    cmc_add_voice(sound,sizeof sound);
+    voice(cmc_battle());
+    assert(left==2);
+    batch(pair,1);
+    voice(cmc_battle());
+    assert(left==1 && samples[0][0]==32767 && samples[0][1]==-18000);
+    batch(pair,1);
+    assert(!left && samples[1][1]==-32768);
+    cmc_skip_scenes(true);
+    assert(!skipping(0x09ee274c));
+    put(internal+0x7488,0x09ee274c);
+    assert(skipping(0x09ee274c));
+    cmc_skip_scenes(false);
+    assert(!skipping(0x09ee274c));
 }

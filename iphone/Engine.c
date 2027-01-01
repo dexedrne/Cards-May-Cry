@@ -59,11 +59,12 @@ CMCBattle cmc_battle(void) {
     if (w>0x40000-NativeSize-20) return (CMCBattle){0};
     const uint8_t *actor=ewram+w+SoraActor, *style=ewram+w+NativeSize;
     uint32_t hp=word(actor+ActorHP);
-    CMCBattle info={CureReady,hp&0xffff,hp>>16,style[0],word(style+4)&0xffff,RollOff};
-    if (!info.maxHP || info.hp>info.maxHP || info.points>24 || info.drive>360) return (CMCBattle){0};
+    CMCBattle info={CureReady,hp&0xffff,hp>>16,style[0],word(style+4)&0xffff,RollOff,false};
+    if (!info.maxHP || info.hp>info.maxHP || info.points>24 || info.drive>540) return (CMCBattle){0};
     uint32_t state=word(ewram+w+SoraState);
     // The iPhone importer accepts only the standard 10–30 frame roll window.
     unsigned frame=word(ewram+w+SoraFrame)&0xffff;
+    info.contact=state==16 && frame==(ewram[w+SoraSwing]==2 ? 13u : 8u) && (word(ewram+w+SoraHitFlags)&2);
     if (state==30 && info.hp && frame<=30 && !(word(actor+ActorFlags)&2) &&
         !(word(ewram+b+BattleFlags)&0x01800000) && !(word(ewram+b+BattleFlags+4)&0x200000))
         info.roll=frame<10 ? RollStarting : RollOpen;
@@ -129,6 +130,29 @@ enum { Capacity=8192, Mask=Capacity-1, SaveSize=32768 };
 static int16_t samples[Capacity][2];
 static atomic_uint inPos, outPos;
 
+// Optional mono signed PCM at the output rate. All mixing runs on the producer.
+static int16_t voices[3][OutputRate];
+static unsigned count, length[3], nextVoice, left;
+static const int16_t *clip;
+static bool contact, skipScenes, discard, silent;
+void cmc_skip_scenes(bool enabled) {skipScenes=enabled;}
+void cmc_add_voice(const void *data,size_t bytes) {
+    if (!data || !bytes || bytes%2 || bytes>sizeof voices[0] || count>=3) return;
+    memcpy(voices[count],data,bytes);
+    length[count++]=(unsigned)(bytes/2);
+}
+static void voice(CMCBattle info) {
+    if (info.cure==CureField) left=0;
+    if (info.contact && !contact && !left && count) {
+        clip=voices[nextVoice];
+        left=length[nextVoice];
+        nextVoice=(nextVoice+1)%count;
+    }
+    contact=info.contact;
+}
+static int16_t limit(int v) {
+    return v>32767?32767:v< -32768?-32768:v;
+}
 static bool environment(unsigned cmd,void *p) {
     if(cmd==RETRO_ENVIRONMENT_SET_MEMORY_MAPS && p) {
         const struct retro_memory_map *map=p;
@@ -143,7 +167,7 @@ static bool environment(unsigned cmd,void *p) {
     }
     if(cmd==RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO) {
         double hz=((struct retro_system_av_info*)p)->timing.sample_rate;
-        if(hz!=OutputRate && hz!=2*OutputRate && hz!=4*OutputRate && hz!=8*OutputRate) return false;
+        if(hz!=(double)OutputRate && hz!=2*OutputRate && hz!=4*OutputRate && hz!=8*OutputRate) return false;
         ratio=(unsigned)hz/OutputRate;
         phase=sumL=sumR=0;
         return true;
@@ -172,14 +196,16 @@ static int16_t input(unsigned port,unsigned device,unsigned index,unsigned id) {
     return id==RETRO_DEVICE_ID_JOYPAD_MASK ? keys : id<16 && (keys&(1u<<id));
 }
 static size_t batch(const int16_t *data,size_t frames) {
+    if(discard) return frames;
     unsigned i=inPos, freeFrames=Capacity-(i-outPos);
     for(size_t n=0;n<frames;n++) {
-        sumL+=data[n*2];
-        sumR+=data[n*2+1];
+        if(!silent) {sumL+=data[n*2]; sumR+=data[n*2+1];}
         if(++phase<ratio) continue;
+        int call=0;
+        if(left) {call=*clip++; left--;}
         if(freeFrames) {
-            samples[i&Mask][0]=sumL/(int)ratio;
-            samples[i&Mask][1]=sumR/(int)ratio;
+            samples[i&Mask][0]=limit(sumL/(int)ratio+call);
+            samples[i&Mask][1]=limit(sumR/(int)ratio+call);
             ++i;
             --freeFrames;
         }
@@ -218,10 +244,30 @@ uint8_t *cmc_save(void) {
     return retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);
 }
 double cmc_rate(void) {return OutputRate;}
-void cmc_run(uint16_t mask) {if(running) {keys=title_input(battle_input(mask));retro_run();}}
-void cmc_reset(void) {if(running) {cmc_clear_commands();keys=confirm=0;hasLoad=false;retro_reset();outPos=inPos;}}
+static bool skipping(uint32_t mode) {
+    return skipScenes && iwram && word(iwram+0x7488)==mode;
+}
+void cmc_run(uint16_t mask) {
+    if (!running) return;
+    // Event sequences have a native hold-Start skip. The movie chord
+    // resets the game, so run extra silent frames only while in Movie.
+    for(int i=0;i<7 && skipping(0x09ede4d0);i++) {
+        keys=0;
+        discard=true;
+        retro_run();
+        discard=false;
+    }
+    silent=skipping(0x09ede4d0);
+    keys=skipping(0x09ee274c) ? (mask&~4u)|8u : title_input(battle_input(mask));
+    retro_run();
+    silent=false;
+    if(count) voice(cmc_battle());
+}
+void cmc_reset(void) {if(running) {cmc_clear_commands();keys=confirm=left=0;contact=hasLoad=false;retro_reset();outPos=inPos;}}
 void cmc_close(void) {
     if(running) {retro_unload_game();retro_deinit();running=false;}
+    count=nextVoice=left=0;
+    contact=false;
     iwram=ewram=NULL;
     cmc_clear_commands();
     hasLoad=false;
