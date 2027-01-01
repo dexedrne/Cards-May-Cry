@@ -10,6 +10,16 @@ final class Game: NSObject, ObservableObject {
     @Published var message: String?
     @Published private(set) var roxas = UserDefaults.standard.object(forKey: "roxas") as? Bool ?? true
     var input = Input()
+    private(set) var titleFade: UInt32 = 0
+    private(set) var backdrop: UIImage?
+
+    private func loadBackdrop() -> UIImage? {
+        for root in [URL.documentsDirectory, Bundle.main.bundleURL] {
+            if let image = UIImage(contentsOfFile: root.appending(path: "RoxasTitle.png").path),
+               image.size == CGSize(width: 1040, height: 1600) { return image }
+        }
+        return nil
+    }
 
     private func gamepad() -> UInt16 {
         guard let pad = GCController.controllers().lazy.compactMap({ $0.extendedGamepad }).first else { return 0 }
@@ -76,6 +86,8 @@ final class Game: NSObject, ObservableObject {
             }
             // The verified base remains in cache so switching never rewrites the cartridge.
             var playable = rom
+            titleFade = 0
+            backdrop = roxas ? loadBackdrop() : nil
             if roxas {
                 guard let bps = Bundle.main.url(forResource: "Roxas", withExtension: "bps"),
                       let hash = Bundle.main.url(forResource: "roxas", withExtension: "sha256") else {
@@ -84,6 +96,7 @@ final class Game: NSObject, ObservableObject {
                 try Cartridge.apply(Data(contentsOf: bps), to: &playable)
                 let expected = try String(contentsOf: hash, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
                 guard Cartridge.digest(playable) == expected else { throw CartridgeError.patch }
+                if backdrop != nil { Cartridge.titleBackdrop(&playable) }
             }
             let ok = playable.withUnsafeBytes { r in
                 saved.withUnsafeBytes { s in
@@ -196,6 +209,7 @@ final class Game: NSObject, ObservableObject {
             }
         }
         if checkpoint >= 60 { checkpoint = 0; flush() }
+        titleFade = backdrop == nil ? 0 : cmc_title()
         guard let p = cmc_pixels(),
               let provider = CGDataProvider(data: Data(bytes: p, count: 240*160*4) as CFData) else { return }
         frame = CGImage(width: 240, height: 160, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: 960,

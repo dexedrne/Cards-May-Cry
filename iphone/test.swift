@@ -137,3 +137,16 @@ for region in [0x17cf758..<0x17d3658,0x183e398..<0x183f398,0x176ed5a..<0x176f0da
     precondition(costumed[region] != image[region])
 }
 precondition(costumed[0x183f398..<0x183fb98] == image[0x183f398..<0x183fb98])
+
+var titled = costumed
+Cartridge.titleBackdrop(&titled)
+precondition(titled.count == costumed.count)
+for map in [0x183e398, 0x183eb98] {
+    for y in 0..<20 {
+        let row = map + y*64
+        precondition(titled[row..<row+30] == costumed[row..<row+30])
+        precondition(titled[row+32] == 1 && titled[row+34] == 2 && titled[row+59] == 0)
+        precondition(titled[row+60..<row+64] == costumed[row+60..<row+64])
+    }
+}
+precondition(titled[0x184a41c] == 0xe0 && titled[0x184a41d] == 0x7f)

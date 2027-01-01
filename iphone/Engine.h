@@ -7,6 +7,7 @@ void cmc_close(void);
 bool cmc_movement(void);
 void cmc_run(uint16_t keys);
 void cmc_reset(void);
+unsigned cmc_title(void);
 uint8_t *cmc_pixels(void);
 uint8_t *cmc_save(void);
 double cmc_rate(void);

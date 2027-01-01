@@ -28,6 +28,24 @@ enum Cartridge {
         return save
     }
 
+    // Use a cyan tile for both title backgrounds. The logo and menu sprites
+    // stay in the GBA layer. Only change the verified, in-memory Roxas copy.
+    static func titleBackdrop(_ rom: inout Data) {
+        let tile = 0x17c77b8 + 2*32
+        rom.replaceSubrange(tile..<tile+32, with: repeatElement(UInt8(0x22), count: 32))
+        rom[0x184a41c] = 0xe0
+        rom[0x184a41d] = 0x7f
+        for map in [0x183e398, 0x183eb98] {
+            for y in 0..<20 {
+                for x in 15..<30 {
+                    let cell = map + (32*y+x)*2
+                    rom[cell] = x < 17 ? 1 : 2
+                    rom[cell+1] = 0
+                }
+            }
+        }
+    }
+
     static func digest(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }

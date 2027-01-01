@@ -95,6 +95,13 @@ struct Console: View {
             let screen = layout.screen, pad = layout.controls, bar = layout.toolbar
             ZStack {
                 Color.black
+                if game.titleFade != 0, let art = game.backdrop {
+                    Image(uiImage: art).resizable()
+                        .overlay(Color.white.opacity(Double(game.titleFade >> 8)/255))
+                        .opacity(Double(game.titleFade & 255)/255)
+                        .frame(width: screen.width*104/240, height: screen.height)
+                        .frame(width: screen.width, alignment: .trailing)
+                }
                 if let image = game.frame {
                     Image(decorative: image, scale: 1).resizable().interpolation(.none)
                 }
@@ -115,8 +122,9 @@ struct Console: View {
                     }
                 }
             }
-            .font(.subheadline.bold())
-            .buttonStyle(.bordered).buttonBorderShape(.capsule)
+            .font(.custom("AvenirNextCondensed-HeavyItalic", size: 17))
+            .tint(gold)
+            .buttonStyle(.plain)
             .frame(width: bar.width, height: bar.height)
             .position(x: bar.midX, y: bar.midY)
         }

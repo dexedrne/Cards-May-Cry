@@ -107,6 +107,17 @@ unsigned cmc_sound(float *left,float *right,unsigned frames) {
     outPos=o;
     return o-start;
 }
+// The corner tracks the cyan key through the title fade. Keep every
+// foreground pixel, including the animated Press Start bar.
+unsigned cmc_title(void) {
+    if (!running || !iwram || word(iwram+0x7488)!=0x09ef4e50) return 0;
+    const uint8_t *key=pixels[0][239];
+    if (key[2]<=key[0] || key[1]<=key[0]) return 0;
+    for (unsigned y=0;y<160;y++)
+        for (unsigned x=136;x<240;x++)
+            if (!memcmp(pixels[y][x],key,3)) pixels[y][x][3]=0;
+    return (key[0]<<8) | key[2];
+}
 uint8_t *cmc_pixels(void) {return &pixels[0][0][0];}
 uint8_t *cmc_save(void) {
     if(!running || retro_get_memory_size(RETRO_MEMORY_SAVE_RAM)<SaveSize) return NULL;

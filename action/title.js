@@ -1,25 +1,21 @@
 "use strict";
 // US mode_title backgrounds share a 4bpp tile bank. Map 0 fades to map 1.
 // Pheenoh/khcom config/assets/sprites_title.yaml
-const fs=require("node:fs"), path=require("node:path");
+const path=require("node:path");
 const {execFileSync:run}=require("node:child_process");
 const assert=require("node:assert/strict");
 const art=file=>path.join(__dirname,"../art",file);
 function render(close) {
-  const portrait=run("magick",[art("Dialogue.png"),"-fuzz","14%","-transparent","#00ff00","-resize","384x576","png:-"],{maxBuffer:4e6});
-  const svg=fs.readFileSync(art("Title.svg"),"utf8").replace("Dialogue.png","data:image/png;base64,"+portrait.toString("base64"))
-    .replace("Twilight.png","data:image/png;base64,"+fs.readFileSync(art("Twilight.png")).toString("base64"))
-    .replace('viewBox="0 0 120 160"',close?'viewBox="2 5 88.5 118"':'viewBox="0 0 120 160"')
-    .replace('id="sky"',close?'display="none"':'id="sky"');
-  const png=run("rsvg-convert",["-w","600","-h","800","-b","white"],{input:svg,maxBuffer:4e6});
-  return run("magick",["png:-","-resize","120x160","-depth","8","rgb:-"],{input:png});
+  const zoom=close ? ["-crop","840x1292+0+112","+repage"] : [];
+  return run("magick",[art("RoxasTitle.png"),...zoom,
+    "-resize","104x160!","-gravity","east","-background","white","-extent","120x160","-depth","8","rgb:-"]);
 }
 
 // Keep one opaque white entry in every bank so both layers fade cleanly.
 const banks=[
   "ffffff 11101b 212032 333247 48465b 616079 817e96 a3a3b5 c5c3cf dddde1 f6f4ed bbb0a0 cec5b7 e0d8cc ece7df",
   "ffffff 17101c 402032 623318 92461a c0762c f59f37 ffce64 ffe5a1 fff2c2 633626 b66339 f19659 ffc18b ffdbb1",
-  "ffffff 181420 36202a 65371c 95511b d18330 f5ab42 ffdb7c fff0ad dc8052 ffb677 ffcd98 123475 4072b4 8da4d3",
+  "ffffff 1a1225 482330 873e1a c47625 f8ac3c ffd966 fff1ab d97a4c ffa972 ffca95 ffdfad 193066 398be9 85bfff",
   "ffffff 17121d 342132 54231e 873b1b b7742d e9aa52 ffdd83 fff0bf fffbe7 ab2831 d64939 fb7064 9c7880 594054",
   "ffffff 100e18 232031 444052 676278 a1a5b8 c6c4cf dfd9d0 ece5d7 6d3b22 af5b20 e48d2a f9b642 ffda7a fff1c4",
   "ffffff 100e18 272439 454256 686779 a3a3ae b9c3d8 d5d3dc f6f3ed 1a3562 3a5891 7292bf 9c5923 f3aa42 ffdc76",
