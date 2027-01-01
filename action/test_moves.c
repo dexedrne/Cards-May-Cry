@@ -67,13 +67,17 @@ int main(void) {
     assert(!combo_input(s,0,0,0));
     assert(!combo_input(s,4,A,A) && !combo_input(s,2,Up|R,R));
     assert(combo_input(s,0,0,0)==(Up|R));
+    s->dashed=1;
     half(w,0x154)=7;
     assert(!air_step(w,s));
     half(w,0x154)=8;
     half(w,0x15a)=0;
     assert(!air_step(w,s));
     half(w,0x15a)=2;
+    assert(s->dashed);
     assert(air_step(w,s) && word(w,0x38)==3 && (int)word(w,0x150)<0);
+    assert(!s->dashed && dash_input(w,s,Left|L,L));
+    s->dash=s->dashed=0;
     half(w,0x154)=8;
     assert(!air_step(w,s));
     assert(combo_input(s,0,R,R)==R && (s->input&Stepped));

@@ -34,20 +34,21 @@ final class Game: NSObject, ObservableObject {
     private let cache = URL.applicationSupportDirectory.appending(path: "Action.gba")
 
     func restore() {
-        if !ready && FileManager.default.fileExists(atPath: cache.path) { open(cache) }
+        guard !ready else { return }
+        if FileManager.default.fileExists(atPath: cache.path) {
+            open(cache)
+        } else if let game = Bundle.main.url(forResource: "Action", withExtension: "gba") {
+            open(game, starter: Bundle.main.url(forResource: "Starter", withExtension: "srm"))
+        }
     }
 
-    func open(_ url: URL) {
+    func open(_ url: URL, starter: URL? = nil) {
         guard !ready else { return }
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {
             let (rom, upgraded) = try Cartridge.load(url)
-            if FileManager.default.fileExists(atPath: slot.path) {
-                guard try slot.resourceValues(forKeys: [.fileSizeKey]).fileSize == 32768 else { throw CartridgeError.save }
-                saved = try Data(contentsOf: slot)
-                guard saved.count == 32768 else { throw CartridgeError.save }
-            } else { saved = Data() }
+            saved = try Cartridge.loadSave(slot, starter: starter)
             if url != cache || upgraded {
                 var dir = cache.deletingLastPathComponent()
                 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

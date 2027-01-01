@@ -1,10 +1,10 @@
 <h1><img src="art/Wordmark.png" width="480" alt="Cards May Cry"></h1>
 
-**[Get Action Preview 06](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Combat video](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry-Dash.mp4) &nbsp; · &nbsp; [iPhone app](iphone/) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
+**[Get Action Preview 07](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Combat video](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry-Dash.mp4) &nbsp; · &nbsp; [iPhone app](iphone/) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
 
 Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**. In Sora's regular encounters and solo duels, swing directly, roll out of an attack and jump into an air combo. Sora’s deck HUD stays off and you can keep attacking without stocking cards, winning a card comparison or reloading.
 
-**New in Preview 06** · Press **L** in midair to dash. Steer with the D-pad and attack after the first three frames. At B rank, choose between Drive and a heal with **Down + L + R**.
+**New in Preview 07** · Dash, land an aerial attack, then tap **B** on contact. Your air step restores **L** for a second dash. During Drive, every aerial hit restores your dash.
 
 | Dash toward a target | Mend during a dive |
 | --- | --- |
@@ -26,13 +26,13 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 ## Play
 
-**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally.
+**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally.
 
 **Desktop patcher**
 
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser.
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser.
 2. Choose a clean 32 MiB US copy of the original GBA game (B8CE). The patcher works offline and saves a new file.
-3. Click **Save local game**. Open **Cards-May-Cry-Action-06.gba** in mGBA. Custom settings add a suffix to the filename. Back up your original save and use a separate save for this preview.
+3. Click **Save local game**. Open **Cards-May-Cry-Action-07.gba** in mGBA. Custom settings add a suffix to the filename. Back up your original save and use a separate save for this preview.
 
 If you already have a BPS patcher, apply the BPS directly to a clean original instead. Start fresh from the original even if you've played an earlier version. Keep full game files and saves private.
 
@@ -46,7 +46,7 @@ If you already have a BPS patcher, apply the BPS directly to a clean original in
 | **Up + R** | Rising strike. A hit carries Sora upward. A miss keeps him grounded. |
 | **Down + R** | Dive into a finisher while airborne. |
 | **L** | Roll on the ground. Press left or right to pick a direction. Cancels a swing from frame 6. |
-| **L in midair** | Dash once per flight. Use the D-pad or go straight ahead. You can still take damage. |
+| **L in midair** | Start each flight with one dash. An air step or an aerial hit during Drive recharges it. Use the D-pad or go straight ahead. You can still take damage. |
 | **Down + L + R** | Mend. Spend eight Style points to recover a quarter of maximum HP, rounded up. No cost at full health. On iPhone, tap MEND. |
 | **L → A** | Tap A during the roll to start a light string in the direction of travel. |
 | **L → R** | Tap R during the roll to turn back and counter. A hit can restore HP. |

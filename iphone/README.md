@@ -1,15 +1,15 @@
 # Cards May Cry for iPhone
 
-Play Action Preview 06 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
+Play Action Preview 07 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
-2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04, 05 and 06 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 07 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
-4. Finish the card lesson normally. In a Sora fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **MEND** for health. Tap **L** in midair to dash. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
+4. Finish the card lesson normally. In a Sora fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **MEND** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
 
 <img src="../screenshots/action/iPhone.png" width="270" alt="Cards May Cry game import screen in the iPhone simulator">
 
-[Apple simulator launch check](https://github.com/dexedrne/Cards-May-Cry/actions/runs/53095902752) · The app launched to this screen without a game. Emulator gameplay was tested separately on Linux. Signing and play on a physical iPhone are unverified.
+[Preview 06 simulator launch check](https://github.com/dexedrne/Cards-May-Cry/actions/runs/53095902752) · The app launched to this screen without a game. Emulator gameplay was tested separately on Linux. Signing and play on a physical iPhone are unverified.
 
 ## Physical controllers
 
@@ -28,7 +28,7 @@ Try **left trigger → bottom → right → bottom → right trigger**. Press th
 
 ## Upgrading and saves
 
-Back up your save before updating. Installing over Preview 04 or 05 with the same app identity lets the app upgrade the standard cached game on launch. It checks the result before replacing its private copy. If your signing tool creates a separate app, import your game and move a copy of your save manually.
+Back up your save before updating. Installing over Preview 04, 05 or 06 with the same app identity lets the app upgrade the standard cached game on launch. It checks the result before replacing its private copy. If your signing tool creates a separate app, import your game and move a copy of your save manually.
 
 Use the game's save points. Pause and switching apps stop play and flush battery memory. Returning to the title, closing the app or losing power can discard progress since your last save point.
 
@@ -48,8 +48,10 @@ Choose your signing team, use an available bundle identifier and run on an iPhon
 
 ```sh
 cp dist/Cards-May-Cry-Action.bps iphone/Action.bps
-cp dist/Upgrade04.bps dist/Upgrade05.bps dist/target.sha256 iphone/
+cp dist/Upgrade04.bps dist/Upgrade05.bps dist/Upgrade06.bps dist/target.sha256 iphone/
 ```
+
+For a private install, you can add your own verified `Action.gba` and optional 32 KiB `Starter.srm` to the app bundle before signing. The player uses these on first launch only. A cached game or existing save takes priority. Never distribute that build.
 
 Never commit a game or save.
 
@@ -62,5 +64,5 @@ Run from `iphone/` with CMake, a C compiler and your own patched game. The test 
 ```sh
 bash core.sh build
 cc -O2 -Ibuild/mg/src/platform/libretro Engine.c test_engine.c build/out/mgba_libretro.a -lm -o build/test_engine
-build/test_engine /path/to/Cards-May-Cry-Action-06.gba
+build/test_engine /path/to/Cards-May-Cry-Action-07.gba
 ```

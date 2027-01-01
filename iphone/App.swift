@@ -38,7 +38,7 @@ struct Console: View {
     private var menu: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 17) {
-                Text("ACTION   /   06").font(.headline.monospaced()).foregroundColor(gold)
+                Text("ACTION   /   07").font(.headline.monospaced()).foregroundColor(gold)
                 (Text("Cards ") + Text("May Cry").foregroundColor(.pink))
                     .font(.system(size: 44, weight: .black, design: .serif)).italic().minimumScaleFactor(0.65).lineLimit(1)
                 if game.ready {
@@ -52,7 +52,7 @@ struct Console: View {
                 }
                 Divider()
                 Text("A   Chain      B   Jump\nL   Roll/Dash  R   Heavy").font(.headline.monospaced())
-                Text("After the card tutorial, try ↑ + R then A. Tap B as the air hit connects, attack again and finish with ↓ + R. Tap L in the air to dash. At B rank, tap DRIVE to power up or MEND to spend two bars on HP.")
+                Text("After the card tutorial, try ↑ + R then A. Tap B as the air hit connects, attack again and finish with ↓ + R. Tap L to air dash. Air steps and aerial hits during Drive restore your dash. At B rank, tap DRIVE to power up or MEND to spend two bars on HP.")
                 DisclosureGroup("Controller moves") {
                     Text("Move with the D-pad or left stick. Bottom attacks, right jumps, left strikes heavy and top rolls. Left trigger rises, right trigger dives. Press both shoulders for Drive. Hold down first to heal. Menu and Options send Start and Select.").padding(.top, 6)
                 }

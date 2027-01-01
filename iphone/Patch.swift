@@ -5,7 +5,7 @@ enum CartridgeError: LocalizedError {
     case game, patch, save, engine
     var errorDescription: String? {
         switch self {
-        case .game: return "Choose the unzipped, clean US Chain of Memories .gba (32 MiB, B8CE) or a standard Preview 04, 05 or 06 game."
+        case .game: return "Choose the unzipped, clean US Chain of Memories .gba (32 MiB, B8CE) or a standard Preview 04 through 07 game."
         case .patch: return "Patch verification failed. Reinstall the app from the release."
         case .save: return "Expected a 32 KiB CardsMayCry.srm. Back up your save in Files before replacing it."
         case .engine: return "Couldn’t start the GBA core. Your save is unchanged."
@@ -16,6 +16,16 @@ enum CartridgeError: LocalizedError {
 enum Cartridge {
     static let size = 32 * 1024 * 1024
     static let clean = "6f6e7b61bb7b6ef7e2bea6e9dd01e70570a715835cc3713abe86186fd2c4e28d"
+
+    static func loadSave(_ slot: URL, starter: URL?) throws -> Data {
+        let existing = FileManager.default.fileExists(atPath: slot.path)
+        guard let url = existing ? slot : starter else { return Data() }
+        guard try url.resourceValues(forKeys: [.fileSizeKey]).fileSize == 32768 else { throw CartridgeError.save }
+        let save = try Data(contentsOf: url)
+        guard save.count == 32768 else { throw CartridgeError.save }
+        if !existing { try save.write(to: slot, options: .withoutOverwriting) }
+        return save
+    }
 
     static func digest(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
@@ -29,6 +39,7 @@ enum Cartridge {
         switch id {
         case "cc26f113ce8a7a89f8ba843325fefffb712fde19a5d8712d65dfde1bcff371fb": patchName = "Upgrade04"
         case "810e12a2cd78e638b6d80c50115de48226107b6f810616c70df914634a8e6979": patchName = "Upgrade05"
+        case "7a664cf345119196a8b1d3818d5bd0017de8b5fe403af9b6d706d4c2b17ecc4d": patchName = "Upgrade06"
         default: patchName = "Action"
         }
         let upgraded = patchName != "Action"

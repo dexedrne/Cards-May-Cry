@@ -43,6 +43,7 @@ static int air_step(u8 *w,Style *s) {
     if((s->input&Stepped) || age<0 || age>5 || !(half(w,SoraHitFlags)&2)) return 0;
     // Return to Sora's native air control state after a confirmed hit.
     s->input=Stepped;
+    s->dashed=0;
     word(w,SoraActor+ActorFlags)&=~0x90;
     word(w,SoraState)=3;
     word(w,SoraFrame)=0;
@@ -50,7 +51,7 @@ static int air_step(u8 *w,Style *s) {
     return 1;
 }
 
-// A single air dash shares the jump state's collision and landing code.
+// An air dash shares the jump state's collision and landing code.
 // Commit to the initial direction, then let an attack take over after frame 3.
 static int dash_input(u8 *w,Style *s,u16 held,u16 tap) {
     if(!s->dashed && (tap&L) && !(held&R) &&
@@ -235,7 +236,10 @@ int player(u8 *work) {
     int result=update_sora(work);
     int contact=work[SoraSwing]==2?12:7;
     if (word(work,SoraState)==16 && previous==contact && half(work,SoraFrame)==contact+1 &&
-        (half(work,SoraHitFlags)&2)) score(s,work[SoraMove]);
+        (half(work,SoraHitFlags)&2)) {
+        if(s->drive && (word(b,BattleFlags)&Airborne)) s->dashed=0;
+        score(s,work[SoraMove]);
+    }
     follow_through(work,b,previous);
     word(b,BattleFlags)=(word(b,BattleFlags)&~owner)|old;
     return result;

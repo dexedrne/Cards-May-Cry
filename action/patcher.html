@@ -27,9 +27,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px}
 dd{margin:0}
 </style>
 <main>
-<small>GBA &nbsp; / &nbsp; ACTION PREVIEW 06</small>
+<small>GBA &nbsp; / &nbsp; ACTION PREVIEW 07</small>
 <h1>Cards <em>May Cry</em></h1>
-<p>Press <b>L</b> in the air to dash. At B rank, press <b>↓ + L + R</b> to spend two bars on healing.</p>
+<p>Press <b>L</b> in the air to dash. Air step to dash again. At B rank, press <b>↓ + L + R</b> to spend two bars on healing.</p>
 <p>Tap <b>B</b> on an airborne hit to spring upward and start another combo. You get one air step per jump.</p>
 <p>Mix <b>↑ + R → A → ↓ + R</b> to build Style. At B or higher, press <b>L + R</b> for Drive.</p>
 <p>Roll through a target, release the D-pad, then tap <b>R</b> to strike back. Land the counter to recover HP.</p>
@@ -144,7 +144,7 @@ function save(ext){
   const a=document.createElement("a");
   const bytes=ext==="bps"?encode(clean,patched):patched;
   a.href=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
-  a.download="Cards-May-Cry-Action-06"+suffix+"."+ext;
+  a.download="Cards-May-Cry-Action-07"+suffix+"."+ext;
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   $("status").textContent="Built "+a.download;

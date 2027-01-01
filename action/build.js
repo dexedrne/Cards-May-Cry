@@ -123,7 +123,7 @@ async function main(file) {
   fs.mkdirSync(dir,{recursive:true});
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.bps"),patch);
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.html"),html);
-  for(const id of ["04","05"]) {
+  for(const id of ["04","05","06"]) {
     const previous=require("./apply.js")(source,fs.readFileSync(path.join(__dirname,"fixtures/Preview"+id+".bps")));
     fs.writeFileSync(path.join(dir,"Upgrade"+id+".bps"),encode(previous,target));
   }
