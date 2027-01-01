@@ -7,7 +7,7 @@ typedef struct {
 #if defined(__arm__)
 _Static_assert(sizeof(Style)==16, "Task allocation must match the build");
 #endif
-static Style *style(u8 *w){return (Style*)(w+0x1ac);}
+static Style *style(u8 *w){return (Style*)(w+NativeSize);}
 
 static void score(Style *s,u8 move) {
     if(s->drive) return;
@@ -76,9 +76,9 @@ void style_exit(u8 *work) {
     ((void(*)(u8*))0x080273b9)(work);
 }
 void style_draw(void) {
-    u8 *p=*(u8**)(battle+0x7c);
-    if(!p || word(battle,0xa0)>2) return;
-    Style *s=style(p-0x40);
+    u8 *p=*(u8**)(battle+BattlePlayer);
+    if(!p || word(battle,BattlePhase)>2) return;
+    Style *s=style(p-SoraActor);
     if(!s->tiles) s->tiles=((void*(*)(const void*,int))0x080026a5)(letters,sizeof letters);
     if(!s->palette) s->palette=((void*(*)(const void*,int))0x08002a15)((void*)0x08f69ba4,32);
     if(!s->tiles || !s->palette) return;

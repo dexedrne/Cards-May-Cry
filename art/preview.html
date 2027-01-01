@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Cards May Cry · Sora</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:white;color:#191919;font:16px system-ui,sans-serif}
+main{margin:auto;max-width:1040px;padding:clamp(12px,4vw,36px)}
+header,section{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{font:bold 12px monospace;letter-spacing:.1em;border-bottom:1px solid #ddd;padding-bottom:14px}
+small{color:#a10000;font:inherit}
+.banner{display:flex;align-items:center;justify-content:center;min-height:35vh;gap:1.4%;padding:4% 0}
+.sprite{display:block;flex:none;background-image:url("SORA_SHEET");background-size:800% 300%;background-position:var(--x) var(--y);image-rendering:pixelated;aspect-ratio:64/81}
+#hero{width:20%;transform:translateY(-9%)}
+.letters{overflow:hidden;width:74%}
+.letters img{display:block;width:112.6%;margin-left:-12.6%}
+section{border-top:1px solid #ddd;padding:18px 0}
+h1{font-size:16px;margin:0}
+output{font:14px monospace;color:#666}
+#poses{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px}
+button{border:1px solid transparent;background:#f7f7f7;border-radius:5px;cursor:pointer;padding:0 2px 9px;color:#555;font:12px monospace}
+button:hover{background:#eee}
+button[aria-pressed=true]{background:#fff5f4;border-color:#c40000;color:#a10000}
+button:focus-visible{outline:2px solid #262626;outline-offset:1px}
+button .sprite{width:min(100%,64px);margin:0 auto 3px}
+@media(max-width:600px){.banner{min-height:24vh}#poses{grid-template-columns:repeat(5,1fr)}}
+.banner,.banner:hover{width:100%;background:white;border:none;cursor:zoom-in;padding:4% 0}
+.clean .banner{min-height:95vh;cursor:zoom-out}
+.clean header,.clean section,.clean #poses{display:none}
+@media print{header,section,#poses{display:none}.sprite{print-color-adjust:exact}}
+</style>
+<main>
+<header><span>CHAIN OF MEMORIES</span><small>GBA / SORA</small></header>
+<button class="banner" aria-label="Toggle title only" aria-expanded="true" aria-controls="poses"><span class="sprite" id="hero" role="img" aria-label="Sora"></span><span class="letters"><img src="TITLE_ART" alt="Cards May Cry"></span></button>
+<section><h1>Choose a pose</h1><output aria-live="polite"></output></section>
+<div id="poses"></div>
+</main>
+<script>
+// sor1ff00 has 19 frames in eight columns of 64 by 81 pixel cells.
+const hero=document.querySelector("#hero"), poses=document.querySelector("#poses");
+function frame(el,i) {
+  el.style.setProperty("--x",(i%8)*100/7+"%");
+  el.style.setProperty("--y",Math.floor(i/8)*50+"%");
+}
+function show(i) {
+  frame(hero,i);
+  document.querySelector("output").value="Pose "+(i+1)+" / 19";
+  for (const b of poses.children) b.setAttribute("aria-pressed",b===poses.children[i]);
+  location.hash=String(i+1);
+}
+for(let i=0;i<19;i++){
+  const b=document.createElement("button"), pose=document.createElement("span");
+  pose.className="sprite";
+  frame(pose,i);
+  b.append(pose,String(i+1).padStart(2,"0"));
+  b.setAttribute("aria-label","Sora pose "+(i+1));
+  b.onclick=()=>show(i);
+  poses.append(b);
+}
+function selectHash(){
+  const n=Number(location.hash.slice(1));
+  show(Number.isInteger(n)&&n>=1&&n<=19?n-1:1);
+}
+const title=document.querySelector(".banner");
+title.onclick=()=>{
+  const hidden=document.body.classList.toggle("clean");
+  title.setAttribute("aria-expanded",!hidden);
+};
+window.onhashchange=selectHash;
+selectHash();
+</script>
+</html>

@@ -7,9 +7,8 @@ const {execFileSync} = require("node:child_process");
 const {crc32} = require("node:zlib");
 const Chain = require("../src/com.js");
 
-// An optional decomp checkout verifies the ABI and the US task callbacks.
-// Use the original ARM data alignment for the headers only.
-function checkLayout(root) {
+function decompFlags(root) {
+  if (!root) return [];
   const dir=path.resolve(root);
   const names=new Map();
   for(const row of fs.readFileSync(path.join(dir,"config/us/named_funcs.cfg"),"utf8").split(/\r?\n/)) {
@@ -20,18 +19,17 @@ function checkLayout(root) {
     if (names.get("task_btl_sora_"+id)!==address)
       throw Error("Unexpected US Sora task address for callback "+id);
   }
-  execFileSync("clang",["--target=arm-none-eabi","-mcpu=arm7tdmi","-mthumb","-mabi=apcs-gnu",
-    "-DVERSION_US","-isystem",path.join(dir,"include"),"-isystem",path.join(dir,"tools/agbcc/include"),
-    "-fsyntax-only",path.join(__dirname,"check_layout.c")]);
+  return ["-DKHCOM","-DVERSION_US","-isystem",path.join(dir,"include"),
+          "-isystem",path.join(dir,"tools/agbcc/include")];
 }
 
 function compile() {
-  if(process.env.KHCOM_DIR) checkLayout(process.env.KHCOM_DIR);
+  const flags=decompFlags(process.env.KHCOM_DIR);
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "cmc-"));
   const run = (name, ...args) => execFileSync(name, args, {cwd, encoding:"utf8"});
   try {
     run("clang","-target","arm-none-eabi","-mcpu=arm7tdmi","-mthumb","-Oz","-Wall","-Wextra",
-      "-ffreestanding","-c",path.join(__dirname,"combat.c"),"-o","combat.o");
+      "-ffreestanding",...flags,"-c",path.join(__dirname,"combat.c"),"-o","combat.o");
     run("arm-none-eabi-as",path.join(__dirname,"hooks.s"),"-o","hooks.o");
     run("arm-none-eabi-ld","-Ttext=0x09ff0000","-e","input","hooks.o","combat.o","-o","action.elf");
     run("arm-none-eabi-objcopy","-O","binary","-j",".text","-j",".rodata","action.elf","action.bin");

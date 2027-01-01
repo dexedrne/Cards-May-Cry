@@ -1,0 +1,48 @@
+// Use the US decomp's types when available. Standalone builds use the same
+// checked offsets without needing a source checkout or a copy of its headers.
+#ifdef KHCOM
+#pragma pack(push,4)
+#include "btl.h"
+#include "key.h"
+#pragma pack(pop)
+#define FIELD(id,type,member,expected) \
+    enum { id=__builtin_offsetof(type,member) }; \
+    _Static_assert(id==expected,#type "." #member)
+enum { NativeSize=sizeof(BtlSoraWork) };
+enum { A=A_BUTTON, B=B_BUTTON, Right=DPAD_RIGHT, Left=DPAD_LEFT,
+       Up=DPAD_UP, Down=DPAD_DOWN, R=R_BUTTON, L=L_BUTTON };
+_Static_assert(NativeSize==0x1ac, "Style must begin after the native task");
+#else
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+#define FIELD(id,type,member,expected) enum { id=expected }
+enum { NativeSize=0x1ac };
+enum { A=1, B=2, Right=16, Left=32, Up=64, Down=128, R=256, L=512 };
+#endif
+
+FIELD(SoraState,BtlSoraWork,unk_038,0x38);
+FIELD(SoraActor,BtlSoraWork,actor,0x40);
+FIELD(SoraVelocity,BtlSoraWork,unk_150,0x150);
+FIELD(SoraFrame,BtlSoraWork,unk_154,0x154);
+FIELD(SoraSubframe,BtlSoraWork,unk_156,0x156);
+FIELD(SoraHitFlags,BtlSoraWork,unk_15A,0x15a);
+FIELD(SoraCombo,BtlSoraWork,unk_161,0x161);
+FIELD(SoraSwing,BtlSoraWork,unk_190,0x190);
+FIELD(SoraAttackType,BtlSoraWork,unk_191[0],0x191);
+FIELD(SoraMove,BtlSoraWork,unk_191[1],0x192);
+FIELD(ActorX,BtlObj,x,4);
+FIELD(ActorY,BtlObj,y,8);
+FIELD(ActorZ,BtlObj,z,12);
+FIELD(OriginX,BtlObj,unk_014,0x14);
+FIELD(OriginY,BtlObj,unk_018,0x18);
+FIELD(OriginZ,BtlObj,unk_01C,0x1c);
+FIELD(ActorHP,BtlObj,unk_02C,0x2c);
+FIELD(ActorMaxHP,BtlObj,unk_02E,0x2e);
+FIELD(ActorFlags,BtlObj,flags,0x34);
+FIELD(BattleFlags,BtlWork,flags,0x68);
+FIELD(BattleTarget,BtlWork,actor2,0x78);
+FIELD(BattlePlayer,BtlWork,actor,0x7c);
+FIELD(BattlePhase,BtlWork,unk_0A0,0xa0);
+FIELD(GameFlags,GameState,flags,8);
+#undef FIELD

@@ -103,15 +103,29 @@ node action/test.js "/path/to/clean.gba"
 
 The build writes an offline HTML patcher, the standard BPS, an iPhone upgrade patch and the target digest to `dist/`. The upgrade uses the [Preview 04 patch](action/fixtures/Preview04.bps) to reconstruct the previous build in memory. [combat.c](action/combat.c) handles inputs, cancels and hit detection. [hooks.s](action/hooks.s) connects those changes to the US game's input, card display and player update routines. [build.js](action/build.js) compiles the Thumb code, checks the destination space and emits only the differences. [test.js](action/test.js) decodes the patch independently and checks its output against the build.
 
-### Check the decompiled battle layout
+### Build with the khcom decompilation
 
-If you have [Pheenoh/khcom](https://github.com/Pheenoh/khcom) with its agbcc headers, set `KHCOM_DIR` to its root for a checked build.
+If you have [Pheenoh/khcom](https://github.com/Pheenoh/khcom) with its agbcc headers, set `KHCOM_DIR` to its root to use the original Sora task, battle, actor and input definitions.
 
 ```sh
 KHCOM_DIR=/path/to/khcom node action/build.js /path/to/clean.gba
 ```
 
-The build reads the US task addresses and compiles [layout assertions](action/check_layout.c) against the decompiled headers. It stops if the expected offsets or Sora callbacks differ. This check leaves the checkout untouched. The patch still targets the US B8CE game only.
+[layout.h](action/layout.h) derives field offsets and the native task size from the US headers while compiling the actual combat and HUD code. The build checks the Sora callbacks and rejects incompatible layouts. The standalone build uses the same offsets without the headers. With `KHCOM_DIR` set, the test below compares both builds byte for byte.
+
+```sh
+KHCOM_DIR=/path/to/khcom node action/test.js /path/to/clean.gba
+```
+
+### Preview Sora beside the title
+
+With an extracted US `assets/us/sprites_sora/sor1ff00.png` in your khcom checkout, run
+
+```sh
+KHCOM_DIR=/path/to/khcom node art/preview.js
+```
+
+Open `dist/Cards-May-Cry-Sora.html` locally. Choose one of 19 poses and click the title to hide the controls. Click again to bring them back. The HTML embeds your local sprite sheet, so keep that file private. The tool leaves the source checkout and game untouched.
 
 ## Credits
 

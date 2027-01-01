@@ -12,6 +12,13 @@ async function test(file) {
   if (!file) return;
   const clean=fs.readFileSync(file);
   const patched=await build(clean);
+  if (process.env.KHCOM_DIR) {
+    const root=process.env.KHCOM_DIR;
+    try {
+      delete process.env.KHCOM_DIR;
+      assert((await build(clean)).equals(patched),"khcom and standalone patch builds differ");
+    } finally { process.env.KHCOM_DIR=root; }
+  }
   const patch=fs.readFileSync(__dirname+"/../dist/Cards-May-Cry-Action.bps");
   assert(apply(clean,patch).equals(patched));
   const bundled=fs.readFileSync(__dirname+"/../iphone/Action.bps");
