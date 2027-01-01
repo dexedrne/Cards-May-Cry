@@ -2,7 +2,7 @@
 
 Play Action Preview 07 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-12/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-13/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
 2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 07 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
 4. Finish the card lesson normally. In a fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **CURE** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
@@ -13,7 +13,7 @@ Play Action Preview 07 on **iOS 16 or later**. The app includes the patch and an
 
 ## Choose a fighter
 
-Roxas starts by default. Choose **Pause → Switch to Sora** to play with the original sprites. The same command switches back. Save at a save point first because changing characters returns to the title. Both fighters use the same save, story, and moves. Some menu portraits, battle HUD art, and movies still show Sora.
+Roxas starts by default. Choose **Pause → Switch to Sora** to play with the original sprites. The same command switches back. Save at a save point first because changing characters returns to the title. Both fighters use the same save, story, and moves. The HP portrait changes when Roxas takes damage or runs low on health. Some menus and movies still show Sora.
 
 ## Touch and Flex
 

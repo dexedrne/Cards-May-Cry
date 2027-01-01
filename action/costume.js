@@ -8,8 +8,8 @@ const {encode} = require("./build.js");
 const apply = require("./apply.js");
 const assert = require("node:assert/strict");
 const hash = data => createHash("sha256").update(data).digest("hex");
-const colors = [0x428484,0x171626,0x514e60,0xb2bdd2,0x282631,0x454456,0x736e7a,0xac252c,
-                0xe6dfe3,0x351719,0xab5c16,0xffbb36,0xee9560,0xffd09a,0x2070bb,0xfffbeb];
+const colors = [0x428484,0x171626,0x514e60,0xb2bdd2,0x222234,0x49465a,0x716c80,0xd32934,
+                0xffeba7,0x31151a,0xb55c16,0xffbf37,0xee9658,0xffdab4,0x1d65dd,0xfffbf8];
 
 function heads(file) {
   const pixels = execFileSync("magick",["png:"+path.resolve(file),"-depth","8","rgb:-"],{maxBuffer:5e6});
@@ -152,12 +152,70 @@ function portraits(source,target) {
   }
 }
 
+// The HP gauge uses the player's 16 colors and three independent sprite frames.
+// Quantize the evenly spaced portraits into the central 32x32 tile blocks.
+function hud(source,target) {
+  const raw=execFileSync("magick",["png:"+path.join(__dirname,"../art/Hud.png"),"-depth","8","rgb:-"],{maxBuffer:5e6});
+  assert.equal(raw.length,2172*724*3);
+  const start=0xb20d20,end=start+1742;
+  const {frames,at}=records(source,start,3,3);
+  // Pixel hints for the 28x25 visible area. Keep eyelids, the iris and
+  // mouth legible when a line falls between two sample rows.
+  const features=[
+    ["..aa..a..",".999..99.","f1ef.df1.", "dfe.ddfe.", ".....c...", "......a..", "..aaac..."],
+    ["..a...a..","...9..9..","999..d99.", ".....c...", "..2222...", "..fff3...", "..3333..."],
+    ["..2...2..","..22..22.","9111.211.", "33333333.", ".....c...", ".........", "..aaa...."]
+  ];
+  const pick=(x,y)=>{
+    const i=(y*2172+x)*3,r=raw[i],g=raw[i+1],b=raw[i+2];
+    if(g>r+55 && g>b+55) return 0;
+    if(r<88 && b<82) return 9;
+    if(b>r+28) return r>110?3:14;
+    if(b>205 && g>209) return 15;
+    if(b>124 && r>200) return 13;
+    if(b>80 && r>198 && g<175) return 12;
+    if(r>244 && g>193) return 8;
+    return r>=206?11:10;
+  };
+  const portraits=new Set();
+  for(const [frame,pieces] of frames.entries()) {
+    const map=frameMap(pieces,at,end);
+    const tiles=new Set();
+    for(const [key,ids] of map) {
+      const x=(key&1023)-512+3,y=(key>>10)-256+9;
+      for(const id of ids) { put(target,id,0); tiles.add(id); }
+      if(x<1 || x>=29 || y<7) continue;
+      const samples=new Uint8Array(16);
+      for(let i=-2;i<=2;i++) for(let j=-2;j<=2;j++)
+        samples[pick(724*frame+80+(x-1)*20+i*4,74+(y-7)*23+j*4)]++;
+      let color=samples.indexOf(Math.max(...samples));
+      if(samples[9]>=7 && samples[0]<16) color=9;
+      const hint=features[frame][y-20]?.[x-14];
+      if(hint && hint!==".") color=parseInt(hint,16);
+      if(color===11 && (y===13 && x>=12 && x<=17 || y===15 && x>=17 && x<21 ||
+         y===16 && x>=9 && x<=12 || y===17 && x>=7 && x<=9 || y===11 && x===19)) color=8;
+      put(target,ids[0],color);
+    }
+    assert.equal(tiles.size,(frame?17:18)*64);
+    const pixels=Buffer.from(Array.from(tiles,id=>pixel(target,id)));
+    assert(pixels.includes(11) && pixels.includes(13));
+    portraits.add(hash(pixels));
+  }
+  assert.equal(portraits.size,3);
+  assert(target.subarray(start,at).equals(source.subarray(start,at)));
+}
+
 function convert(source,sprites) {
   const target=Buffer.from(source);
   let total=0,changed=0;
   for(const line of fs.readFileSync(path.join(__dirname,"sora.tsv"),"utf8").trim().split("\n")) {
     const [name,o,s,n,a]=line.split(/\s+/),start=Number(o),end=start+Number(s);
     const {frames,at}=records(source,start,+n,+a);
+    // Strike Raid's separate flying Keyblade has no player pixels.
+    if(name==="sor1ll68w") {
+      assert(target.subarray(start,end).equals(source.subarray(start,end)));
+      continue;
+    }
     const head=sprites[{ff:0,fl:1,ll:2,bl:3,bb:4}[name.slice(4,6)]??0];
     const writes=new Map();
     for(const pieces of frames) {
@@ -165,24 +223,40 @@ function convert(source,sprites) {
       const map=frameMap(pieces,at,end), visible=new Map();
       for(const [key,ids] of map) visible.set(key,ids.map(i=>pixel(source,i)).find(Boolean)||0);
       const anchor=locate(visible);
-      if(!anchor) continue;
+      if(!anchor) { assert.equal(pieces.length,0); continue; }
       changed++;
       const [cx,top]=anchor;
       for(const [key,ids] of map) {
-        const x=(key&1023)-cx+9,y=(key>>10)-top;
-        const c=visible.get(key);
-        if(x>=0 && x<18 && y>=0 && y<18) {
-          const value=head[y*18+x];
-          if(value || (y<15 && (c===9||c===10||c===11||c===12||c===13))) {
-            for(const id of ids) if(pixel(source,id)) writes.set(id,0);
-            if(value) writes.set(ids[0],value);
-          }
-        } else if(c && y>=16) {
-          // White jacket, checker wrist trim, charcoal trousers and red shoe details.
-          const id=ids.find(i=>pixel(source,i));
-          if(y<28 && (c===14 || c===3)) writes.set(id,c===14?3:15);
-          else if(y<25 && c===2 && x>6 && x<16) writes.set(id,(x+y)&2?1:15);
-          else if(y>34 && c===11) writes.set(id,7);
+        const x=(key&1023)-cx+9,y=(key>>10)-top,c=visible.get(key);
+        if(!c) continue;
+        const id=ids.find(i=>pixel(source,i));
+        // Transfer locks only to existing hair. Retain each pose’s eyes
+        // and the silhouettes of the gloves and weapon in front of the face.
+        if(x>=-1 && x<=19 && y>=0 && y<=16 && (c===10||c===11)) {
+          const shade=x>=0 && x<18 ? head[y*18+x] : 0;
+          if(shade===15) writes.set(id,8);
+          else if(shade===10 || shade===9) writes.set(id,10);
+          else if(shade===11 || c===10 && y<10) writes.set(id,11);
+        } else if(c===9 && y<11 && [-1024,1024,-1,1].every(d=>visible.get(key+d))) {
+          writes.set(id,10);
+        } else if(y>=15 && y<29) {
+          if(c===14) writes.set(id,y<=18 && (((x>>1)^y)&1)?1:3);
+          else if(c===3) writes.set(id,15);
+          else if(c===2 && y<24 && x>5 && x<16) writes.set(id,(x+y)&2?1:15);
+        } else if(y>=32 && (c===11||c===8)) writes.set(id,c===11?7:15);
+      }
+      // Shape the crest on unobstructed walking and standing frames only.
+      const crest = name.endsWith("01") || (pieces===frames[0] &&
+        (name.endsWith("00") || name==="sor1ll50"));
+      if(crest) {
+        for(const [key,ids] of map) {
+          const x=(key&1023)-cx+9, y=(key>>10)-top;
+          if(y<0 || y>7 || x < -3 || x>=21) continue;
+          const c=visible.get(key), shade=x>=0 && x<18 ? head[y*18+x] : 0;
+          if(c && (c<9 || c>11)) continue;
+          if(!shade && y>=6) continue;
+          const id=c?ids.find(i=>pixel(source,i)):ids[0];
+          writes.set(id,shade===15?8:shade);
         }
       }
     }
@@ -191,9 +265,10 @@ function convert(source,sprites) {
   }
   colors.forEach((c,i)=>target.writeUInt16LE((c>>19)|((c>>11&31)<<5)|((c>>3&31)<<10),0xf683a4+i*2));
   portraits(source,target);
-  assert.equal(total,565);
-  assert.equal(changed,562);
-  console.error(changed,"head placements across",total,"animation frames");
+  hud(source,target);
+  assert.equal(total,553);
+  assert.equal(changed,550);
+  console.error(changed,"hair masks across",total,"animation frames");
   return target;
 }
 
