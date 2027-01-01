@@ -32,3 +32,13 @@ jobs:
           name: iphone
           path: Cards-May-Cry.cms
           retention-days: 1
+      - name: Check iPhone launch
+        run: |
+          bash iphone/smoke.sh
+          "$(brew --prefix openssl@3)/bin/openssl" cms -encrypt -binary -aes256 -outform DER \
+            -in iphone/build/Start.png -out Start.cms "$RUNNER_TEMP/recipient.pem"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator
+          path: Start.cms
+          retention-days: 1
