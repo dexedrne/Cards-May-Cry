@@ -53,13 +53,15 @@ targets:
       properties:
         CFBundleDisplayName: Cards May Cry
         CFBundleShortVersionString: "2.0.0"
-        CFBundleVersion: "22"
+        CFBundleVersion: "23"
         UILaunchScreen: {}
+        NSMotionUsageDescription: Auto rotates the game and controls as you turn the phone.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UIRequiresFullScreen: true
         UIStatusBarHidden: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight

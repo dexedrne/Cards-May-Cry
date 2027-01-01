@@ -12,15 +12,11 @@ struct PlayLayout {
         let w = size.width, h = size.height
         let bounds = CGRect(origin: .zero, size: size)
         var display = bounds, pad = bounds
-        let band = division ?? (flex && h >= 480 ? CGRect(x: 0, y: h/2-20, width: w, height: 40) : nil)
+        let band = w >= h ? nil : division ?? (flex && Self.canFlex(size, division: division) ? CGRect(x: 0, y: h/2-20, width: w, height: 40) : nil)
         if let band, band.width > band.height, band.minY >= 110, h-band.maxY >= 205 {
             display.size.height = band.minY
             pad.origin.y = band.maxY
             pad.size.height = h-band.maxY
-        } else if let band, band.height > band.width, band.minX >= 220, w-band.maxX >= 260 {
-            display.size.width = band.minX
-            pad.origin.x = band.maxX
-            pad.size.width = w-band.maxX
         }
         split = display != bounds
         sidePads = !split && w > h
@@ -43,6 +39,10 @@ struct PlayLayout {
             pad.size.height = max(0,pad.height-48)
         }
         controls = pad
+    }
+
+    static func canFlex(_ size: CGSize, division: CGRect?) -> Bool {
+        size.height > size.width && size.height >= 480 && division == nil
     }
 
     static func unit(_ size: CGSize, side: Bool) -> CGFloat {
@@ -92,19 +92,28 @@ extension PlayLayout {
     }
 }
 
-enum PortraitMode: String {
-    case auto, upright, inverted
+// All directions name the edge containing the camera in the upright game.
+enum Facing: Int, CaseIterable {
+    case top = 0, right = 90, bottom = 180, left = 270
+
+    static func gravity(x: Double, y: Double) -> Facing? {
+        // Keep the last stable side near a diagonal or when laid flat.
+        if abs(x) > 0.55 && abs(x) > abs(y) + 0.16 { return x < 0 ? .left : .right }
+        if abs(y) > 0.55 && abs(y) > abs(x) + 0.16 { return y < 0 ? .top : .bottom }
+        return nil
+    }
 }
 
-// Some iPhones keep their previous interface orientation when inverted.
 enum ConsoleTurn: Int {
     case none = 0, left = -90, right = 90, half = 180
 
-    init(mode: PortraitMode, inverted: Bool, size: CGSize, cameraOnRight: Bool) {
-        if size.width > size.height {
-            self = inverted && mode != .upright ? (cameraOnRight ? .left : .right) : .none
-        } else {
-            self = mode == .inverted || (mode == .auto && inverted) ? .half : .none
+    init(from scene: Facing, to target: Facing) {
+        // The view's top points toward the camera in the current scene.
+        switch (scene.rawValue - target.rawValue + 360) % 360 {
+        case 90: self = .right
+        case 180: self = .half
+        case 270: self = .left
+        default: self = .none
         }
     }
 

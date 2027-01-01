@@ -1,5 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import CoreMotion
+import Combine
 
 @main
 struct CardsMayCry: App {
@@ -14,33 +16,72 @@ struct Console: View {
     @State private var changing = false
     @AppStorage("forceFlex") private var flex = false
     @AppStorage("steering") private var steering = Steering.auto
-    @AppStorage("portraitMode") private var portraitMode = PortraitMode.auto
-    @State private var inverted = false
-    @State private var cameraOnRight = false
+    @AppStorage("cameraEdge") private var selected = -1
+    @State private var sceneEdge = Facing.top
+    @State private var sensed: Facing?
+    @State private var motion = CMMotionManager()
+    private let clock = Timer.publish(every: 0.16, on: .main, in: .common).autoconnect()
     private let gold = Color(red: 1, green: 0.82, blue: 0.58)
 
+    private var scene: UIWindowScene? {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }
+    }
+
     private func readOrientation() {
-        switch UIDevice.current.orientation {
-        case .portraitUpsideDown:
-            let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-                .first { $0.activationState == .foregroundActive }
-            cameraOnRight = scene?.interfaceOrientation == .landscapeLeft
-            inverted = true
-        case .portrait, .landscapeLeft, .landscapeRight: inverted = false
-        default: break // Keep the last direction when the phone lies flat.
+        guard let scene else { return }
+        switch scene.effectiveGeometry.interfaceOrientation {
+        case .landscapeLeft: sceneEdge = .right
+        case .landscapeRight: sceneEdge = .left
+        case .portraitUpsideDown: sceneEdge = .bottom
+        case .portrait: sceneEdge = .top
+        default: break
         }
+        if let g = motion.accelerometerData?.acceleration {
+            if let side = Facing.gravity(x: g.x, y: g.y) { sensed = side }
+        } else {
+            switch UIDevice.current.orientation {
+            case .portrait: sensed = .top
+            case .portraitUpsideDown: sensed = .bottom
+            case .landscapeLeft: sensed = .left
+            case .landscapeRight: sensed = .right
+            default: break
+            }
+        }
+    }
+
+    private func trackOrientation(_ active: Bool) {
+        if active && selected == -1 && motion.isAccelerometerAvailable {
+            motion.accelerometerUpdateInterval = 0.12
+            motion.startAccelerometerUpdates()
+        } else { motion.stopAccelerometerUpdates() }
+        if active { readOrientation() }
+    }
+
+    private func selectOrientation(_ value: Int) {
+        trackOrientation(true)
+        let mask: UIInterfaceOrientationMask
+        switch Facing(rawValue: value) {
+        case .top: mask = .portrait
+        case .bottom: mask = .portraitUpsideDown
+        case .left: mask = .landscapeRight
+        case .right: mask = .landscapeLeft
+        case nil: mask = .all
+        }
+        // Keep the in-app transform if iOS declines this orientation.
+        scene?.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { _ in }
     }
 
     var body: some View {
         GeometryReader { proxy in
-            let turn = ConsoleTurn(mode: portraitMode, inverted: inverted, size: proxy.size,
-                                   cameraOnRight: cameraOnRight)
+            let target = Facing(rawValue: selected) ?? sensed ?? sceneEdge
+            let turn = ConsoleTurn(from: sceneEdge, to: target)
             let size = turn.canvas(proxy.size)
             let band = division(proxy).map { turn.local($0, in: proxy.size) }
             ZStack {
                 if !game.ready || game.paused {
                     Color(red: 0.025, green: 0.04, blue: 0.12).opacity(0.82).ignoresSafeArea()
-                    menu
+                    menu(canFlex: PlayLayout.canFlex(size, division: band))
                 } else {
                     play(size: size, band: band, turn: turn)
                 }
@@ -61,14 +102,19 @@ struct Console: View {
         .tint(gold)
         .onAppear {
             UIDevice.current.beginGeneratingDeviceOrientationNotifications()
-            readOrientation()
+            trackOrientation(true)
             game.restore()
         }
-        .onDisappear { UIDevice.current.endGeneratingDeviceOrientationNotifications() }
-        .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
-            readOrientation()
+        .onDisappear {
+            trackOrientation(false)
+            UIDevice.current.endGeneratingDeviceOrientationNotifications()
         }
-        .onChange(of: phase) { if $0 == .active { readOrientation() } else { game.pause() } }
+        .onReceive(clock) { _ in if phase == .active { readOrientation() } }
+        .onChange(of: selected) { selectOrientation($0) }
+        .onChange(of: phase) {
+            trackOrientation($0 == .active)
+            if $0 != .active { game.pause() }
+        }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             do { game.open(try result.get()) }
             catch { game.message = error.localizedDescription }
@@ -84,7 +130,7 @@ struct Console: View {
         }
     }
 
-    private var menu: some View {
+    private func menu(canFlex: Bool) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 17) {
                 Image("Logo").resizable().scaledToFit().frame(width: 256, height: 256).frame(height: 158).clipped()
@@ -107,15 +153,19 @@ struct Console: View {
                     Text("Stick").tag(Steering.stick)
                 }.pickerStyle(.segmented)
                 Text("Auto uses arrows for menus and the stick for exploring and fighting.").font(.callout)
-                Text("Portrait game view").font(.headline)
-                Picker("Portrait orientation", selection: $portraitMode) {
-                    Text("Auto").tag(PortraitMode.auto)
-                    Text("Upright").tag(PortraitMode.upright)
-                    Text("Upside down").tag(PortraitMode.inverted)
+                Text("Game orientation").font(.headline)
+                Picker("Game orientation", selection: $selected) {
+                    Text("Auto").tag(-1)
+                    Text("Portrait").tag(Facing.top.rawValue)
+                    Text("Flipped").tag(Facing.bottom.rawValue)
+                    Text("Left").tag(Facing.left.rawValue)
+                    Text("Right").tag(Facing.right.rawValue)
                 }.pickerStyle(.segmented)
-                Text("Flips the game and controls. Notification banners follow iOS orientation.").font(.callout)
-                Toggle("Flex layout", isOn: $flex).tint(.blue)
-                Text("Open flat in landscape for side controls. Fold to separate the screen and controls, or turn on Flex to split a flat display.").font(.callout)
+                Text("Left and Right put the camera on that side in landscape. Flipped turns portrait upside down. Notifications follow iOS.").font(.callout)
+                if canFlex {
+                    Toggle("Flex layout", isOn: $flex).tint(.blue)
+                    Text("Keep the screen above the controls when the phone is flat.").font(.callout)
+                }
                 Divider()
                 Text("A attacks · B jumps · L rolls or dashes · R hits hard").font(.headline)
                 Text("Get close and tap LAUNCH. A hit takes you up. Hold A to attack in the air, then tap SLAM to finish downward.")
@@ -165,7 +215,7 @@ struct Console: View {
                 .frame(width: pad.width, height: pad.height)
                 .position(x: pad.midX, y: pad.midY)
             HStack(spacing: 8) {
-                let canFold = size.height >= 480 && band == nil
+                let canFold = PlayLayout.canFlex(size, division: band)
                 if bar.width >= 480 { Speaker() }
                 Spacer(minLength: 0)
                 Button { game.pause() } label: {

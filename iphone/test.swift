@@ -67,18 +67,19 @@ for (w,h) in [(951,669),(890,626),(626,890),(669,951),(466,678),(375,667),(812,3
         let p = PlayLayout(size:size,division:nil,flex:manual)
         precondition(box.contains(p.screen) && box.contains(p.toolbar) && box.contains(p.controls))
         precondition(abs(p.screen.width/p.screen.height-1.5)<0.001)
-        precondition(p.sidePads == (w>h && !(manual && h>=480)))
+        precondition(p.sidePads == (w>h))
+        precondition(p.split == (manual && h>w && h>=480))
+        precondition(PlayLayout.canFlex(size, division:nil) == (h>w && h>=480))
         if !p.sidePads { precondition(p.screen.maxY <= p.controls.minY) }
     }
 }
 for band in [CGRect(x:0,y:287,width:890,height:42),CGRect(x:410,y:0,width:36,height:626)] {
-    let p = PlayLayout(size:CGSize(width:890,height:626),division:band,flex:false)
-    precondition(p.split && !p.sidePads)
-    for area in [p.screen,p.toolbar,p.controls] {
-        precondition(area.intersection(band).isEmpty)
+    let size = CGSize(width:890,height:626)
+    for flex in [true, false] {
+        let p = PlayLayout(size:size,division:band,flex:flex)
+        precondition(!p.split && p.sidePads && !PlayLayout.canFlex(size, division:band))
     }
 }
-
 for move in [Input.rise, Input.dive, 3072, 3104] {
     let steer: UInt16 = (move & 32 == 0 ? 32 : 16) | 64
     var pad = Input()
@@ -172,23 +173,39 @@ for size in [CGSize(width: 951, height: 669), CGSize(width: 844, height: 390),
 
 let portrait = CGSize(width: 669, height: 951)
 let wide = CGSize(width: 951, height: 669)
-for side in [false, true] {
-    for mode in [PortraitMode.auto, .upright, .inverted] {
-        precondition(ConsoleTurn(mode: mode, inverted: false, size: wide, cameraOnRight: side) == .none)
-        for upsideDown in [true, false] {
-            let turn = ConsoleTurn(mode: mode, inverted: upsideDown, size: portrait, cameraOnRight: side)
-            precondition((turn == .half) == (mode == .inverted || (mode == .auto && upsideDown)))
+precondition(Facing.gravity(x: 0, y: -1) == .top)
+precondition(Facing.gravity(x: 0, y: 1) == .bottom)
+precondition(Facing.gravity(x: -1, y: 0) == .left)
+precondition(Facing.gravity(x: 1, y: 0) == .right)
+precondition(Facing.gravity(x: 0.1, y: 0.2) == nil)
+precondition(Facing.gravity(x: 0.7, y: 0.65) == nil)
+let expected: [[ConsoleTurn]] = [
+    [.none, .left, .half, .right],
+    [.right, .none, .left, .half],
+    [.half, .right, .none, .left],
+    [.left, .half, .right, .none]
+]
+for (i, scene) in Facing.allCases.enumerated() {
+    for (j, target) in Facing.allCases.enumerated() {
+        let turn = ConsoleTurn(from: scene, to: target)
+        precondition(turn == expected[i][j])
+        let frame = i % 2 == 0 ? portrait : wide
+        let size = turn.canvas(frame)
+        precondition(size == (j % 2 == 0 ? portrait : wide))
+        let hinge = frame == wide ? CGRect(x:432,y:0,width:32,height:669) : CGRect(x:0,y:432,width:669,height:32)
+        let band = turn.local(hinge, in: frame)
+        let back = ConsoleTurn(from: target, to: scene)
+        precondition(back.local(band,in:size) == hinge)
+        let layout = PlayLayout(size:size,division:band,flex:true)
+        if size == wide {
+            precondition(layout.sidePads && !layout.split)
+        } else {
+            precondition(layout.split && !layout.sidePads)
+            for area in [layout.screen,layout.controls,layout.toolbar] {
+                precondition(!area.intersects(band))
+            }
         }
     }
-    let turn = ConsoleTurn(mode: .auto, inverted: true, size: wide, cameraOnRight: side)
-    precondition(turn == (side ? .left : .right))
-    precondition(turn.canvas(wide) == portrait)
-    let hinge = CGRect(x: 432, y: 0, width: 32, height: wide.height)
-    let band = turn.local(hinge, in: wide)
-    let rotated = PlayLayout(size: portrait, division: band, flex: false)
-    precondition(rotated.split && !rotated.controls.intersects(band) && !rotated.screen.intersects(band))
-    let back: ConsoleTurn = side ? .right : .left
-    precondition(back.local(band, in: portrait) == hinge)
 }
 let top = CGRect(x: 0, y: 0, width: 669, height: 380)
 precondition(ConsoleTurn.half.local(top, in: portrait).maxY == portrait.height)
