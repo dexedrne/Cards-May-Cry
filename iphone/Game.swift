@@ -146,6 +146,7 @@ final class Game: NSObject, ObservableObject {
         link?.invalidate()
         link = nil
         input = Input()
+        cmc_clear_commands()
         audio?.pause()
         paused = true
         UIApplication.shared.isIdleTimerDisabled = false

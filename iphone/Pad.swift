@@ -1,9 +1,32 @@
 import SwiftUI
 
+extension CMCBattle {
+    var driveReady: Bool { hp > 0 && points >= 8 && drive == 0 }
+    var driveTime: String { String(format: "%.1fs", ceil(Double(drive) / 6) / 10) }
+    var charge: String { "\(points) / 8" }
+    var cureHint: String {
+        switch cure {
+        case CureReady: return "+\(min(maxHP - hp, (maxHP+3)/4)) HP"
+        case CureUsed: return "Healed"
+        case CureDrive: return "In Drive"
+        case CureFull: return "Full HP"
+        case CureCharging: return charge
+        case CureWait: return "Wait"
+        default: return "In battle"
+        }
+    }
+    var driveHint: String {
+        if cure == CureField { return "In battle" }
+        if drive > 0 { return driveTime }
+        return driveReady ? "Ready" : charge
+    }
+}
+
 struct Pad: UIViewRepresentable {
     let game: Game
     let wide: Bool
     let arrows: Bool
+    let battle: CMCBattle
     func makeUIView(context: Context) -> PadView {
         let view = PadView()
         view.wide = wide
@@ -18,13 +41,7 @@ struct Pad: UIViewRepresentable {
         return view
     }
     func updateUIView(_ view: PadView, context: Context) {
-        let status = cmc_cure()
-        let hold = cmc_new_game()
-        if view.cure != status || view.newGame != hold {
-            view.cure = status
-            view.newGame = hold
-            view.setNeedsDisplay()
-        }
+        view.update(battle, newGame: cmc_new_game())
         if view.wide != wide { view.wide = wide; view.setNeedsLayout() }
         if view.arrows != arrows { view.arrows = arrows }
     }
@@ -33,8 +50,25 @@ struct Pad: UIViewRepresentable {
 
 final class PadView: UIView {
     var wide = false
-    var cure = CureField
-    var newGame = false
+    private var battle = CMCBattle()
+    private var newGame = false
+
+    func update(_ status: CMCBattle, newGame: Bool) {
+        guard battle.cure != status.cure || battle.points != status.points ||
+              battle.hp != status.hp || battle.maxHP != status.maxHP ||
+              (battle.drive+5)/6 != (status.drive+5)/6 || self.newGame != newGame else { return }
+        if battle.cure != CureField && status.cure != CureField {
+            if (battle.cure != CureUsed && status.cure == CureUsed) || (battle.drive == 0 && status.drive > 0) {
+                impact.impactOccurred(intensity: 0.92)
+            } else if !battle.driveReady && status.driveReady {
+                impact.impactOccurred(intensity: 0.48)
+            }
+        }
+        battle = status
+        self.newGame = newGame
+        setNeedsDisplay()
+    }
+
     private var floating = false
     var send: (UInt16, UInt16?) -> Void = { _, _ in }
     var arrows = false {
@@ -244,25 +278,21 @@ final class PadView: UIView {
             let down = touches.values.contains(key)
             let face = key == 256 || key == 1
             let boxTop = box.insetBy(dx: 3, dy: 4).offsetBy(dx: 0, dy: down ? 1 : -1)
-            let healing = key == 3104 && (cure == CureReady || cure == CureUsed)
-            let top = down ? honey : healing ? UIColor(red: 0.03, green: 0.45, blue: 0.29, alpha: 1) : key == 256 ? red : slate
+            let healing = key == 3104 && (battle.cure == CureReady || battle.cure == CureUsed)
+            let charged = key == 3072 && (battle.driveReady || battle.drive > 0)
+            let top: UIColor
+            if down { top = honey }
+            else if healing { top = UIColor(red: 0.03, green: 0.45, blue: 0.29, alpha: 1) }
+            else if charged { top = UIColor(red: 0.63, green: 0.26, blue: 0.03, alpha: 1) }
+            else { top = key == 256 ? red : slate }
             cap(boxTop, round: face, color: top, edge: down ? red : face ? cream : honey, down: down)
 
             let hint: String?
             switch key {
             case Input.rise: hint = "Hit up"
             case Input.dive: hint = "In air"
-            case 3104:
-                switch cure {
-                case CureReady: hint = "Tap +¼ HP"
-                case CureUsed: hint = "Healed"
-                case CureDrive: hint = "In Drive"
-                case CureFull: hint = "Full HP"
-                case CureCharging: hint = "Need 2 bars"
-                case CureWait: hint = "Wait"
-                default: hint = "In battle"
-                }
-            case 3072: hint = "B · Boost"
+            case 3104: hint = battle.cureHint
+            case 3072: hint = battle.driveHint
             case 256: hint = newGame ? "Hold to start" : "Attack"
             case 1: hint = "Jump"
             case 1024: hint = "Roll / Dash"
@@ -284,7 +314,7 @@ final class PadView: UIView {
                 s.draw(at: CGPoint(x: -text.width/2, y: y-text.height/2), withAttributes: attrs)
                 c.restoreGState()
             }
-            let title = key == 3104 && !show && cure == CureUsed ? "Healed" : label
+            let title = key == 3104 && !show && battle.cure == CureUsed ? "Healed" : label
             line(title, font, show ? -small.lineHeight/2 : 0)
             if let hint, show { line(hint, small, font.lineHeight*0.33) }
             c.restoreGState()

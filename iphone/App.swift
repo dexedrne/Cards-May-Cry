@@ -95,7 +95,7 @@ struct Console: View {
                 Divider()
                 Text("A attacks · B jumps · L rolls or dashes · R hits hard").font(.headline)
                 Text("Get close and tap LAUNCH. A hit takes you up. Hold A to attack in the air, then tap SLAM to finish downward.")
-                Text("Land different attacks to build Style. At two gold bars, tap CURE to spend them and restore up to ¼ HP. Getting hit costs five Style points. DRIVE uses the same meter and blocks Cure until it ends.")
+                Text("Alternate light and heavy hits to build Style. At 8 points, tap green CURE to restore the HP shown, or amber DRIVE to boost attacks. Getting hit costs five Style points. DRIVE uses the same meter and blocks Cure until it ends.")
                 Text("To continue a save, choose Load and your file with A. With a save present, hold A or Start on New Game to begin again.")
                 Text("Tap B when an air hit connects to bounce. Tap L to dash again. On the ground, roll with L and tap R during the roll to counter.")
                 DisclosureGroup("Controller moves") {
@@ -136,7 +136,8 @@ struct Console: View {
             }
             .frame(width: screen.width, height: screen.height)
             .position(x: screen.midX, y: screen.midY)
-            Pad(game: game, wide: layout.sidePads, arrows: steering.arrows(moving: cmc_movement()))
+            let battle = cmc_battle()
+            Pad(game: game, wide: layout.sidePads, arrows: steering.arrows(moving: cmc_movement()), battle: battle)
                 .id(turn)
                 .frame(width: pad.width, height: pad.height)
                 .position(x: pad.midX, y: pad.midY)
@@ -148,7 +149,10 @@ struct Console: View {
                     Label("Pause", systemImage: "pause.fill")
                         .frame(minWidth: 78, minHeight: 44)
                 }
-                if bar.width >= 352 {
+                if battle.cure != CureField {
+                    Spacer(minLength: 0)
+                    BattleMeter(battle: battle, compact: bar.width < (canFold ? 430 : 340))
+                } else if bar.width >= 352 {
                     Spacer(minLength: 0)
                     HStack(spacing: 6) {
                         Image(systemName: "crown.fill").font(.system(size: 13))
@@ -180,6 +184,39 @@ struct Console: View {
             }
             .position(x: bar.midX, y: bar.midY)
         }
+    }
+}
+
+struct BattleMeter: View {
+    let battle: CMCBattle
+    let compact: Bool
+
+    var body: some View {
+        let driving = battle.drive > 0
+        let rank = ["D", "C", "B", "A", "S", "SS", "SSS"][min(6, Int(battle.points)/4)]
+        let tint: Color = driving ? .orange : battle.driveReady ? .yellow : .cyan
+        HStack(spacing: compact ? 5 : 9) {
+            Image(systemName: "heart.fill")
+                .foregroundStyle(battle.hp * 4 <= battle.maxHP ? Color.red : .mint)
+            Text("\(battle.hp)/\(battle.maxHP)").monospacedDigit()
+            if !compact {
+                HStack(spacing: 3) {
+                    ForEach(0..<6) { i in
+                        let units = driving ? Double(battle.drive)/60 : Double(battle.points)/4
+                        Capsule().fill(.white.opacity(0.19))
+                            .overlay(alignment: .leading) {
+                                Capsule().fill(tint).frame(width: 14 * max(0, min(1, units - Double(i))))
+                            }
+                            .frame(width: 14, height: 8)
+                    }
+                }
+            }
+            Text(driving ? "DRIVE " + battle.driveTime : "STYLE " + rank)
+                .foregroundStyle(tint).monospacedDigit()
+        }
+        .font(.system(size: compact ? 12 : 14, weight: .heavy, design: .rounded))
+        .shadow(color: .black, radius: 1, y: 1)
+        .accessibilityElement(children: .combine)
     }
 }
 

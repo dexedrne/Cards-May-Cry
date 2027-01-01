@@ -8,7 +8,7 @@ static void put(uint8_t *ptr, uint32_t value) {
 }
 
 int main(void) {
-    assert(!cmc_new_game() && cmc_cure()==CureField);
+    assert(!cmc_new_game() && cmc_battle().cure==CureField);
     iwram=internal;
     ewram=external;
     running=true;
@@ -28,26 +28,62 @@ int main(void) {
     assert(title_input(256)==256);
 
     put(internal+0x7488,0x09eceb40);
-    assert(cmc_cure()==CureField);
+    assert(cmc_battle().cure==CureField);
     put(external+0x39b84,0x02001000);
     put(external+0x1000+BattlePlayer,0x0203ffff);
-    assert(cmc_cure()==CureField);
+    assert(cmc_battle().cure==CureField);
     put(external+0x1000+BattlePlayer,0x02002000+SoraActor);
     uint8_t *work=external+0x2000, *style=work+NativeSize;
     put(work+SoraActor+ActorHP,80u<<16|80);
-    assert(cmc_cure()==CureFull);
+    assert(cmc_battle().cure==CureFull);
     put(work+SoraActor+ActorHP,80u<<16|35);
     style[0]=7;
-    assert(cmc_cure()==CureCharging);
+    assert(cmc_battle().cure==CureCharging);
     style[0]=8;
-    assert(cmc_cure()==CureWait);
+    assert(cmc_battle().cure==CureWait);
     put(work+SoraState,1);
-    assert(cmc_cure()==CureReady);
+    assert(cmc_battle().cure==CureReady);
+    CMCBattle info=cmc_battle();
+    assert(info.hp==35 && info.maxHP==80 && info.points==8 && !info.drive);
+    // Tap early, keep steering, then spend only when a changed attack lands.
+    style[0]=5;
+    assert(battle_input(3104|64)==64);
+    assert(battle_input(128)==128);
+    style[0]=8;
+    keys=battle_input(16|128);
+    assert(keys==(3104|128));
+    style[19]=45;
+    assert(battle_input(0)==0 && !remaining);
+    style[19]=0;
+    keys=0;
+    // A stopped frame can miss Drive. Retry with a fresh edge, never a hold.
+    keys=battle_input(3072);
+    assert(keys==3072);
+    keys=battle_input(0);
+    assert(keys==0);
+    keys=battle_input(0);
+    assert(keys==3072);
     style[4]=120;
-    assert(cmc_cure()==CureDrive);
+    assert(battle_input(0)==0 && !remaining);
+    assert(cmc_battle().cure==CureDrive);
     style[4]=0;
     style[19]=45;
-    assert(cmc_cure()==CureUsed);
+    assert(cmc_battle().cure==CureUsed);
+    style[19]=0;
+    keys=0;
+    style[0]=7;
+    assert(!battle_input(3104));
+    for (int i=0;i<20;i++) assert(battle_input(0)==0);
+    style[0]=8;
+    assert(!battle_input(0));
+    style[0]=7;
+    assert(!battle_input(3072));
+    assert(battle_input(256)==256 && !remaining);
+    assert(!battle_input(3104));
+    cmc_clear_commands();
+    assert(!remaining);
+    assert(!battle_input(3072));
     external[0x1070]=1;
-    assert(cmc_cure()==CureField);
+    assert(!battle_input(0) && !remaining);
+    assert(cmc_battle().cure==CureField);
 }

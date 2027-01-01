@@ -2,7 +2,7 @@
 
 Play Action Preview 07 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-24/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-25/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
 2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 07 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
 4. Finish the card lesson normally. In a fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **CURE** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
@@ -19,6 +19,12 @@ To use your own title portrait, put a **1040 × 1600** PNG named `RoxasTitle.png
 
 Choose **Load** and press **A** on your file to continue from a save point. **Resume** in the pause menu returns to the current screen. When the title defaults to Load, hold **A** or **Start** for about 0.6 seconds on **New Game** to start over.
 
+## In battle
+
+![Duo landscape preview with Roxas at B rank, 74 of 80 HP, Cure showing +6 HP and Drive ready](../screenshots/iphone/Battle.png)
+
+The bar below the game shows your HP, Style rank and time left in Drive. In this landscape preview, Cure can restore six HP before you reach full health. Drive would spend the same two bars to boost your attacks instead.
+
 ## Touch and Flex
 
 The twilight faceplate surrounds the game screen. In either landscape direction the controls stay on the sides and Pause sits below the screen. Buttons turn gold while held. The buttons sit in level pairs. A bright arc shows your direction.
@@ -27,8 +33,10 @@ The twilight faceplate surrounds the game screen. In either landscape direction 
 - In landscape the left thumb controls movement. **Auto** shows four arrows on the title screen, in menus, during Room Synthesis and when battle is paused. Tap an arrow or slide between arrows. The gold arrow shows the active direction.
 - Exploring and fighting use the eight-way stick. Tap the rim for an immediate direction or start on the crown and drag. The stick follows longer drags so a short movement back changes direction. Lift and press again when the control changes.
 - Open **Pause** to keep the **D-pad** or **Stick** in every scene. Choose **Auto** to switch again. This setting affects touch only and survives restarts.
-- Tap **LAUNCH** to go up on hit or **SLAM** to finish downward. Tap **DRIVE** at B rank to boost attacks. Keep steering with the other thumb. Even a quick tap of LAUNCH, SLAM, DRIVE or CURE overrides up and down for its first frame. Hold **A** to chain attacks.
-- Land different attacks to earn two gold Style bars. With missing HP and Drive off, **CURE** turns green when you can spend those bars to recover up to ¼ of max HP. The button briefly says **Healed** on success. Getting hit costs five Style points.
+- Tap **LAUNCH** to go up on hit or **SLAM** to finish downward. Tap **DRIVE** at B rank to boost attacks. Keep steering with the other thumb. Quick taps of LAUNCH and SLAM take priority over up and down on the stick. Hold **A** to chain attacks.
+- Alternate **A** and **R** hits to build Style. The strip below the game shows HP and rank. Two gold bars mean B rank (8 points). Getting hit costs five points.
+- **CURE** turns green and shows how much HP you can recover for 8 points, up to ¼ of maximum HP. **DRIVE** turns amber when ready. It spends all your Style, boosts attacks and blocks healing with Cure until the countdown ends.
+- Tap either command as a hit lands. The app remembers the press for up to a third of a second, including the pause on impact. If you’re within three points of B, the next hit can pay for that tap. A new attack, a pause or leaving battle cancels a pending command.
 - On iPhone Duo with iOS 27.1 or later, fold the display across the middle in portrait to put gameplay above the controls. Flex stays off in landscape, even when folded.
 - Tap **Flex** in portrait to keep the stacked layout while flat. Tap **Flat** to switch back. You can also change this preference in Pause.
 

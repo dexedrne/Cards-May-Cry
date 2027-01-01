@@ -49,26 +49,59 @@ static uint16_t title_input(uint16_t mask) {
 
 // Read only the verified Action task's live battle values. Style follows
 // BtlSoraWork in the patched cartridge, with 32-bit pointers on GBA.
-enum CMCCure cmc_cure(void) {
-    if (!running || !iwram || !ewram || word(iwram+0x7488)!=0x09eceb40) return CureField;
+CMCBattle cmc_battle(void) {
+    if (!running || !iwram || !ewram || word(iwram+0x7488)!=0x09eceb40) return (CMCBattle){0};
     uint32_t b=word(ewram+0x39b84)-0x02000000u;
     if (b>0x40000-BattlePhase-4 || ewram[b+0x70] || word(ewram+b+BattlePhase)>2 ||
         (word(ewram+0x39bb0+GameFlags)&8) || (word(ewram+b+BattleFlags)&0x4000) ||
-        (word(ewram+b+BattleFlags+4)&8)) return CureField;
+        (word(ewram+b+BattleFlags+4)&8)) return (CMCBattle){0};
     uint32_t w=word(ewram+b+BattlePlayer)-0x02000000u-SoraActor;
-    if (w>0x40000-NativeSize-20) return CureField;
+    if (w>0x40000-NativeSize-20) return (CMCBattle){0};
     const uint8_t *actor=ewram+w+SoraActor, *style=ewram+w+NativeSize;
     uint32_t hp=word(actor+ActorHP);
-    if (style[19]) return CureUsed;
-    if (style[4] || style[5]) return CureDrive;
-    if ((hp&0xffff)>=(hp>>16)) return CureFull;
-    if (style[0]<8) return CureCharging;
+    CMCBattle info={CureReady,hp&0xffff,hp>>16,style[0],word(style+4)&0xffff};
+    if (!info.maxHP || info.hp>info.maxHP || info.points>24 || info.drive>360) return (CMCBattle){0};
     uint32_t state=word(ewram+w+SoraState);
-    if (!(hp&0xffff) || (word(actor+ActorFlags)&2) || (word(ewram+b+BattleFlags)&0x01800000) ||
-        (word(ewram+b+BattleFlags+4)&0x200000) || (state!=1 && state!=3 && state!=16)) return CureWait;
-    return CureReady;
+    if (style[19]) info.cure=CureUsed;
+    else if (info.drive) info.cure=CureDrive;
+    else if (info.hp==info.maxHP) info.cure=CureFull;
+    else if (info.points<8) info.cure=CureCharging;
+    else if (!info.hp || (word(actor+ActorFlags)&2) || (word(ewram+b+BattleFlags)&0x01800000) ||
+             (word(ewram+b+BattleFlags+4)&0x200000) || (state!=1 && state!=3 && state!=16)) info.cure=CureWait;
+    return info;
 }
-static uint16_t keys;
+
+static uint16_t keys, lastInput;
+static unsigned remaining;
+static bool wantCure;
+void cmc_clear_commands(void) {
+    remaining=lastInput=0;
+}
+
+// A hit can award the last three points just after a tap. During hit stop
+// the player task can also miss a fresh shoulder press. Retry only until the
+// game acknowledges it, with a release frame between attempts.
+static uint16_t battle_input(uint16_t mask) {
+    enum { Shoulders=3072, South=32, Vertical=48, Actions=256|1|8|4 };
+    bool chord=(mask&Shoulders)==Shoulders;
+    bool pressed=chord && (lastInput&Shoulders)!=Shoulders;
+    uint16_t fresh=mask&~lastInput;
+    lastInput=mask;
+    if (!remaining && !chord) return mask;
+    CMCBattle info=cmc_battle();
+    if (info.cure==CureField) { remaining=0; return mask; }
+    if (pressed) {
+        wantCure=(mask&South)!=0;
+        remaining=20; // About a third of a second, including hit stop.
+    } else if ((fresh&Actions) || (!chord && (mask&Shoulders))) remaining=0;
+    if (!info.hp || info.drive || info.points<5 ||
+        (wantCure && (info.cure==CureFull || info.cure==CureUsed))) remaining=0;
+    if (chord) mask&=~(Shoulders|Vertical);
+    if (!remaining) return mask;
+    remaining--;
+    if ((keys&Shoulders)==Shoulders || info.points<8 || (wantCure && info.cure!=CureReady)) return mask;
+    return (mask&~Vertical)|Shoulders|(wantCure?South:0);
+}
 static uint8_t pixels[160][240][4];
 enum { OutputRate=32768 };
 static unsigned ratio=1, phase;
@@ -166,11 +199,12 @@ uint8_t *cmc_save(void) {
     return retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);
 }
 double cmc_rate(void) {return OutputRate;}
-void cmc_run(uint16_t mask) {if(running) {keys=title_input(mask);retro_run();}}
-void cmc_reset(void) {if(running) {keys=confirm=0;hasLoad=false;retro_reset();outPos=inPos;}}
+void cmc_run(uint16_t mask) {if(running) {keys=title_input(battle_input(mask));retro_run();}}
+void cmc_reset(void) {if(running) {cmc_clear_commands();keys=confirm=0;hasLoad=false;retro_reset();outPos=inPos;}}
 void cmc_close(void) {
     if(running) {retro_unload_game();retro_deinit();running=false;}
     iwram=ewram=NULL;
+    cmc_clear_commands();
     hasLoad=false;
     confirm=0;
 }
