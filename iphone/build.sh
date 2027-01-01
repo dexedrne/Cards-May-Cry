@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+bash prepare.sh
+xcodebuild -project CardsMayCry.xcodeproj -target CardsMayCry -configuration Release \
+  -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO SYMROOT="$PWD/build/Products" build
+cd build
+app=Products/Release-iphoneos/CardsMayCry.app
+plutil -lint "$app/Info.plist"
+cmp "$app/Action.bps" ../Action.bps
+cmp "$app/target.sha256" ../target.sha256
+xcrun lipo "$app/CardsMayCry" -verify_arch arm64
+stage=$(mktemp -d)
+trap 'rm -r "$stage"' EXIT
+mkdir "$stage/Payload"
+cp -R "$app" "$stage/Payload/"
+out="$PWD/Cards-May-Cry.ipa"
+rm -f "$out"
+(cd "$stage" && zip -qr "$out" Payload)

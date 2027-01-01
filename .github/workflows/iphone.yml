@@ -1,0 +1,34 @@
+name: Build iPhone
+on:
+  workflow_dispatch:
+    inputs:
+      recipient:
+        description: Base64 PEM public certificate for encrypted IPA delivery
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: brew install xcodegen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+      - run: bash iphone/build.sh
+      - name: Seal unsigned app for review
+        env:
+          CERTIFICATE: ${{ inputs.recipient }}
+        run: |
+          printf '%s' "$CERTIFICATE" | base64 -D > "$RUNNER_TEMP/recipient.pem"
+          "$(brew --prefix openssl@3)/bin/openssl" cms -encrypt -binary -aes256 -outform DER \
+            -in iphone/build/Cards-May-Cry.ipa -out Cards-May-Cry.cms "$RUNNER_TEMP/recipient.pem"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone
+          path: Cards-May-Cry.cms
+          retention-days: 1

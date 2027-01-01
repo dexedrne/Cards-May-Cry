@@ -1,0 +1,93 @@
+#include "Engine.h"
+#include "libretro.h"
+#include <stdatomic.h>
+#include <string.h>
+
+static bool running;
+static uint16_t keys;
+static uint8_t pixels[160][240][4];
+static double rate;
+enum { Capacity=8192, Mask=Capacity-1, SaveSize=32768 };
+static int16_t samples[Capacity][2];
+static atomic_uint inPos, outPos;
+
+static bool environment(unsigned cmd,void *p) {
+    if(cmd==RETRO_ENVIRONMENT_SET_PIXEL_FORMAT) return *(unsigned *)p==RETRO_PIXEL_FORMAT_RGB565;
+    if(cmd==RETRO_ENVIRONMENT_GET_CAN_DUPE) { *(bool *)p=true; return true; }
+    return cmd==RETRO_ENVIRONMENT_GET_INPUT_BITMASKS;
+}
+static void video(const void *v,unsigned w,unsigned h,size_t pitch) {
+    if(!v || w!=240 || h!=160) return;
+    for(unsigned y=0;y<h;y++) {
+        const uint16_t *row=(const uint16_t*)((const uint8_t*)v+pitch*y);
+        for(unsigned x=0;x<w;x++) {
+            unsigned c=row[x];
+            uint8_t *p=pixels[y][x];
+            p[0]=(c>>11)*255/31;
+            p[1]=((c>>5)&63)*255/63;
+            p[2]=(c&31)*255/31;
+            p[3]=255;
+        }
+    }
+}
+static void poll(void) {}
+static int16_t input(unsigned port,unsigned device,unsigned index,unsigned id) {
+    if(port || device!=RETRO_DEVICE_JOYPAD || index) return 0;
+    return id==RETRO_DEVICE_ID_JOYPAD_MASK ? keys : id<16 && (keys&(1u<<id));
+}
+static size_t batch(const int16_t *data,size_t frames) {
+    unsigned i=inPos, freeFrames=Capacity-(i-outPos);
+    for(unsigned n=0;n<frames && n<freeFrames;n++,i++) {
+        samples[i&Mask][0]=data[n*2];
+        samples[i&Mask][1]=data[n*2+1];
+    }
+    inPos=i;
+    return frames;
+}
+static void audio(int16_t l,int16_t r) { int16_t pair[]={l,r}; batch(pair,1); }
+void cmc_sound(float *left,float *right,unsigned frames) {
+    unsigned o=outPos, end=inPos;
+    for(unsigned n=0;n<frames;n++) {
+        if(o==end) {left[n]=right[n]=0;continue;}
+        left[n]=samples[o&Mask][0]/32768.f;
+        right[n]=samples[o&Mask][1]/32768.f;
+        o++;
+    }
+    outPos=o;
+}
+uint8_t *cmc_pixels(void) {return &pixels[0][0][0];}
+uint8_t *cmc_save(void) {
+    if(!running || retro_get_memory_size(RETRO_MEMORY_SAVE_RAM)<SaveSize) return NULL;
+    return retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);
+}
+double cmc_rate(void) {return rate;}
+void cmc_run(uint16_t mask) {if(running) {keys=mask;retro_run();}}
+void cmc_reset(void) {if(running) {keys=0;retro_reset();}}
+void cmc_close(void) {
+    if(running) {retro_unload_game();retro_deinit();running=false;}
+}
+bool cmc_open(const uint8_t *rom,size_t length,const uint8_t *save,size_t saveLength) {
+    if (!rom || length!=33554432 || memcmp(rom+0xac,"B8CE",4) ||
+        (saveLength && (saveLength!=SaveSize || !save))) return false;
+    cmc_close();
+    inPos=outPos=keys=0;
+    retro_set_environment(environment);
+    retro_set_video_refresh(video);
+    retro_set_audio_sample(audio);
+    retro_set_audio_sample_batch(batch);
+    retro_set_input_poll(poll);
+    retro_set_input_state(input);
+    retro_init();
+    struct retro_game_info game={.path="Cards-May-Cry.gba",.data=rom,.size=length};
+    if (!retro_load_game(&game)) {retro_deinit();return false;}
+    running=true;
+    struct retro_system_av_info av;
+    retro_get_system_av_info(&av);
+    rate=av.timing.sample_rate;
+    if(saveLength) {
+        uint8_t *dest=cmc_save();
+        if(!dest) {cmc_close();return false;}
+        memcpy(dest,save,saveLength);
+    }
+    return true;
+}

@@ -8,6 +8,8 @@ typedef unsigned int u32;
 enum { A=1, B=2, Right=16, Left=32, Up=64, Down=128, R=256, L=512 };
 enum { Light=1, Rise=8, Counter=12, Heavy=13, Dive=16, Airborne=0x8000 };
 
+#include "style.h"
+
 static int next_swing(u8 *w, u32 battle_flags) {
     if (w[0x161]!=2) return 14;
     // A connected rising strike can lead into an air string sooner.
@@ -69,6 +71,8 @@ void control(void) {
     if (flags&2) return;
     u16 held=*(u16*)0x02034000, tap=*(u16*)0x02034002;
     u16 frame=half(w,0x154);
+    Style *s=style(w);
+    if((held&(L|R))==(L|R) && (s->drive || s->points>=8)) return;
     int from_roll=0;
     if (state==30) {
         from_roll=roll_attack(frame,tap);
@@ -98,7 +102,9 @@ void control(void) {
         return;
     }
     if (!(held & (A|R))) return;
-    if (state==16 && frame < next_swing(w,word(b,0x68))) return;
+    int delay=next_swing(w,word(b,0x68));
+    if (s->drive && w[0x192]!=Heavy && delay==14) delay=10;
+    if (state==16 && frame < delay) return;
     if (held & Left) flags|=4;
     else if (held & Right) flags&=~4;
     else if (!from_roll) {
@@ -122,20 +128,27 @@ void control(void) {
     if (move!=Light) w[0x161]=2;
     w[0x190]=(move==Heavy)?2:0;
     w[0x191]=2;
-    w[0x192]=move;
+    // Drive uses a stronger pair of opening attacks from the native table.
+    w[0x192]=(s->drive && move==Light && w[0x161]<2) ? 16 : move;
 }
 
 // Direct attacks don't win a card comparison. Scope collision ownership to Sora's
 // update so enemy projectiles continue to target the player on the same frame.
 extern int update_sora(u8 *);
 int player(u8 *work) {
-    if (!active() || word(work,0x38)!=16) return update_sora(work);
+    if (!active()) return update_sora(work);
+    Style *s=style(work);
+    tick(s,half(work,0x6c),*(u16*)0x02034002,*(u16*)0x02034000);
+    if (word(work,0x38)!=16) return update_sora(work);
     u8 *b=battle;
     const u32 owner=0x20000000;
     u32 old=word(b,0x68)&owner;
     word(b,0x68)|=owner;
     u16 previous=half(work,0x154);
     int result=update_sora(work);
+    int contact=work[0x190]==2?12:7;
+    if (word(work,0x38)==16 && previous==contact && half(work,0x154)==contact+1 &&
+        (half(work,0x15a)&2)) score(s,work[0x192]);
     follow_through(work,b,previous);
     word(b,0x68)=(word(b,0x68)&~owner)|old;
     return result;

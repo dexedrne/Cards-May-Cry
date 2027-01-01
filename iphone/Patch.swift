@@ -1,0 +1,67 @@
+import Foundation
+import CryptoKit
+
+enum CartridgeError: LocalizedError {
+    case game, patch, save, engine
+    var errorDescription: String? {
+        switch self {
+        case .game: return "Choose the unzipped, clean US Chain of Memories .gba (32 MiB, B8CE) or this release’s standard patched game."
+        case .patch: return "Patch verification failed. Reinstall the app from the release."
+        case .save: return "Expected a 32 KiB CardsMayCry.srm. Back up your save in Files before replacing it."
+        case .engine: return "Couldn’t start the GBA core. Your save is unchanged."
+        }
+    }
+}
+
+enum Cartridge {
+    static let size = 32 * 1024 * 1024
+    static let clean = "6f6e7b61bb7b6ef7e2bea6e9dd01e70570a715835cc3713abe86186fd2c4e28d"
+
+    static func digest(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func load(_ url: URL) throws -> Data {
+        guard try url.resourceValues(forKeys: [.fileSizeKey]).fileSize == size else { throw CartridgeError.game }
+        var rom = try Data(contentsOf: url)
+        guard let hash = Bundle.main.url(forResource: "target", withExtension: "sha256"),
+              let bps = Bundle.main.url(forResource: "Action", withExtension: "bps") else { throw CartridgeError.patch }
+        let expected = try String(contentsOf: hash, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
+        let id = digest(rom)
+        if id == expected { return rom }
+        guard id == clean else { throw CartridgeError.game }
+        try apply(Data(contentsOf: bps), to: &rom)
+        guard digest(rom) == expected else { throw CartridgeError.patch }
+        return rom
+    }
+
+    // Our encoder emits equal-length SourceRead and TargetRead patches only.
+    static func apply(_ patch: Data, to rom: inout Data) throws {
+        let end = patch.count - 12
+        guard end > 4, patch.starts(with: "BPS1".utf8) else { throw CartridgeError.patch }
+        var i = 4, pos = 0
+        func number() throws -> Int {
+            var result = 0
+            for shift in stride(from: 0, through: 28, by: 7) {
+                guard i < end else { throw CartridgeError.patch }
+                let n = Int(patch[i])
+                i += 1
+                result += ((n & 127) + (shift == 0 ? 0 : 1)) << shift
+                if n >= 128 { return result }
+            }
+            throw CartridgeError.patch
+        }
+        guard try number() == rom.count, try number() == rom.count, try number() == 0 else { throw CartridgeError.patch }
+        while i < end {
+            let op = try number(), length = (op >> 2) + 1
+            guard pos + length <= rom.count, op & 3 <= 1 else { throw CartridgeError.patch }
+            if op & 1 == 1 {
+                guard i + length <= end else { throw CartridgeError.patch }
+                rom.replaceSubrange(pos..<(pos + length), with: patch[i..<(i + length)])
+                i += length
+            }
+            pos += length
+        }
+        guard pos == rom.count else { throw CartridgeError.patch }
+    }
+}

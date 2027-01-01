@@ -1,0 +1,12 @@
+#pragma once
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
+bool cmc_open(const uint8_t *rom, size_t length, const uint8_t *save, size_t saveLength);
+void cmc_close(void);
+void cmc_run(uint16_t keys);
+void cmc_reset(void);
+uint8_t *cmc_pixels(void);
+uint8_t *cmc_save(void);
+double cmc_rate(void);
+void cmc_sound(float *left, float *right, unsigned frames);

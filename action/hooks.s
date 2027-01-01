@@ -24,6 +24,7 @@ hud:
     bl active
     cmp r0,#0
     beq draw
+    bl style_draw
     pop {r4,r5,pc}
 draw:
     sub sp,#16

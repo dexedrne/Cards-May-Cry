@@ -5,3 +5,8 @@
 *.zip
 dist/
 node_modules/
+iphone/Vendor/
+iphone/build/
+iphone/*.xcodeproj/
+*.ipa
+xcuserdata/

@@ -15,7 +15,7 @@ function compile() {
       "-ffreestanding","-c",path.join(__dirname,"combat.c"),"-o","combat.o");
     run("arm-none-eabi-as",path.join(__dirname,"hooks.s"),"-o","hooks.o");
     run("arm-none-eabi-ld","-Ttext=0x09ff0000","-e","input","hooks.o","combat.o","-o","action.elf");
-    run("arm-none-eabi-objcopy","-O","binary","-j",".text","action.elf","action.bin");
+    run("arm-none-eabi-objcopy","-O","binary","-j",".text","-j",".rodata","action.elf","action.bin");
     const symbols = {};
     for (const row of run("arm-none-eabi-nm","action.elf").split("\n")) {
       const [addr,type,name] = row.split(" ");
@@ -49,6 +49,15 @@ async function assemble(source) {
     target.writeUInt16LE(0x4718,offset+2); // bx r3
     target.writeUInt32LE(address|1,offset+4);
   }
+  const task=0x1edae40;
+  if (source.readUInt32LE(task+8)!==0x801e855 || source.readUInt32LE(task+20)!==0x1ac)
+    throw Error("Unexpected player task");
+  for(const [name,offset] of Object.entries({style_init:4,style_exit:16})) {
+    const address=symbols[name];
+    if (!(address>=0x09ff0000 && address<0x09ff0000+code.length)) throw Error("Missing style callback");
+    target.writeUInt32LE(address|1,task+offset);
+  }
+  target.writeUInt32LE(0x1bc,task+20);
   const settingsOffset=symbols.roll_settings-0x08000000;
   if (!(settingsOffset>=tail && settingsOffset+3<=tail+code.length) ||
       !target.subarray(settingsOffset,settingsOffset+3).equals(Buffer.from([10,30,1])))
