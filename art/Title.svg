@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="160" viewBox="0 0 120 160">
 <defs>
- <clipPath id="neck"><path d="M0 0H120V41L79 45 65 56 54 48H0Z"/></clipPath>
+ <clipPath id="neck"><path d="M0 0H120V39L81 42 67 52 55 46H0Z"/></clipPath>
  <linearGradient id="leather" x2=".85" y2=".5">
   <stop stop-color="#78798c"/><stop stop-color="#343346" offset=".37"/><stop stop-color="#13101b" offset=".84"/><stop stop-color="#444354" offset="1"/>
  </linearGradient>
@@ -15,76 +15,78 @@
   <path fill="#fff9dc" stroke="#af6826" stroke-width=".7" d="M-4-2V-14H4V-2Z"/>
   <path fill="#bc3430" stroke="none" d="M0-11Q-4-14-3-10L0-5 3-10Q4-14 0-11"/>
  </g>
- <g id="memory" stroke="#c8b999" stroke-width="1">
-  <path fill="#afa194" d="M0 0V-39L6-33 12-43 18-33 24-39V0Z"/>
-  <path fill="#fdf8e8" d="M3-29H21V-3H3Z"/>
-  <path fill="#bdafa1" d="M12-26L18-17 12-7 6-17Z"/>
- </g>
  <g id="boot" stroke="#120f1a" stroke-width="1.5">
   <path fill="#171525" d="M-6-16L7-15 7-5 9 0 8 6Q-2 10-19 6L-19 2Q-19-4-9-5Z"/>
   <path fill="url(#leather)" d="M-18 3Q-19-4-10-4L-6-10 6-9 8 0Q-2 6-18 3"/>
   <path fill="none" stroke="#9996a9" stroke-width="1.2" d="M-16 0L-11-2M-9-5L-5-2M-6-8L-2-5M2-6L6-6"/>
  </g>
 </defs>
-<g id="memories" opacity=".73">
- <use xlink:href="#memory" transform="translate(31 33) rotate(-35) scale(1.35)"/>
- <use xlink:href="#memory" transform="translate(105 43) rotate(34) scale(1.35)"/>
- <use xlink:href="#memory" transform="translate(9 113) rotate(-15) scale(1.04)"/>
- <use xlink:href="#memory" transform="translate(98 134) rotate(26) scale(1.75)"/>
- <use xlink:href="#memory" transform="translate(109 174) rotate(-26) scale(1.3)"/>
- <path fill="#e2d9cc" d="M39 6L116 81 70 125 5 60Z"/>
- <path fill="none" stroke="#fff" stroke-width="2" d="M-4 99L118-12M14 0L120 99M39 137L126 48"/>
+<image id="sky" width="120" height="160" xlink:href="Twilight.png"/>
+<g fill="#ecac50">
+ <path d="M34 7L35 12 39 13 35 14 34 19 33 14 29 13 33 12Z"/>
+ <path d="M23 17L24 20 26 21 24 22 23 25 22 22 20 21 22 20Z"/>
+ <path transform="translate(-6 5)" d="M16 77L17 81 20 82 17 83 16 87 15 83 12 82 15 81Z"/>
 </g>
-<g id="figure" stroke="#17111e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
- <!-- Far leg and boot -->
- <path fill="#171320" d="M61 75L41 64Q30 61 30 71L25 93 38 98 46 85 59 92Z"/>
- <path stroke="none" fill="#4c485c" d="M32 72Q31 62 46 69L36 70 30 89Z"/>
- <use xlink:href="#boot" transform="translate(31 95) rotate(-36) scale(.78)"/>
- <!-- Coat tails -->
- <path fill="url(#leather)" d="M51 69Q78 65 95 83Q100 94 120 96L101 102 112 106Q94 113 70 102L54 98Z"/>
- <path fill="#100f1c" d="M60 83Q82 98 104 102Q83 102 76 99L94 107 62 100Z"/>
- <path fill="none" stroke="#9da0b2" d="M81 79Q96 94 109 95"/>
- <!-- Bent leg, long boot -->
- <path fill="url(#leather)" d="M71 76L60 91 55 101Q51 103 46 124L32 120 36 94Q38 87 53 74Z"/>
- <path fill="#17121e" d="M35 94Q46 85 54 87L44 98 39 119 33 118Z"/>
- <use xlink:href="#boot" transform="translate(36 124) rotate(-17) scale(1.16)"/>
- <!-- Card arm -->
- <path fill="url(#leather)" d="M71 44Q60 49 56 58L42 48 34 57Q49 76 61 70L73 56Z"/>
- <path stroke="none" fill="#858297" d="M44 52L56 61 61 55 57 65Z"/>
- <path fill="#171321" d="M44 46L34 56 39 62 48 51Z"/>
- <g transform="translate(41 53) rotate(-23)">
-  <use xlink:href="#card" transform="rotate(-58)"/>
-  <use xlink:href="#card" transform="rotate(-30)"/>
-  <use xlink:href="#card" transform="rotate(-2)"/>
-  <use xlink:href="#card" transform="rotate(26)"/>
+<g id="figure" stroke="#17111e" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+ <!-- Raised knee and far boot -->
+ <path fill="url(#leather)" d="M68 74Q57 75 42 69Q28 66 28 74L30 81 39 99 49 93 45 83 59 92Z"/>
+ <path fill="#0f1020" d="M29 74L35 71 41 76 38 79 44 92 38 94 32 79Z"/>
+ <path fill="none" stroke="#b6b4c9" d="M31 72Q34 67 43 71M32 78L37 86"/>
+ <use xlink:href="#boot" transform="translate(36 97) rotate(-17) scale(.77)"/>
+ <!-- The coat fans out behind the key -->
+ <path fill="url(#leather)" d="M78 65Q87 74 98 79L118 82 109 89 117 91Q99 97 91 95L107 102Q85 107 72 99L56 92Z"/>
+ <path fill="#101020" d="M73 78Q89 83 103 89L89 87 97 93 80 90Q89 100 101 101L77 98Z"/>
+ <path fill="none" stroke="#7f809e" stroke-width="1.1" d="M85 75Q100 84 114 83M78 90L87 98"/>
+ <!-- Forward leg -->
+ <path fill="url(#leather)" d="M76 78L70 92Q67 98 60 104L53 124 39 119 44 96Q49 91 63 80Z"/>
+ <path fill="#10101c" d="M47 97L58 94 64 98 55 103 50 116 42 113Z"/>
+ <path fill="none" stroke="#8388a4" d="M49 102L45 112M42 113L53 116"/>
+ <use xlink:href="#boot" transform="translate(50 124) rotate(-12) scale(1.18)"/>
+ <!-- Raised forearm and cards -->
+ <path fill="url(#leather)" d="M71 43Q59 41 54 54L48 37 39 46Q46 66 55 66Q66 61 72 52Z"/>
+ <path fill="#131220" d="M53 57L56 53 59 62 54 65 45 59 50 60 45 53Z"/>
+ <path stroke="#9d9fb9" fill="none" d="M49 43L53 53M47 46L49 48"/>
+ <g transform="translate(6 -9)"><path fill="#171321" d="M42 41L33 50 39 58 49 49Z"/>
+ <g transform="translate(41 48) rotate(-7) scale(.87)">
+  <use xlink:href="#card" transform="rotate(-48)"/>
+  <use xlink:href="#card" transform="rotate(-24)"/>
+  <use xlink:href="#card"/>
  </g>
- <path fill="#2f2b3d" d="M39 56Q32 54 31 50L32 47 37 49 40 46Q45 46 42 52Z"/>
- <path fill="none" stroke="#a09bb0" d="M33 49L36 51 40 49"/>
- <!-- Cloak -->
- <path fill="url(#leather)" d="M69 39Q88 32 94 48L83 62 78 74Q81 91 69 108L60 103 58 108Q41 108 29 97L44 84Q54 75 56 65L58 54Z"/>
- <path fill="#171320" d="M85 49L76 72 63 97 75 87 67 99 78 92 83 70Z"/>
- <path fill="#2a2638" d="M66 68Q56 88 45 95L53 95 42 102 56 105Z"/>
- <path stroke="#a3a0ad" stroke-width="1.25" fill="none" d="M64 58L61 75Q53 88 30 97M61 75L58 105"/>
- <path stroke="#fff5e8" stroke-width=".7" d="M64 61L62 74"/>
- <path fill="#13101d" d="M76 42Q99 24 106 51L90 48 105 59 89 58Z"/>
- <!-- Head socket for the dialogue sprite -->
- <g clip-path="url(#neck)"><image id="portrait" xlink:href="Dialogue.png" width="47" height="70.5" x="-92" y="2" transform="scale(-1 1)"/></g>
- <path fill="#292638" d="M54 47L65 58Q73 48 90 45L83 52Q75 55 65 64L58 57Z"/>
- <path stroke="#9695a9" fill="none" d="M56 50L65 60Q74 50 87 47"/>
- <path stroke="#c7cad8" stroke-width="1.8" stroke-dasharray="1.1 2.1" fill="none" d="M59 55Q65 67 78 54"/>
- <path stroke="#cdd2df" stroke-width="1.1" fill="none" d="M60 56L56 66M76 56L75 69"/>
- <path stroke="#e4e6ea" stroke-width="2.2" d="M56 65L55 69M75 67V71"/>
- <!-- Key and gloved sword arm -->
- <g transform="translate(94 79) rotate(34)">
-  <path fill="url(#metal)" d="M-3 4V61H3V58H12V53H9V50H12V46H3V4Z"/>
-  <path stroke="white" stroke-width=".9" d="M-1 7V59"/>
-  <path fill="url(#gold)" stroke="#613724" d="M-10-8Q-12-5-10 9L-5 11H5L10 9Q13 3 10-8H5V6H-5V-8Z"/>
-  <path fill="#234586" d="M-5 9H5V13H-5Z"/>
+ <path fill="#2f2b3d" d="M40 52Q33 50 32 44L34 43 38 45 41 40Q44 40 43 45Z"/>
+ <path fill="none" stroke="#a09bb0" d="M34 45L37 47 40 46"/>
  </g>
- <path fill="url(#leather)" d="M80 47Q90 41 97 48L108 57Q108 66 101 79L88 74 93 62Q83 59 80 47Z"/>
- <path fill="#14101b" d="M83 52L96 59 99 66 95 71 102 72 93 75 89 71 93 63 87 60Z"/>
- <path stroke="#9291a4" fill="none" d="M85 47Q92 45 96 50M105 59L101 67M89 72L100 77"/>
- <path fill="#262337" d="M91 73L100 78 98 84 94 86 87 82 86 78Z"/>
- <path stroke="#8f89a2" stroke-width="1" d="M89 78L92 81M92 77L95 80M95 77L98 80"/>
+ <!-- Torso and open split hem -->
+ <path fill="url(#leather)" d="M62 41Q74 37 88 44L86 57 78 72Q74 88 85 103L76 101 78 105Q62 103 53 93L47 93 39 84 30 70Q35 67 45 71L56 73 59 62 57 51Z"/>
+ <path fill="#11101f" d="M81 50L79 64 74 75 78 94 69 84 73 96 63 91 65 75Z"/>
+ <path fill="#302d43" d="M60 72L45 78 53 80 45 84 38 76 43 84 54 89Z"/>
+ <path stroke="#777993" fill="none" d="M34 70Q42 70 49 74M81 101L71 96M69 63L74 58"/>
+ <path stroke="#b5bbd2" stroke-width="1.4" fill="none" d="M63 55L61 70 52 81 37 84M61 70L57 83 62 100"/>
+ <path stroke="#faf3df" stroke-width=".8" d="M63 59L62 66M58 74L54 78"/>
+ <!-- Hood, face and collar -->
+ <path fill="#28283b" d="M70 45Q80 31 96 39L103 46 94 45 98 53 83 57Z"/>
+ <path fill="#100f1c" d="M72 45Q84 35 96 42L89 44 94 48Z"/>
+ <g clip-path="url(#neck)"><image id="portrait" xlink:href="Dialogue.png" width="41" height="61.5" x="-94" y="4" transform="rotate(-8 70 32) scale(-1 1)"/></g>
+ <path stroke="#2461ae" stroke-width="1.35" d="M71 28L72 28M61 30L61.5 30"/>
+ <path stroke="#effaff" stroke-width=".8" d="M71 27L71.4 27M61 29L61.3 29"/>
+ <path fill="#232337" d="M55 42L66 52Q72 43 88 41L81 48Q74 48 65 58L60 52Z"/>
+ <path stroke="#aaa8ba" fill="none" d="M58 46L65 54Q72 46 84 43"/>
+ <path stroke="#dad9e4" stroke-width="1.7" stroke-dasharray=".9 2" fill="none" d="M60 51Q67 64 78 49"/>
+ <path stroke="#b0b2c5" stroke-width="1.2" fill="none" d="M60 50L56 59M77 51L75 63"/>
+ <path stroke="#f3eee8" stroke-width="2.1" d="M56 59L55 63M75 61V65"/>
+ <!-- Key, guard and chain -->
+ <g transform="translate(94 76) rotate(19)">
+  <path fill="url(#metal)" d="M-3 4V61H3V58H14V53H10V50H14V45H3V4Z"/>
+  <path stroke="white" stroke-width=".9" d="M-1 7V59M4 46H12"/>
+  <path fill="url(#gold)" stroke="#693616" d="M-11-8L-11 6Q-11 10-6 10H6Q11 10 11 6V-8H6V5H-6V-8Z"/>
+  <path fill="#274b9c" d="M-4 9H4L5 13H-5Z"/>
+  <path fill="none" stroke="#fef3cd" d="M-9-5V5Q-9 7-6 7H6"/>
+ </g>
+ <path fill="none" stroke="#55424c" stroke-width="1.7" stroke-dasharray=".8 1.8" d="M104 73Q119 84 107 100"/>
+ <path fill="#3c344b" d="M107 97L110 102 107 107 104 102Z"/>
+ <path fill="url(#leather)" d="M81 46Q88 40 95 49L102 60 101 74 89 71 90 62Q82 58 81 46Z"/>
+ <path fill="#121120" d="M82 51L94 58 98 63 96 67 100 68 94 70 90 67 91 62 85 57Z"/>
+ <path fill="none" stroke="#9e9eb3" d="M86 45Q92 45 96 52M99 61L98 64M90 69L100 72"/>
+ <path fill="#282638" d="M91 70L100 74 97 81 93 83 87 79 86 75Z"/>
+ <path stroke="#9999b3" stroke-width="1" d="M89 75L91 78M92 74L94 77M95 74L97 77"/>
 </g>
 </svg>

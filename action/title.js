@@ -8,8 +8,9 @@ const art=file=>path.join(__dirname,"../art",file);
 function render(close) {
   const portrait=run("magick",[art("Dialogue.png"),"-fuzz","14%","-transparent","#00ff00","-resize","384x576","png:-"],{maxBuffer:4e6});
   const svg=fs.readFileSync(art("Title.svg"),"utf8").replace("Dialogue.png","data:image/png;base64,"+portrait.toString("base64"))
-    .replace('viewBox="0 0 120 160"',close?'viewBox="8 12 79.5 106"':'viewBox="0 0 120 160"')
-    .replace('id="memories"',close?'display="none"':'id="memories"');
+    .replace("Twilight.png","data:image/png;base64,"+fs.readFileSync(art("Twilight.png")).toString("base64"))
+    .replace('viewBox="0 0 120 160"',close?'viewBox="2 5 88.5 118"':'viewBox="0 0 120 160"')
+    .replace('id="sky"',close?'display="none"':'id="sky"');
   const png=run("rsvg-convert",["-w","600","-h","800","-b","white"],{input:svg,maxBuffer:4e6});
   return run("magick",["png:-","-resize","120x160","-depth","8","rgb:-"],{input:png});
 }
@@ -22,7 +23,11 @@ const banks=[
   "ffffff 17121d 342132 54231e 873b1b b7742d e9aa52 ffdd83 fff0bf fffbe7 ab2831 d64939 fb7064 9c7880 594054",
   "ffffff 100e18 232031 444052 676278 a1a5b8 c6c4cf dfd9d0 ece5d7 6d3b22 af5b20 e48d2a f9b642 ffda7a fff1c4",
   "ffffff 100e18 272439 454256 686779 a3a3ae b9c3d8 d5d3dc f6f3ed 1a3562 3a5891 7292bf 9c5923 f3aa42 ffdc76",
-  "ffffff 110e18 27243a 37354b 59576e 71728a b2aab2 d5d2cc e9e0d1 562d20 884522 b86a3c ee905e ffbc85 ffdda8"
+  "ffffff 110e18 27243a 37354b 59576e 71728a b2aab2 d5d2cc e9e0d1 562d20 884522 b86a3c ee905e ffbc85 ffdda8",
+  "ffffff fff9f2 fff4df ffebcb ffe4b7 ffd69d ffc790 ffb48b f8a284 f39076 e8845e d76f4d c2654b a7513f 81413f",
+  "ffffff fff2e2 ffdab0 f9c397 eba686 dc9073 c37a65 ab5d54 81423e 5a3341 d8b3b6 bd949e 966e81 754b62 553447",
+  "ffffff fff0d7 ffdeaa ffc985 f29464 cb7452 ab5137 7f4336 4a2b32 211b2b 12111f 393448 6b667e 9c97b0 d7d8e6",
+  "ffffff ffebd8 f8cda5 ebab8f db8d79 b86c55 95514e 623d48 473749 13121d 2b273d 484358 69657a 9892a6 c6c7d4"
 ].map(row=>row.split(" ").map(s=>s.match(/../g).map(x=>parseInt(x,16))));
 const rgb555=([r,g,b])=>(r>>3)|((g>>3)<<5)|((b>>3)<<10);
 
@@ -61,7 +66,7 @@ function subtitle(rom) {
   // Each row is a seven-pixel mask. Keep the stems two pixels wide.
   const letters={
     C:[30,51,97,96,96,96,96,96,97,51,30],
-    A:[8,12,12,22,22,34,62,35,67,67,103],
+    A:[8,28,54,54,99,99,127,99,99,99,119],
     R:[126,51,51,51,54,60,54,54,51,51,123],
     D:[124,54,51,51,51,51,51,51,51,54,124],
     S:[62,99,97,112,60,30,7,3,67,99,62],
@@ -69,9 +74,9 @@ function subtitle(rom) {
     Y:[119,99,99,54,54,28,12,12,12,12,30]
   };
   const mask=new Set();
-  let left=6;
+  let left=4;
   for(const letter of "CARDS MAY CRY") {
-    if(letter===" "){left+=4;continue;}
+    if(letter===" "){left+=6;continue;}
     for(let y=0;y<11;y++) for(let x=0;x<7;x++) {
       if(letters[letter][y] & (64>>x)) mask.add((y+2)*112+left+x);
     }
@@ -82,7 +87,7 @@ function subtitle(rom) {
   for(let y=0;y<16;y++) for(let x=0;x<112;x++){
     const at=y*112+x;
     const border=[-113,-112,-111,-1,1,111,112,113,-224].some(d=>mask.has(at+d));
-    const c=mask.has(at)?[15,14,14,13,12,11,10,11,12,13,11][y-2]:border?1:0;
+    const c=mask.has(at)?[15,15,14,14,13,12,10,10,11,13,12][y-2]:border?1:0;
     const tile=(x>>5)*8+(y>>3)*(x<96?4:2)+((x>>3)&3);
     gfx[32*tile+(y&7)*4+((x>>1)&3)]|=c<<(4*(x&1));
   }
@@ -121,6 +126,12 @@ module.exports=function title(rom) {
   rom.fill(0x11,0x17c77b8+32,0x17c77b8+64);
   background(rom,render(true),0x183e398,2);
   background(rom,render(false),0x183eb98,302);
+  // Indigo behind the silver lettering, sunset gold on the heart and subtitle.
+  const tint=(addr,row)=>row.split(" ").forEach((hex,i)=>
+    rom.writeUInt16LE(rgb555(hex.match(/../g).map(c=>parseInt(c,16))),addr+2*i));
+  tint(0x184a738,"1080b8 ffffff fffaf4 8987a1 af9c9d 261d35 35253a 503143 74404a 99524c be6547 d67b45 eca152 f3b969 ffda92 ffedcd");
+  tint(0x184a718,"2048a8 101121 252039 33314b 393651 464362 534d68 645b71 736d86 837d93 a5a4ba bfbfd3 dfdfed eeedf2 f8f8ff ffffff");
+  tint(0x184a6f8,"00b0a8 210f21 482139 714735 844623 90471a a65b1c c2781f e09521 f4a82e f7b331 f8c557 fbd374 ffe391 fff1ba fffbee");
   subtitle(rom);
   assert(rom.subarray(0x17cf798,0x17cf798+240*64).every(index=>index>=176));
   for(const [map,first] of [[0x183e398,2],[0x183eb98,302]]) {
