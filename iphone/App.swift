@@ -42,17 +42,17 @@ struct Console: View {
                 (Text("Cards ") + Text("May Cry").foregroundColor(.pink))
                     .font(.system(size: 44, weight: .black, design: .serif)).italic().minimumScaleFactor(0.65).lineLimit(1)
                 if game.ready {
-                    Button("Resume") { game.resume() }.buttonStyle(.borderedProminent)
+                    Button("Resume") { game.resume() }.buttonStyle(.borderedProminent).foregroundColor(.black).controlSize(.large)
                     Button("Restart game") { reset = true }
                 } else {
                     Text("Choose your clean US copy of Chain of Memories (.gba) in Files. The patch runs here and your original stays untouched.")
                     Button { importing = true } label: {
                         Label("Open game", systemImage: "folder.fill")
-                    }.buttonStyle(.borderedProminent)
+                    }.buttonStyle(.borderedProminent).foregroundColor(.black).controlSize(.large)
                 }
                 Divider()
                 Text("A   Chain      B   Jump\nL   Roll         R   Heavy").font(.headline.monospaced())
-                Text("Finish the card tutorial. In regular fights, hit ↑ + R, follow with A, then ↓ + R to dive. Mix moves to reach B rank, then tap DRIVE. Tap R midway through a roll to counter.")
+                Text("Finish the card tutorial. In regular fights, hit ↑ + R, follow with A, then ↓ + R to dive. Mix moves to reach B rank, then tap DRIVE. Tap R midway through a roll to counter.")
                 Text("Use in-game save points. Back up CardsMayCry.srm in Files before deleting the app.").foregroundColor(gold)
                 Link("mGBA core · MPL 2.0 · source", destination: URL(string: "https://github.com/mgba-emu/mgba/tree/d93e4449b8b2ed334e70bd1eb629d3a4484851cb")!)
             }.frame(maxWidth: 480, alignment: .leading).padding(28).frame(maxWidth: .infinity)
