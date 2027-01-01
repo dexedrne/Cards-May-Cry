@@ -19,12 +19,6 @@ static void score(Style *s,u8 move) {
         s->idle=150;
     }
 }
-// Each CP choice adds twelve frames, up to three extra seconds.
-static unsigned drive_bonus(unsigned cp) {
-    volatile unsigned bonus=0; // Keep Thumb builds independent of a division runtime.
-    while(cp>=300 && bonus<180) { cp-=25; bonus+=12; }
-    return bonus;
-}
 static void tick(Style *s,u16 hp,u16 tap,u16 held,u16 cp) {
     if(hp<s->hp) {
         s->points=s->points>5?s->points-5:0;

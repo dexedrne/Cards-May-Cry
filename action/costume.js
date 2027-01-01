@@ -298,6 +298,26 @@ const movement={
     "....9.979.99....",
     ".......9........",
   ],
+  lean:[
+    ".............9..",
+    ".........9..9b9.",
+    "........9b99b89.",
+    ".....9.9b8bb8a9.",
+    "....9b9b8a7ba799",
+    "....9b8ba7a78bb9",
+    ".99.9aa7ab8b879.",
+    ".9bb77bb8aa7bb99",
+    "..9ab8ba77aba7b9",
+    ".9b8ba7ab87ab79.",
+    "9bba7ba7a7ba7aa9",
+    ".9797a7ca7dca79.",
+    "..9a997a7d99a9..",
+    "..971ef7dc979...",
+    "..9deefdcc91....",
+    "..9cdddd991.....",
+    "...9d779........",
+    "....999.........",
+  ],
   bb:[
     ".........9......",
     "........9b9.9...",
@@ -323,6 +343,18 @@ for(const [angle,rows] of Object.entries(movement)) {
   assert(rows.length===18 && rows.every(row=>/^[.1-9a-f]{16}$/.test(row)));
   movement[angle]=Array.from(rows.join(""),c=>c==="."?0:parseInt(c,16));
 }
+// These banks turn mid-swing. Use the pose, not just the bank direction.
+// l = left, d = downward lunge, f = three-quarter, b = back, r = rear left.
+// Keep the original rotation for inverted poses and faces behind the guard.
+const swings={
+  50:"lll..ddfdl..l", 54:"..flr", 55:"ld.dd", 56:"dldlrr",
+  57:"ldldl", 58:"drrlldlr", 59:"flr..", 60:"..llrrbb",
+  65:"lrr..ll...", 66:"lll....", 67:"ld..dl",
+  70:"lll.llllddllrl", 71:"....rl....dlrr", 72:"bl..rrdd",
+  73:"br...rrr.", 74:"d.dddrrlrrrl", 75:"...rdllbrll"
+};
+const facing={l:"ll",d:"lean",f:"fl",b:"bb",r:"bl"};
+
 function convert(source,sprites) {
   const target=Buffer.from(source);
   let total=0,changed=0;
@@ -337,7 +369,9 @@ function convert(source,sprites) {
     const angle=name.slice(4,6);
     const atlas=sprites[{ff:0,fl:1,ll:2,bl:3,bb:4}[angle]??0];
     const writes=new Map();
-    for(const pieces of frames) {
+    const turns=angle==="ll"?swings[Number(name.slice(6))]:null;
+    if(turns) assert.equal(turns.length,frames.length);
+    for(const [frame,pieces] of frames.entries()) {
       total++;
       const map=frameMap(pieces,at,end), visible=new Map();
       for(const [key,ids] of map) visible.set(key,ids.map(i=>pixel(source,i)).find(Boolean)||0);
@@ -350,8 +384,9 @@ function convert(source,sprites) {
 
       const idle=pieces===frames[0] && (name.endsWith("00") || name==="sor1ll50");
       const standing=walk || idle;
-      const redraw=standing || run || name.endsWith("03") || name==="sor1ll51" || name==="sor1ll53";
-      const head=redraw?movement[angle]:atlas;
+      const turn=facing[turns?.[frame]];
+      const redraw=turn || standing || run || name.endsWith("03") || name==="sor1ll51" || name==="sor1ll53";
+      const head=redraw?movement[turn || angle]:atlas;
       // The blade crosses both sleeves and boots. Keep its connected silver
       // pixels even when they lie below the hem or above the character.
       const silver=new Set(), blade=new Set(), legs=[];
@@ -393,11 +428,19 @@ function convert(source,sprites) {
         const x=(key&1023)-cx+8,y=(key>>10)-top,c=visible.get(key);
         const id=c?ids.find(i=>pixel(source,i)):ids[0];
         const u=(key&1023)-hip,v=(key>>10)-waist;
-        if(blade.has(key) || gold.has(key)) continue;
+        // On the first light swing the hilt passes behind his head.
+        const behind=name==="sor1ll55" && frame===0 && x>=0 && x<16 && y>=0 && y<18;
+        if(!behind && (blade.has(key) || gold.has(key))) continue;
+        // A raised glove peeks out behind the old diagonal running spike.
+        if(name==="sor1fl02" && (frame===5 || frame===6) && y<7 && x>=16) {
+          writes.set(id,0);
+          continue;
+        }
         if(redraw && y>=0 && y<18 && x>=-5 && x<=20) {
           const shade=x>=0 && x<16?head[y*16+x]:0;
           // Clear stray spikes while retaining the arm behind the head.
-          if(shade || (y<15 && (standing || (x>=0 && x<16 && y<10) || (c>=9 && c<=11) || (x<12 && x>=0)))) {
+          const oldHair=c>=9 && c<=11;
+          if(shade || (y<15 && (standing || oldHair || (x>=0 && x<(y<10?16:12))))) {
             writes.set(id,shade);
             continue;
           }
@@ -443,6 +486,15 @@ function convert(source,sprites) {
 // US event and card-message scripts contain aligned pointers to UTF-16.
 function renameDialogue(source,target) {
   const old=Buffer.from("Sora","utf16le"), name=Buffer.from("Roxas","utf16le");
+  // Roxas adds seven pixels. Swap only separators in the ten crowded
+  // US messages. Offsets count UTF-16 units before the substitution.
+  const breaks=new Map([
+    [0xfca39a,[26,32,42]], [0xff95d6,[37,44]],
+    [0x1018602,[21,29]], [0x101e2a6,[25,29,50,59]],
+    [0x101dc44,[39,57]], [0x102ad2c,[18,31,43,64]],
+    [0xfdc024,[52,60,83,86]], [0x10215ce,[93,103]],
+    [0xfc766a,[23,31]], [0x102adce,[15,32]]
+  ]);
   const lines=new Map(), copies=[];
   for(let i=source.indexOf(old,0xf80000);i>=0;i=source.indexOf(old,i+old.length)) {
     let start=i;
@@ -465,7 +517,18 @@ function renameDialogue(source,target) {
         let from=start;
         for(let i=start;;i+=2) {
           if(!source.readUInt16LE(i)) { append(from,i+2); break; }
-          if(source.subarray(i,i+old.length).equals(old)) {
+          const unit=(i-start)/2;
+          if(breaks.get(start)?.includes(unit)) {
+            append(from,i);
+            const c=source.readUInt16LE(i);
+            assert(c===32 || c===10);
+            // Reuse the empty third row without pushing the next page down.
+            if(start!==0x102adce || unit!==32) {
+              target.writeUInt16LE(c===32?10:32,to);
+              to+=2;
+            }
+            from=i+2;
+          } else if(source.subarray(i,i+old.length).equals(old)) {
             append(from,i);
             to+=name.copy(target,to);
             from=i+old.length;

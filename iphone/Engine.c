@@ -59,7 +59,9 @@ CMCBattle cmc_battle(void) {
     if (w>0x40000-NativeSize-20) return (CMCBattle){0};
     const uint8_t *actor=ewram+w+SoraActor, *style=ewram+w+NativeSize;
     uint32_t hp=word(actor+ActorHP);
-    CMCBattle info={CureReady,hp&0xffff,hp>>16,style[0],word(style+4)&0xffff,RollOff,false};
+    unsigned cp=word(ewram+0x39bb0+GameCP)&0xffff;
+    CMCBattle info={CureReady,hp&0xffff,hp>>16,style[0],word(style+4)&0xffff,RollOff,false,
+                    cp,drive_bonus(cp)};
     if (!info.maxHP || info.hp>info.maxHP || info.points>24 || info.drive>540) return (CMCBattle){0};
     uint32_t state=word(ewram+w+SoraState);
     // The iPhone importer accepts only the standard 10–30 frame roll window.

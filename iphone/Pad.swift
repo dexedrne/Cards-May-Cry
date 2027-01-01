@@ -3,11 +3,16 @@ import SwiftUI
 extension CMCBattle {
     var canReverse: Bool { roll == RollStarting || roll == RollOpen }
     var driveReady: Bool { hp > 0 && points >= 8 && drive == 0 }
+    var rank: String { ["D", "C", "B", "A", "S", "SS", "SSS"][min(6, Int(points)/4)] }
     var driveTime: String { String(format: "%.1fs", ceil(Double(drive) / 6) / 10) }
+    var driveDuration: String {
+        String(format: "%.1fs", Double(120 + 10 * max(8, points) + bonusFrames) / 60)
+    }
+    var cureAmount: UInt32 { min(maxHP - hp, (maxHP+3)/4) }
     var charge: String { "\(points) / 8" }
     var cureHint: String {
         switch cure {
-        case CureReady: return "+\(min(maxHP - hp, (maxHP+3)/4)) HP"
+        case CureReady: return "+\(cureAmount) HP"
         case CureUsed: return "Healed"
         case CureDrive: return "In Drive"
         case CureFull: return "Full HP"
@@ -19,7 +24,7 @@ extension CMCBattle {
     var driveHint: String {
         if cure == CureField { return "In battle" }
         if drive > 0 { return driveTime }
-        return driveReady ? "Ready" : charge
+        return driveReady ? driveDuration : charge
     }
 }
 

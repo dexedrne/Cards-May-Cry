@@ -73,6 +73,8 @@ struct Console: View {
                     .accessibilityLabel("Cards May Cry")
                 if game.ready {
                     Button("Resume") { game.resume() }.buttonStyle(.borderedProminent).foregroundColor(.black).controlSize(.large)
+                    let battle = cmc_battle()
+                    if battle.cure != CureField { BattleSummary(battle: battle) }
                     Toggle("Skip story cutscenes", isOn: $skipScenes).tint(.blue)
                     Text("Skips scripted scenes, speeds through movies and keeps combat lessons. Hold Start for a single story scene.").font(.callout)
                     ControllerCheck()
@@ -219,13 +221,37 @@ private struct ControllerCheck: View {
     }
 }
 
+private struct BattleSummary: View {
+    let battle: CMCBattle
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            BattleMeter(battle: battle, compact: true)
+            if battle.drive > 0 {
+                Text("Drive active. Cure returns when the timer ends.")
+            } else {
+                if battle.points < 8 {
+                    Text("\(8 - battle.points) more Style points to reach B. Switch attacks on hit for +3.")
+                } else {
+                    Text("\(battle.points) Style points. Cure costs 8. Drive spends all of them.")
+                }
+                Text("Cure · " + (battle.cureAmount == 0 ? "Full HP" : "+\(battle.cureAmount) HP") + " · Down + L + R")
+                Text("Drive · \(battle.driveDuration)\(battle.points < 8 ? " at B" : "") · L + R")
+            }
+            Text("\(battle.cp) CP · " + String(format: "+%.1fs Drive", Double(battle.bonusFrames)/60))
+                .foregroundStyle(.yellow)
+        }
+        .font(.callout).padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
+    }
+}
+
 struct BattleMeter: View {
     let battle: CMCBattle
     let compact: Bool
 
     var body: some View {
         let driving = battle.drive > 0
-        let rank = ["D", "C", "B", "A", "S", "SS", "SSS"][min(6, Int(battle.points)/4)]
         let tint: Color = driving ? .orange : battle.driveReady ? .yellow : .cyan
         HStack(spacing: compact ? 5 : 9) {
             Image(systemName: "heart.fill")
@@ -244,7 +270,7 @@ struct BattleMeter: View {
                 }
             }
             Text(battle.canReverse ? "COUNTER" : battle.roll == RollHit ? "COUNTER HIT" :
-                 driving ? "DRIVE " + battle.driveTime : "STYLE " + rank + (battle.driveReady ? " · READY" : " · " + battle.charge))
+                 driving ? "DRIVE " + battle.driveTime : "STYLE " + battle.rank + (battle.driveReady ? " · READY" : " · " + battle.charge))
                 .foregroundStyle(tint).monospacedDigit()
         }
         .font(.system(size: compact ? 12 : 14, weight: .heavy, design: .rounded))

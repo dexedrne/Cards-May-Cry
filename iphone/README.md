@@ -2,7 +2,7 @@
 
 Play Action Preview 08 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-28/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-29/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
 2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 08 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
 4. Press **A** to advance through the opening lesson and Leon’s combat tips. In a fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **CURE** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
@@ -22,6 +22,8 @@ Choose **Load** and press **A** on your file to continue from a save point. **Re
 Turn on **Pause → Skip story cutscenes** to skip supported scenes and fast-forward movies silently at up to 8×. Lessons, map doors and menus still need input. Leave the option off and hold Start during a story event to skip just that scene.
 
 ## In battle
+
+Pause during combat to see your Style points, how much health Cure can restore and how much time CP adds to Drive. Below B rank the panel previews Drive at B. Once charged, the Drive button shows the duration you would get by spending your current points.
 
 Style is a combo grade. Vary your attacks to earn 3 points per new hit. Taking damage costs 5. Each 4 points advances one rank through D, C, B, A, S, SS and SSS. At B you can use Cure or Drive. Each +25 CP upgrade adds 0.2 seconds of Drive, up to +3 seconds at 650 CP.
 

@@ -47,3 +47,10 @@ FIELD(BattlePhase,BtlWork,unk_0A0,0xa0);
 FIELD(GameCP,GameState,progression.cp,0xfa);
 FIELD(GameFlags,GameState,flags,8);
 #undef FIELD
+
+// Each CP choice adds twelve frames, up to three extra seconds.
+static inline unsigned drive_bonus(unsigned cp) {
+    volatile unsigned bonus=0; // Keep Thumb builds independent of a division runtime.
+    while(cp>=300 && bonus<180) { cp-=25; bonus+=12; }
+    return bonus;
+}

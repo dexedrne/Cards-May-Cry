@@ -13,6 +13,7 @@ typedef struct {
     unsigned hp, maxHP, points, drive;
     enum CMCRoll roll;
     bool contact;
+    unsigned cp, bonusFrames;
 } CMCBattle;
 CMCBattle cmc_battle(void);
 void cmc_clear_commands(void);

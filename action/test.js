@@ -55,6 +55,19 @@ async function test(file) {
   }
   assert(speakerText(patched).includes("Sora"));
   assert.equal(speakerText(roxas),speakerText(patched).replace("Sora","Roxas"));
+  // US messages wrap after 155 pixels. A stray wrap can eat a page break.
+  const textBank=roxas.toString("utf16le",0x1f00000,0x1f10000).split("\uffff")[0];
+  assert.equal(textBank.match(/Roxas/g).length,212);
+  for(const line of textBank.split(/[\n\0]/)) {
+    let width=0;
+    for(const c of line) {
+      const glyph=c.charCodeAt(0);
+      if(glyph<256) width+=roxas.readUInt16LE(0xf7d438+2*glyph);
+      else if(glyph===0xe000) width+=roxas.readUInt16LE(0xf7d438+2*25);
+      else assert(glyph===0x4079 || glyph===0x4000);
+    }
+    assert(width<=155,"Roxas dialogue overflows the message window");
+  }
   const task=0x1edae40;
   assert.equal(patched.readUInt32LE(task+20),0x1c0);
   for(const offset of [4,16]){

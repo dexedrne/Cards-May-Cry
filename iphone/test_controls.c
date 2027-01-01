@@ -43,7 +43,13 @@ int main(void) {
     assert(cmc_battle().cure==CureWait);
     put(work+SoraState,1);
     assert(cmc_battle().cure==CureReady);
+    put(external+0x39bb0+GameCP,275);
+    assert(cmc_battle().bonusFrames==0);
+    put(external+0x39bb0+GameCP,650);
+    assert(cmc_battle().bonusFrames==180);
+    put(external+0x39bb0+GameCP,300);
     CMCBattle info=cmc_battle();
+    assert(info.cp==300 && info.bonusFrames==12);
     assert(info.hp==35 && info.maxHP==80 && info.points==8 && !info.drive);
     // Tap early, keep steering, then spend only when a changed attack lands.
     style[0]=5;
