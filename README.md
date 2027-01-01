@@ -26,13 +26,13 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 ## Play
 
-**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-14/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. Build 14 refines Roxas’s hair in the field and in battle. His HP portrait keeps the same silhouette as his expression changes. In Pause you can switch back to Sora. Save at a save point first.
+**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-15/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. Build 15 gives Roxas his black coat, silver chain and dark boots. The HP gauge and dialogue use the same new portrait. In Pause you can switch back to Sora. Save at a save point first.
 
 **Roxas on GBA** · Apply [Roxas.bps](iphone/Roxas.bps) to the standard Action Preview 07 output. It changes the field and combat sprites, HP portraits and dialogue portraits while keeping the original story and move timings. Keep your base game, patched game and saves separate. The iPhone app includes both options.
 
 <img src="screenshots/action/Roxas-Battle.png" width="420" alt="Roxas attacking in Traverse Town"> <img src="screenshots/action/Roxas.png" width="420" alt="Roxas speaking in Castle Oblivion in the patched GBA game">
 
-<img src="screenshots/action/Roxas-HP.png" width="395" alt="Normal, hit and low HP portraits captured during battle">
+<img src="screenshots/action/Roxas-Field.png" width="420" alt="Roxas in the black coat in Traverse Town"> <img src="screenshots/action/Roxas-HP.png" width="395" alt="Normal, hit and low HP portraits captured during battle">
 
 To rebuild the costume with Node and ImageMagick, run `node action/costume.js Action-07.gba art/Roxas.png local.bps` with your patched file. The converter uses the US sprite layouts from [Pheenoh/khcom](https://github.com/Pheenoh/khcom/tree/5dc49b75068bfe24e07bdaf365570d64682680c3/config/assets).
 
