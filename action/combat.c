@@ -57,9 +57,10 @@ static void follow_through(u8 *w, u8 *b, u16 previous) {
         word(w,0x150)=1536;
 }
 
+// Humanoid opponents keep their own AI. Preserve link play, Riku and lessons.
 int active(void) {
     u8 *b=battle;
-    return b && !(*(u32*)0x02039bb8 & 8) && !(word(b,0x68)&0x4800)
+    return b && !(*(u32*)0x02039bb8 & 8) && !(word(b,0x68)&0x4000)
         && !(word(b,0x6c)&8);
 }
 

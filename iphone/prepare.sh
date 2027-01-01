@@ -7,7 +7,7 @@ swift build/Check.swift
 export SDKROOT="$(xcrun --sdk iphoneos --show-sdk-path)"
 bash core.sh build -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDKROOT" \
   -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
-  -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
+  -DCMAKE_TRY_COMPILE_TARGET_TYPE=EXECUTABLE
 unset SDKROOT
 cp build/out/mgba_libretro.a build/mg/src/platform/libretro/libretro.h Vendor/
 {
