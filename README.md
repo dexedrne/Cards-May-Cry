@@ -1,10 +1,14 @@
 <h1><img src="art/Wordmark.png" width="480" alt="Cards May Cry"></h1>
 
-**[Get Action Preview 05](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.5/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.5/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Combat video](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.5/Cards-May-Cry-Air-Step.mp4) &nbsp; · &nbsp; [iPhone app](iphone/) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
+**[Get Action Preview 06](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Combat video](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry-Dash.mp4) &nbsp; · &nbsp; [iPhone app](iphone/) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
 
 Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**. In Sora's regular encounters and solo duels, swing directly, roll out of an attack and jump into an air combo. Sora’s deck HUD stays off and you can keep attacking without stocking cards, winning a card comparison or reloading.
 
-**New in Preview 05** · Tap **B** as an air strike lands to spring up, change direction and start a fresh combo. You can queue your next swing up to five frames early. The [iPhone player](iphone/) now supports physical controllers and upgrades the standard Preview 04 game on the device.
+**New in Preview 06** · Press **L** in midair to dash. Steer with the D-pad and attack after the first three frames. At B rank, choose between Drive and a heal with **Down + L + R**.
+
+| Dash toward a target | Mend during a dive |
+| --- | --- |
+| ![Sora dashes toward a flying enemy](screenshots/action/Dash.png) | ![A green plus confirms recovery](screenshots/action/Mend.png) |
 
 | Air step | Dive after the second air string |
 | --- | --- |
@@ -22,13 +26,13 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 ## Play
 
-**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.5/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally.
+**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally.
 
 **Desktop patcher**
 
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.5/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser.
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser.
 2. Choose a clean 32 MiB US copy of the original GBA game (B8CE). The patcher works offline and saves a new file.
-3. Click **Save local game**. Open **Cards-May-Cry-Action-05.gba** in mGBA. Custom settings add a suffix to the filename. Back up your original save and use a separate save for this preview.
+3. Click **Save local game**. Open **Cards-May-Cry-Action-06.gba** in mGBA. Custom settings add a suffix to the filename. Back up your original save and use a separate save for this preview.
 
 If you already have a BPS patcher, apply the BPS directly to a clean original instead. Start fresh from the original even if you've played an earlier version. Keep full game files and saves private.
 
@@ -42,6 +46,8 @@ If you already have a BPS patcher, apply the BPS directly to a clean original in
 | **Up + R** | Rising strike. A hit carries Sora upward. A miss keeps him grounded. |
 | **Down + R** | Dive into a finisher while airborne. |
 | **L** | Roll on the ground. Press left or right to pick a direction. Cancels a swing from frame 6. |
+| **L in midair** | Dash once per flight. Use the D-pad or go straight ahead. You can still take damage. |
+| **Down + L + R** | Mend. Spend eight Style points to recover a quarter of maximum HP, rounded up. No cost at full health. On iPhone, tap MEND. |
 | **L → A** | Tap A during the roll to start a light string in the direction of travel. |
 | **L → R** | Tap R during the roll to turn back and counter. A hit can restore HP. |
 | **L + R** | Spend B rank or higher on Drive. On iPhone, tap DRIVE. |
@@ -62,7 +68,7 @@ For a jump cancel, try **A → B → A → R**. Jump as the first swing connects
 
 The first hit earns three points. Switch moves to earn three more on contact. Repeating one move earns nothing extra. Each four points advances a rank through **D → C → B → A → S → SS → SSS**. The meter turns gold at B. Damage costs five points. After about 2.5 seconds without scoring, the meter starts falling.
 
-Press both shoulders at B or higher to spend your points. Drive lasts about 3.4 to 6 seconds depending on rank. The opening pair of light attacks use a stronger strike and can chain after 10 frames. The orange bars count down. Style starts over when Drive ends.
+Press both shoulders without Down at B or higher to spend your points. Drive lasts about 3.4 to 6 seconds depending on rank. The opening pair of light attacks use a stronger strike and can chain after 10 frames. The orange bars count down. Style starts over when Drive ends.
 
 ## Tune the roll
 
@@ -84,7 +90,7 @@ The introduction teaches the original controls. Map doors, room rewards and deck
 
 ## Test coverage
 
-Scripted mGBA play covered loading a Traverse Town save, room synthesis, counters, a rising strike, an air step, a second air string, a buffered dive, Drive, the reward and the return to the map. The [silent gameplay clip](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.5/Cards-May-Cry-Air-Step.mp4) shows the first fight. Separate encounter tests exercised Guard Armor, Leon, Cloud, Hook, Axel, Vexen and a Riku opponent, including a Cloud victory. Those tests selected battles directly. Full story progression, every boss, the complete tutorial, Riku, link play and physical hardware remain unverified. Keep your main save separate.
+The [Preview 06 fight](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry-Dash.mp4) runs from the opening air dash through Mend, the room reward and the return to Traverse Town. Scripted play in desktop mGBA and the player’s core on Linux produced matching frames at the dash, heal, victory, reward and map. Earlier encounter tests selected Guard Armor, Leon, Cloud, Hook, Axel, Vexen and a Riku opponent directly. Full story progression, every boss, the complete tutorial, Riku, link play and physical hardware remain unverified. Keep your main save separate.
 
 **Want the card-based version?** [Classic 1.1](CLASSIC.md) has the original downloadable IPS, combo preview and card editor.
 
@@ -101,9 +107,15 @@ node action/build.js "/path/to/clean.gba"
 node action/test.js "/path/to/clean.gba"
 ```
 
-The build writes an offline HTML patcher, the standard BPS, an iPhone upgrade patch and the target digest to `dist/`. The upgrade uses the [Preview 04 patch](action/fixtures/Preview04.bps) to reconstruct the previous build in memory. [combat.c](action/combat.c) handles inputs, cancels and hit detection. [hooks.s](action/hooks.s) connects those changes to the US game's input, card display and player update routines. [build.js](action/build.js) compiles the Thumb code, checks the destination space and emits only the differences. [test.js](action/test.js) decodes the patch independently and checks its output against the build.
+The build writes an offline HTML patcher, the standard BPS, two iPhone upgrade patches and the target digest to `dist/`. Upgrades use the [previous patches](action/fixtures) to reconstruct each standard build in memory. [combat.c](action/combat.c) handles inputs, cancels and hit detection. [hooks.s](action/hooks.s) connects those changes to the US game's input, card display and player update routines. [build.js](action/build.js) compiles the Thumb code, checks the destination space and emits only the differences. [test.js](action/test.js) decodes the patch independently and checks its output against the build.
 
 ### Build with the khcom decompilation
+
+With a configured US checkout and your own clean game in `roms/B8CE.gba`, rebuild the game and patch together. The script compares the rebuild against your original before compiling Action and testing both builds. The output in `dist/` contains the patch and local patcher. The original stays in the checkout.
+
+```sh
+KHCOM_DIR=/path/to/khcom bash action/from-decomp.sh -j4
+```
 
 If you have [Pheenoh/khcom](https://github.com/Pheenoh/khcom) with its agbcc headers, set `KHCOM_DIR` to its root to use the original Sora task, battle, actor and input definitions.
 
