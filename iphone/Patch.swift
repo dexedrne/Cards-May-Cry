@@ -5,7 +5,7 @@ enum CartridgeError: LocalizedError {
     case game, patch, save, engine
     var errorDescription: String? {
         switch self {
-        case .game: return "Choose the unzipped, clean US Chain of Memories .gba (32 MiB, B8CE) or a standard Preview 04 or 05 game."
+        case .game: return "Choose the unzipped, clean US Chain of Memories .gba (32 MiB, B8CE) or a standard Preview 04, 05 or 06 game."
         case .patch: return "Patch verification failed. Reinstall the app from the release."
         case .save: return "Expected a 32 KiB CardsMayCry.srm. Back up your save in Files before replacing it."
         case .engine: return "Couldn’t start the GBA core. Your save is unchanged."
@@ -25,9 +25,15 @@ enum Cartridge {
         guard try url.resourceValues(forKeys: [.fileSizeKey]).fileSize == size else { throw CartridgeError.game }
         var rom = try Data(contentsOf: url)
         let id = digest(rom)
-        let upgraded = id == "cc26f113ce8a7a89f8ba843325fefffb712fde19a5d8712d65dfde1bcff371fb"
+        let patchName: String
+        switch id {
+        case "cc26f113ce8a7a89f8ba843325fefffb712fde19a5d8712d65dfde1bcff371fb": patchName = "Upgrade04"
+        case "810e12a2cd78e638b6d80c50115de48226107b6f810616c70df914634a8e6979": patchName = "Upgrade05"
+        default: patchName = "Action"
+        }
+        let upgraded = patchName != "Action"
         guard let hash = Bundle.main.url(forResource: "target", withExtension: "sha256"),
-              let bps = Bundle.main.url(forResource: upgraded ? "Upgrade04" : "Action", withExtension: "bps") else { throw CartridgeError.patch }
+              let bps = Bundle.main.url(forResource: patchName, withExtension: "bps") else { throw CartridgeError.patch }
         let expected = try String(contentsOf: hash, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
         if id == expected { return (rom, false) }
         guard id == clean || upgraded else { throw CartridgeError.game }

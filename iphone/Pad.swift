@@ -50,7 +50,8 @@ final class PadView: UIView {
         add("B",1,w-2.32*d,y+0.46*d,1.34,1.34)
         add("L",1024,side,y-2.14*d,2.8,0.88)
         add("R",2048,w-side,y-2.14*d,2.8,0.88)
-        add("DRIVE",3072,w-side,y+1.69*d,2.55,0.87)
+        add("MEND",3104,w-side-0.75*d,y+1.69*d,1.46,0.87)
+        add("DRIVE",3072,w-side+0.75*d,y+1.69*d,1.46,0.87)
         add("SELECT",4,wide ? side : side-0.72*d,h-0.45*d,wide ? 2.4 : 1.45,0.8)
         add("START",8,wide ? w-side : side+0.8*d,h-0.45*d,wide ? 2.4 : 1.45,0.8)
         setNeedsDisplay()
@@ -86,8 +87,8 @@ final class PadView: UIView {
     override func touchesCancelled(_ set: Set<UITouch>, with event: UIEvent?) { touchesEnded(set, with: event) }
     override func draw(_ rect: CGRect) {
         for (label, key, box) in buttons {
-            let down = (active & key) == key
-            let color = key == 3072 ? UIColor.systemOrange : key == 256 ? UIColor.systemPink : UIColor(white: 0.32, alpha: 1)
+            let down = (active & key) == key && !(key == 3072 && (active & 32) != 0)
+            let color = key == 3104 ? UIColor.systemTeal : key == 3072 ? UIColor.systemOrange : key == 256 ? UIColor.systemPink : UIColor(white: 0.32, alpha: 1)
             let path = UIBezierPath(roundedRect: box.insetBy(dx: 2,dy: 2), cornerRadius: box.width == box.height && (key == 1 || key == 256) ? box.width/2 : 12)
             (down ? UIColor.white : color.withAlphaComponent(0.68)).setFill()
             path.fill()

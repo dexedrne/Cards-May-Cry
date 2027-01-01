@@ -1,11 +1,12 @@
-// Per-encounter state lives in a 16-byte extension to Sora's task.
+// Per-encounter state lives in a 20-byte extension to Sora's task.
 typedef struct {
     u8 points,last,idle,input;
     u16 drive,hp;
     void *tiles,*palette;
+    u8 dash,heading,dashed,heal;
 } Style;
 #if defined(__arm__)
-_Static_assert(sizeof(Style)==16, "Task allocation must match the build");
+_Static_assert(sizeof(Style)==20, "Task allocation must match the build");
 #endif
 static Style *style(u8 *w){return (Style*)(w+NativeSize);}
 
@@ -24,9 +25,10 @@ static void tick(Style *s,u16 hp,u16 tap,u16 held) {
         s->last=0;
     }
     s->hp=hp;
+    if(s->heal) s->heal--;
     if(s->drive) {
         s->drive--;
-    } else if((held&(L|R))==(L|R) && (tap&(L|R)) && s->points>=8) {
+    } else if((held&(L|R))==(L|R) && (tap&(L|R)) && !(held&Down) && s->points>=8) {
         s->drive=120+10*s->points;
         s->last=s->points=s->idle=0;
     } else if(s->idle) s->idle--;
@@ -54,10 +56,12 @@ static const u32 letters[][8]={
     GLYPH(0,0,31,31,31,31,0,7),
     GLYPH(0,0,31,31,31,31,0,11),
     GLYPH(0,0,31,31,31,31,0,10),
+    GLYPH(0,4,4,31,4,4,0,4), // heal
+    GLYPH(0,4,2,31,2,4,0,7), // dash
 };
 #define CELL(n) {1,0,0,n,0}
 static const u16 cells[][5]={CELL(0),CELL(1),CELL(2),CELL(3),CELL(4),CELL(5),CELL(6),
-    CELL(7),CELL(8),CELL(9),CELL(10),CELL(11),CELL(12)};
+    CELL(7),CELL(8),CELL(9),CELL(10),CELL(11),CELL(12),CELL(13),CELL(14)};
 static void glyph(Style *s,int x,int y,int id) {
     ((void(*)(int,int,const void*,void*,void*,int,int,int))0x080023e1)
         (x,y,cells[id],s->tiles,s->palette,0,0,1);
@@ -68,6 +72,7 @@ void style_init(u8 *work,void *args) {
     s->points=s->last=s->idle=s->input=0;
     s->drive=s->hp=0;
     s->tiles=s->palette=0;
+    s->dash=s->heading=s->dashed=s->heal=0;
 }
 void style_exit(u8 *work) {
     Style *s=style(work);
@@ -83,6 +88,8 @@ void style_draw(void) {
     if(!s->palette) s->palette=((void*(*)(const void*,int))0x08002a15)((void*)0x08f69ba4,32);
     if(!s->tiles || !s->palette) return;
     int rank=s->points>>2;
+    if(s->heal) glyph(s,46,136,13);
+    if(s->dash) glyph(s,54,136,14);
     if(s->drive) {
         glyph(s,6,136,0);
         for(int i=1;i<=4;i++) glyph(s,6+8*i,136,4+i);

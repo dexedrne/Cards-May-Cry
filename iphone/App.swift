@@ -38,7 +38,7 @@ struct Console: View {
     private var menu: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 17) {
-                Text("ACTION   /   05").font(.headline.monospaced()).foregroundColor(gold)
+                Text("ACTION   /   06").font(.headline.monospaced()).foregroundColor(gold)
                 (Text("Cards ") + Text("May Cry").foregroundColor(.pink))
                     .font(.system(size: 44, weight: .black, design: .serif)).italic().minimumScaleFactor(0.65).lineLimit(1)
                 if game.ready {
@@ -51,10 +51,10 @@ struct Console: View {
                     }.buttonStyle(.borderedProminent).foregroundColor(.black).controlSize(.large)
                 }
                 Divider()
-                Text("A   Chain      B   Jump\nL   Roll         R   Heavy").font(.headline.monospaced())
-                Text("After the card tutorial, try ↑ + R then A. Tap B as the air hit connects, attack again and finish with ↓ + R. At B rank, tap DRIVE.")
+                Text("A   Chain      B   Jump\nL   Roll/Dash  R   Heavy").font(.headline.monospaced())
+                Text("After the card tutorial, try ↑ + R then A. Tap B as the air hit connects, attack again and finish with ↓ + R. Tap L in the air to dash. At B rank, tap DRIVE to power up or MEND to spend two bars on HP.")
                 DisclosureGroup("Controller moves") {
-                    Text("Move with the D-pad or left stick. Bottom attacks, right jumps, left strikes heavy and top rolls. Left trigger rises, right trigger dives. Press both shoulders for Drive. Menu and Options send Start and Select.").padding(.top, 6)
+                    Text("Move with the D-pad or left stick. Bottom attacks, right jumps, left strikes heavy and top rolls. Left trigger rises, right trigger dives. Press both shoulders for Drive. Hold down first to heal. Menu and Options send Start and Select.").padding(.top, 6)
                 }
                 Text("Use in-game save points. Back up CardsMayCry.srm in Files before deleting the app.").foregroundColor(gold)
                 Link("mGBA core · MPL 2.0 · source", destination: URL(string: "https://github.com/mgba-emu/mgba/tree/d93e4449b8b2ed334e70bd1eb629d3a4484851cb")!)

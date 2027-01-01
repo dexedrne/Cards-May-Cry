@@ -50,6 +50,52 @@ static int air_step(u8 *w,Style *s) {
     return 1;
 }
 
+// A single air dash shares the jump state's collision and landing code.
+// Commit to the initial direction, then let an attack take over after frame 3.
+static int dash_input(u8 *w,Style *s,u16 held,u16 tap) {
+    if(!s->dashed && (tap&L) && !(held&R) &&
+       (word(w,SoraState)==3 || half(w,SoraFrame)>=6)) {
+        u8 *p=w+SoraActor;
+        u32 flags=word(p,ActorFlags)&~0x90;
+        if(held&Left) flags|=4;
+        else if(held&Right) flags&=~4;
+        s->heading=held&(Up|Down|Left|Right);
+        if(!s->heading) s->heading=(flags&4)?Left:Right;
+        word(p,ActorFlags)=flags;
+        word(w,SoraState)=3;
+        word(w,SoraFrame)=0;
+        s->input&=Stepped;
+        s->dashed=1;
+        s->dash=9;
+    }
+    if(s->dash && s->dash<=6 && (held&(A|R))) s->dash=0;
+    return s->dash!=0;
+}
+
+static void drift(u8 *w,Style *s,u32 flags) {
+    if(!(flags&Airborne)) { s->dash=s->dashed=0; return; }
+    if(word(w,SoraState)!=3) s->dash=0;
+    if(!s->dash) return;
+    // The native player update clamps the new point against the battle bounds.
+    int speed=768+80*s->dash;
+    if((s->heading&(Left|Right)) && (s->heading&(Up|Down))) speed=speed*181>>8;
+    if(s->heading&Left) word(w,SoraActor+ActorX)-=speed;
+    else if(s->heading&Right) word(w,SoraActor+ActorX)+=speed;
+    if(s->heading&Up) word(w,SoraActor+ActorY)-=speed/2;
+    else if(s->heading&Down) word(w,SoraActor+ActorY)+=speed/2;
+    word(w,SoraVelocity)=0;
+    s->dash--;
+}
+
+static void mend(Style *s,u8 *p) {
+    int hp=(short)half(p,ActorHP), max=(short)half(p,ActorMaxHP);
+    if(s->points<8 || s->drive || hp<=0 || hp>=max) return;
+    int next=hp+((max+3)>>2);
+    half(p,ActorHP)=next>max?max:next;
+    s->points-=8;
+    s->heal=45;
+}
+
 // First frame, last frame, healing in sixteenths of maximum HP.
 extern const u8 roll_settings[3];
 
@@ -101,7 +147,9 @@ void control(void) {
     u16 frame=half(w,SoraFrame);
     Style *s=style(w);
     if(state!=16 || (tap&(B|L))) s->input&=Stepped;
-    if((held&(L|R))==(L|R) && (s->drive || s->points>=8)) {
+    if((held&(L|R))==(L|R) && ((held&Down) || s->drive || s->points>=8)) {
+        if((tap&(L|R)) && (held&Down) && (state==1 || state==3 || state==16))
+            mend(s,p);
         s->input&=Stepped;
         return;
     }
@@ -115,6 +163,7 @@ void control(void) {
         word(b,BattleFlags+4)|=0x400;
         if (from_roll==Counter && !(held & (Left|Right))) flags^=4;
     } else if ((flags&0x200) || (state!=1 && state!=3 && state!=16)) return;
+    if ((state==3 || state==16) && (word(b,BattleFlags)&Airborne) && dash_input(w,s,held,tap)) return;
     if (state==16 && (tap&B) && (word(b,BattleFlags)&Airborne) && air_step(w,s)) return;
     // Return to neutral on the jump edge so the native B handler runs this frame.
     if (!from_roll && (tap & B) && !(word(b,BattleFlags)&Airborne)) {
@@ -174,6 +223,7 @@ int player(u8 *work) {
     if (!active()) return update_sora(work);
     Style *s=style(work);
     if(!(word(battle,BattleFlags)&Airborne)) s->input&=~Stepped;
+    drift(work,s,word(battle,BattleFlags));
     if(word(work,SoraState)!=16) s->input&=Stepped;
     tick(s,half(work,SoraActor+ActorHP),*(u16*)0x02034002,*(u16*)0x02034000);
     if (word(work,SoraState)!=16) return update_sora(work);

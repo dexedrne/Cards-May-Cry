@@ -74,7 +74,7 @@ async function assemble(source) {
     if (!(address>=0x09ff0000 && address<0x09ff0000+code.length)) throw Error("Missing style callback");
     target.writeUInt32LE(address|1,task+offset);
   }
-  target.writeUInt32LE(0x1bc,task+20);
+  target.writeUInt32LE(0x1c0,task+20);
   const settingsOffset=symbols.roll_settings-0x08000000;
   if (!(settingsOffset>=tail && settingsOffset+3<=tail+code.length) ||
       !target.subarray(settingsOffset,settingsOffset+3).equals(Buffer.from([10,30,1])))
@@ -112,7 +112,7 @@ async function main(file) {
   if (!file || fs.statSync(file).size!==Chain.size) throw Error("Choose a clean 32 MiB US copy");
   const source=fs.readFileSync(file);
   const {target,settingsOffset}=await assemble(source);
-  const previous=require("./apply.js")(source,fs.readFileSync(path.join(__dirname,"fixtures/Preview04.bps")));
+
   const patch=Buffer.from(encode(source,target));
   const html=fs.readFileSync(path.join(__dirname,"patcher.html"),"utf8")
     .replace("PATCH_DATA",patch.toString("base64"))
@@ -123,7 +123,10 @@ async function main(file) {
   fs.mkdirSync(dir,{recursive:true});
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.bps"),patch);
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.html"),html);
-  fs.writeFileSync(path.join(dir,"Upgrade04.bps"),encode(previous,target));
+  for(const id of ["04","05"]) {
+    const previous=require("./apply.js")(source,fs.readFileSync(path.join(__dirname,"fixtures/Preview"+id+".bps")));
+    fs.writeFileSync(path.join(dir,"Upgrade"+id+".bps"),encode(previous,target));
+  }
   const digest=require("node:crypto").createHash("sha256").update(target).digest("hex");
   fs.writeFileSync(path.join(dir,"target.sha256"),digest+"\n");
 }

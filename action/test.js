@@ -24,8 +24,10 @@ async function test(file) {
   const bundled=fs.readFileSync(__dirname+"/../iphone/Action.bps");
   const digest=fs.readFileSync(__dirname+"/../iphone/target.sha256","utf8").trim();
   assert.equal(require("node:crypto").createHash("sha256").update(apply(clean,bundled)).digest("hex"),digest);
-  const old=apply(clean,fs.readFileSync(__dirname+"/fixtures/Preview04.bps"));
-  assert(apply(old,fs.readFileSync(__dirname+"/../iphone/Upgrade04.bps")).equals(apply(clean,bundled)));
+  for(const id of ["04","05"]) {
+    const old=apply(clean,fs.readFileSync(__dirname+"/fixtures/Preview"+id+".bps"));
+    assert(apply(old,fs.readFileSync(__dirname+"/../iphone/Upgrade"+id+".bps")).equals(apply(clean,bundled)));
+  }
   await assert.rejects(build(patched),/clean original/);
   for(const start of [0x19350,0x77e10,0x1e854]){
     assert.equal(patched.readUInt32LE(start),0x47184b00);
@@ -33,7 +35,7 @@ async function test(file) {
     assert((addr&1) && addr>=0x09ff0001 && addr<0x0a000000);
   }
   const task=0x1edae40;
-  assert.equal(patched.readUInt32LE(task+20),0x1bc);
+  assert.equal(patched.readUInt32LE(task+20),0x1c0);
   for(const offset of [4,16]){
     const callback=patched.readUInt32LE(task+offset);
     assert((callback&1) && callback>=0x09ff0001 && callback<0x0a000000);

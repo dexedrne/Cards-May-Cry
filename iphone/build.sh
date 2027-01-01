@@ -8,6 +8,7 @@ cd build
 app=Products/Release-iphoneos/CardsMayCry.app
 plutil -lint "$app/Info.plist"
 cmp "$app/Action.bps" ../Action.bps
+cmp "$app/Upgrade05.bps" ../Upgrade05.bps
 cmp "$app/Upgrade04.bps" ../Upgrade04.bps
 cmp "$app/target.sha256" ../target.sha256
 xcrun lipo "$app/CardsMayCry" -verify_arch arm64
