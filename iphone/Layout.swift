@@ -92,41 +92,16 @@ extension PlayLayout {
     }
 }
 
-// All directions name the edge containing the camera in the upright game.
-enum Facing: Int, CaseIterable {
-    case top = 0, right = 90, bottom = 180, left = 270
-
-    static func gravity(x: Double, y: Double) -> Facing? {
-        // Keep the last stable side near a diagonal or when laid flat.
-        if abs(x) > 0.55 && abs(x) > abs(y) + 0.16 { return x < 0 ? .left : .right }
-        if abs(y) > 0.55 && abs(y) > abs(x) + 0.16 { return y < 0 ? .top : .bottom }
-        return nil
-    }
-}
-
+// iOS owns quarter turns. A manual flip must never swap the window axes.
 enum ConsoleTurn: Int {
-    case none = 0, left = -90, right = 90, half = 180
+    case none = 0, half = 180
 
-    init(from scene: Facing, to target: Facing) {
-        // The view's top points toward the camera in the current scene.
-        switch (scene.rawValue - target.rawValue + 360) % 360 {
-        case 90: self = .right
-        case 180: self = .half
-        case 270: self = .left
-        default: self = .none
-        }
-    }
-
-    func canvas(_ size: CGSize) -> CGSize {
-        self == .left || self == .right ? CGSize(width: size.height, height: size.width) : size
+    init(size: CGSize, portrait: Bool, landscape: Bool) {
+        self = (size.width > size.height ? landscape : portrait) ? .half : .none
     }
 
     func local(_ rect: CGRect, in size: CGSize) -> CGRect {
-        switch self {
-        case .none: return rect
-        case .half: return CGRect(x: size.width-rect.maxX, y: size.height-rect.maxY, width: rect.width, height: rect.height)
-        case .left: return CGRect(x: size.height-rect.maxY, y: rect.minX, width: rect.height, height: rect.width)
-        case .right: return CGRect(x: rect.minY, y: size.width-rect.maxX, width: rect.height, height: rect.width)
-        }
+        guard self == .half else { return rect }
+        return CGRect(x: size.width-rect.maxX, y: size.height-rect.maxY, width: rect.width, height: rect.height)
     }
 }

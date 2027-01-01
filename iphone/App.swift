@@ -1,7 +1,5 @@
 import SwiftUI
 import UniformTypeIdentifiers
-import CoreMotion
-import Combine
 
 @main
 struct CardsMayCry: App {
@@ -16,72 +14,19 @@ struct Console: View {
     @State private var changing = false
     @AppStorage("forceFlex") private var flex = false
     @AppStorage("steering") private var steering = Steering.auto
-    @AppStorage("cameraEdge") private var selected = -1
-    @State private var sceneEdge = Facing.top
-    @State private var sensed: Facing?
-    @State private var motion = CMMotionManager()
-    private let clock = Timer.publish(every: 0.16, on: .main, in: .common).autoconnect()
+    @AppStorage("flipPortrait") private var flipPortrait = false
+    @AppStorage("flipLandscape") private var flipLandscape = false
     private let gold = Color(red: 1, green: 0.82, blue: 0.58)
-
-    private var scene: UIWindowScene? {
-        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-            .first { $0.activationState == .foregroundActive }
-    }
-
-    private func readOrientation() {
-        guard let scene else { return }
-        switch scene.effectiveGeometry.interfaceOrientation {
-        case .landscapeLeft: sceneEdge = .right
-        case .landscapeRight: sceneEdge = .left
-        case .portraitUpsideDown: sceneEdge = .bottom
-        case .portrait: sceneEdge = .top
-        default: break
-        }
-        if let g = motion.accelerometerData?.acceleration {
-            if let side = Facing.gravity(x: g.x, y: g.y) { sensed = side }
-        } else {
-            switch UIDevice.current.orientation {
-            case .portrait: sensed = .top
-            case .portraitUpsideDown: sensed = .bottom
-            case .landscapeLeft: sensed = .left
-            case .landscapeRight: sensed = .right
-            default: break
-            }
-        }
-    }
-
-    private func trackOrientation(_ active: Bool) {
-        if active && selected == -1 && motion.isAccelerometerAvailable {
-            motion.accelerometerUpdateInterval = 0.12
-            motion.startAccelerometerUpdates()
-        } else { motion.stopAccelerometerUpdates() }
-        if active { readOrientation() }
-    }
-
-    private func selectOrientation(_ value: Int) {
-        trackOrientation(true)
-        let mask: UIInterfaceOrientationMask
-        switch Facing(rawValue: value) {
-        case .top: mask = .portrait
-        case .bottom: mask = .portraitUpsideDown
-        case .left: mask = .landscapeRight
-        case .right: mask = .landscapeLeft
-        case nil: mask = .all
-        }
-        // Keep the in-app transform if iOS declines this orientation.
-        scene?.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { _ in }
-    }
 
     var body: some View {
         GeometryReader { proxy in
-            let target = Facing(rawValue: selected) ?? sensed ?? sceneEdge
-            let turn = ConsoleTurn(from: sceneEdge, to: target)
-            let size = turn.canvas(proxy.size)
-            let band = division(proxy).map { turn.local($0, in: proxy.size) }
+            let size = proxy.size
+            let turn = ConsoleTurn(size: size, portrait: flipPortrait, landscape: flipLandscape)
+            let band = division(proxy).map { turn.local($0, in: size) }
             ZStack {
                 if !game.ready || game.paused {
                     Color(red: 0.025, green: 0.04, blue: 0.12).opacity(0.82).ignoresSafeArea()
-                    menu(canFlex: PlayLayout.canFlex(size, division: band))
+                    menu(wide: size.width > size.height, canFlex: PlayLayout.canFlex(size, division: band))
                 } else {
                     play(size: size, band: band, turn: turn)
                 }
@@ -91,7 +36,7 @@ struct Console: View {
             .position(x: proxy.size.width/2, y: proxy.size.height/2)
             .background {
                 GeometryReader { full in
-                    let plate = turn.canvas(full.size)
+                    let plate = full.size
                     Faceplate().frame(width: plate.width, height: plate.height)
                         .rotationEffect(.degrees(Double(turn.rawValue)))
                         .position(x: full.size.width/2, y: full.size.height/2)
@@ -100,21 +45,8 @@ struct Console: View {
         }
         .preferredColorScheme(.dark)
         .tint(gold)
-        .onAppear {
-            UIDevice.current.beginGeneratingDeviceOrientationNotifications()
-            trackOrientation(true)
-            game.restore()
-        }
-        .onDisappear {
-            trackOrientation(false)
-            UIDevice.current.endGeneratingDeviceOrientationNotifications()
-        }
-        .onReceive(clock) { _ in if phase == .active { readOrientation() } }
-        .onChange(of: selected) { selectOrientation($0) }
-        .onChange(of: phase) {
-            trackOrientation($0 == .active)
-            if $0 != .active { game.pause() }
-        }
+        .onAppear { game.restore() }
+        .onChange(of: phase) { if $0 != .active { game.pause() } }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             do { game.open(try result.get()) }
             catch { game.message = error.localizedDescription }
@@ -130,7 +62,7 @@ struct Console: View {
         }
     }
 
-    private func menu(canFlex: Bool) -> some View {
+    private func menu(wide: Bool, canFlex: Bool) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 17) {
                 Image("Logo").resizable().scaledToFit().frame(width: 256, height: 256).frame(height: 158).clipped()
@@ -153,15 +85,9 @@ struct Console: View {
                     Text("Stick").tag(Steering.stick)
                 }.pickerStyle(.segmented)
                 Text("Auto uses arrows for menus and the stick for exploring and fighting.").font(.callout)
-                Text("Game orientation").font(.headline)
-                Picker("Game orientation", selection: $selected) {
-                    Text("Auto").tag(-1)
-                    Text("Portrait").tag(Facing.top.rawValue)
-                    Text("Flipped").tag(Facing.bottom.rawValue)
-                    Text("Left").tag(Facing.left.rawValue)
-                    Text("Right").tag(Facing.right.rawValue)
-                }.pickerStyle(.segmented)
-                Text("Left and Right put the camera on that side in landscape. Flipped turns portrait upside down. Notifications follow iOS.").font(.callout)
+                Toggle(wide ? "Flip landscape 180°" : "Flip portrait 180°",
+                       isOn: wide ? $flipLandscape : $flipPortrait).tint(.blue)
+                Text("Turn the phone to change layouts. Flip reverses only this layout. Notifications follow iOS.").font(.callout)
                 if canFlex {
                     Toggle("Flex layout", isOn: $flex).tint(.blue)
                     Text("Keep the screen above the controls when the phone is flat.").font(.callout)

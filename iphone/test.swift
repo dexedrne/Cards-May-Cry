@@ -173,36 +173,21 @@ for size in [CGSize(width: 951, height: 669), CGSize(width: 844, height: 390),
 
 let portrait = CGSize(width: 669, height: 951)
 let wide = CGSize(width: 951, height: 669)
-precondition(Facing.gravity(x: 0, y: -1) == .top)
-precondition(Facing.gravity(x: 0, y: 1) == .bottom)
-precondition(Facing.gravity(x: -1, y: 0) == .left)
-precondition(Facing.gravity(x: 1, y: 0) == .right)
-precondition(Facing.gravity(x: 0.1, y: 0.2) == nil)
-precondition(Facing.gravity(x: 0.7, y: 0.65) == nil)
-let expected: [[ConsoleTurn]] = [
-    [.none, .left, .half, .right],
-    [.right, .none, .left, .half],
-    [.half, .right, .none, .left],
-    [.left, .half, .right, .none]
-]
-for (i, scene) in Facing.allCases.enumerated() {
-    for (j, target) in Facing.allCases.enumerated() {
-        let turn = ConsoleTurn(from: scene, to: target)
-        precondition(turn == expected[i][j])
-        let frame = i % 2 == 0 ? portrait : wide
-        let size = turn.canvas(frame)
-        precondition(size == (j % 2 == 0 ? portrait : wide))
-        let hinge = frame == wide ? CGRect(x:432,y:0,width:32,height:669) : CGRect(x:0,y:432,width:669,height:32)
-        let band = turn.local(hinge, in: frame)
-        let back = ConsoleTurn(from: target, to: scene)
-        precondition(back.local(band,in:size) == hinge)
-        let layout = PlayLayout(size:size,division:band,flex:true)
-        if size == wide {
-            precondition(layout.sidePads && !layout.split)
-        } else {
-            precondition(layout.split && !layout.sidePads)
-            for area in [layout.screen,layout.controls,layout.toolbar] {
-                precondition(!area.intersects(band))
+for size in [portrait, wide, CGSize(width: 390, height: 844), CGSize(width: 844, height: 390)] {
+    let landscape = size.width > size.height
+    let hinge = CGRect(x: 0, y: size.height/2 - 28, width: size.width, height: 40)
+    for flipPortrait in [false,true] {
+        for flipLandscape in [false,true] {
+            let turn = ConsoleTurn(size: size, portrait: flipPortrait, landscape: flipLandscape)
+            precondition(turn.rawValue == ((landscape ? flipLandscape : flipPortrait) ? 180 : 0))
+            let band = turn.local(hinge, in: size)
+            precondition(turn.local(band,in:size) == hinge)
+            let layout = PlayLayout(size:size,division:band,flex:true)
+            precondition(layout.sidePads == landscape && layout.split != landscape)
+            if !landscape {
+                for area in [layout.screen,layout.controls,layout.toolbar] {
+                    precondition(!area.intersects(band))
+                }
             }
         }
     }
