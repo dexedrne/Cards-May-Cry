@@ -2,7 +2,7 @@
 
 Play Action Preview 12 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-43/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-44/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
 2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 12 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
 4. Press **A** to advance through the opening lesson and Leon’s combat tips. In a fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **CURE** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
@@ -39,7 +39,7 @@ Style is a combo grade. The first hit and a switch of attacks earn 3 points. Rep
 
 ![Duo landscape preview with Roxas at B rank, 74 of 80 HP, Cure showing +6 HP and Drive ready](../screenshots/iphone/Battle.png)
 
-The battle meter shows your HP, Style rank and time left in Drive. In this earlier landscape preview, Cure can restore six HP before you reach full health. Drive would spend the same two bars to boost your attacks instead. Build 43 puts Magic beside R. Use Up or Down with R to launch or dive.
+The battle meter shows your HP, Style rank and time left in Drive. In this earlier landscape preview, Cure can restore six HP before you reach full health. Drive would spend the same two bars to boost your attacks instead. The current layout puts Magic beside R. Use Up or Down with R to launch or dive.
 
 ### Roll through an enemy and counter
 

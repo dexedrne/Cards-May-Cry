@@ -8,7 +8,7 @@ const {encode} = require("./build.js");
 const apply = require("./apply.js");
 const assert = require("node:assert/strict");
 const hash = data => createHash("sha256").update(data).digest("hex");
-const colors = [0x428484,0x0e0d19,0x434259,0xb8c4db,0x191825,0x303045,0x686781,0xa0561f,
+const colors = [0x428484,0x0e0d19,0x4e506e,0xb8c4db,0x181726,0x303149,0x7b81a1,0xa0561f,
                 0xffedac,0x28141a,0xd68b33,0xffc963,0xe38b56,0xffcea1,0x2868d8,0xfffbf8];
 const portraitColors=[0xffffff,0x110f18,0x48200c,0x914416,0xe69d37,0xffc958,0xffe59a,
   0xffc594,0xed915c,0xa34f2b,0x1838a6,0x418cfa,0xf8f4ef,0xa9b3c9,0x393951,0x222236];
@@ -178,8 +178,8 @@ function hud(source,target) {
     ".99bbaabb7a979dc79ddd9ab79..",
     "9b8877aba979c999c9d919a799..",
     ".99a7aba79cd91119dc1f9971...",
-    "..9bba797cdcd1ef1ddeefd1f1..",
-    ".9b7a99cdcd9deefdddcdd91f1..",
+    "..9bba797cdcd1fe1dd1efd1f1..",
+    ".9b7a99cdcd9dfeefddfef91f1..",
     ".919a9d7cdddcdddd7dddd9f31..",
     "..19a79cdddcdddddddddd9f1...",
     "..179aa999cdddc999999c9f1...",
@@ -193,8 +193,8 @@ function hud(source,target) {
   ];
   const expressions=[
     [],
-    ["c99c9d919","91119dc1f","d1ef1ddee","deefdddcd","cdddd7ddd","ddddddddd","dddddd999","ddd999ddd","ddddddddd"],
-    ["cc9c9d9cc","dc9c9ddcc","ddc9dddc9","d99ccddd9","dcccc7dcc","ddddddddd","dddd9999d","ddd9fff9d","dddd999dd"]
+    ["c99c9d919","9ccc9dc99","dc99cd9cc","d11ddcd11","cdddd7ddd","ddddddddd","ddd99999d","ddd9fff9d","ddd9999dd"],
+    ["cc9c9d9cc","dc99cdd99","91119dc11","dfeefdfef","cdddd7dcc","ddddddddd","dddd9999d","ddd9dddd9","ddddddddd"]
   ];
   assert(head.length===26 && head.every(row=>/^[.1-9a-f]{28}$/.test(row)));
   assert(expressions.flat().every(row=>/^[1-9a-f]{9}$/.test(row)));
@@ -211,6 +211,8 @@ function hud(source,target) {
     assert.equal(tiles.size,(frame?17:18)*64);
     const pixels=Buffer.from(Array.from(tiles,id=>pixel(target,id)));
     assert(pixels.includes(11) && pixels.includes(13));
+    // Only the hit portrait closes both eyes.
+    assert.equal(pixels.includes(14),frame!==1);
     portraits.add(hash(pixels));
   }
   assert.equal(portraits.size,3);
@@ -220,24 +222,24 @@ function hud(source,target) {
 // Wind-swept profile and raised hood for the field sprint. The same
 // tiles face right when mirrored by the game.
 const sprint = [
-  ".........9..........",
-  "........9b9..9......",
-  "......99b8a99b9.....",
-  "....99b8ba7b8a9.....",
-  "...9b88ba7bb8a799...",
-  "..9b8ba7bb8baa79.99.",
-  ".9b8a7bb8ba77abba9..",
-  "9ba7bb8aa7aba77ab99.",
-  ".97b8a7ba7aba7bba79.",
-  ".9ba7ba7b7aa777a9...",
-  ".9a997a7a7dca9aa79..",
-  "..91117a7dc979997a9.",
-  "..91ef779dc99111999.",
-  ".9ceed7c99916222111.",
-  "..9ddddc91266555441.",
-  "..97dd991662244411..",
-  "...99912222444111...",
-  "......142634411.....",
+  "..........9.........",
+  ".........9b9..9.....",
+  "......9.9b8a99b9....",
+  ".....9b9b8ba7ba9....",
+  "...99b88bba7b8a79.9.",
+  "..9b888ba7bb8ba7999.",
+  ".9b8bba7bb88baa7ab9.",
+  "9bba7abb8bba77abb79.",
+  ".97b88bb7a7aba7a99..",
+  ".9bba7a9ca9a77bba79.",
+  "..9a9c9ddc97997799..",
+  "..91119ddc99a799....",
+  "..91efdc9dc997a9....",
+  ".9ddefddc99119911...",
+  "..9ddddcd913662241..",
+  "..9c77dc913625541...",
+  "...9dd9916255441....",
+  "....99136244411.....",
 ];
 assert(sprint.length===18 && sprint.every(row=>/^[.1-9a-f]{20}$/.test(row)));
 
@@ -251,7 +253,7 @@ const jumps = {
   bb: [[3,-33],[2,-40],[0,-47],[0,-46],[-2,-38],[0,-35],[0,-40]],
 };
 const strides=[[-2,-38],[-7,-39],[-12,-41],[-10,-40],[-10,-38],[-7,-34],[-10,-40],[-10,-39]];
-const cloth=[0,1,2,6,4,5,2,1,5,1,4,2,5,2,4,6];
+const cloth=[0,1,5,2,4,5,2,1,5,1,4,2,5,2,4,6];
 const movement={
   ff:[
     ".........9......",
@@ -558,7 +560,7 @@ function convert(source,sprites,portrait) {
             const outside=x<0 || x>=16;
             const fringe=hair && y<14 && !outside || (hair || c===1) && y<=11 &&
               x>=-4 && x<20 && ![-1024,1024,-1,1].some(d=>[2,3,12,13,14,15].includes(visible.get(key+d)));
-            if(c) writes.set(id,fringe ? 0 : cloth[c]);
+            if(c) writes.set(id,fringe ? 0 : c===15 ? 3 : cloth[c]);
             continue;
           }
           if(jump && c) {
@@ -609,6 +611,13 @@ function convert(source,sprites,portrait) {
           const dx=x-(name.startsWith("sor1ff")?8:5);
           if(y===20-Math.abs(dx) && Math.abs(dx)<=3 && c) color=3;
           if(!dx && y>20 && c) color=6;
+        }
+        // Keep the cuff glints and the silver fastener visible above the hem.
+        if(run && c && y>=18 && y<26) {
+          if(c===15) color=3;
+          const dx=x-(angle==="ff" ? 8 : 5);
+          if(angle.startsWith("f") && Math.abs(dx)<=3 && y===21-Math.abs(dx)) color=3;
+          if(sprinting && y===18 && x>=8 && x<=10) color=x===9?3:6;
         }
         if(color!==c) writes.set(id,color);
       }
