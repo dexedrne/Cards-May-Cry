@@ -69,7 +69,10 @@ final class Game: NSObject, ObservableObject {
         if pad.rightShoulder.isPressed || pad.rightTrigger.isPressed || pad.buttonX.isPressed { mask |= 2048 }
         if pad.buttonMenu.isPressed { mask |= 8 }
         if pad.buttonOptions?.isPressed == true { mask |= 4 }
-        return mask
+        return Input.combat(mask, battle: cmc_battle().cure != CureField,
+                            cure: pad.leftThumbstickButton?.isPressed == true,
+                            drive: pad.rightThumbstickButton?.isPressed == true,
+                            rightY: pad.rightThumbstick.yAxis.value)
     }
     private var link: CADisplayLink?
     private var audio: AVAudioEngine?

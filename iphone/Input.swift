@@ -42,6 +42,19 @@ struct Input {
         return keys
     }
 
+    // Stick shortcuts choose their own vertical direction, even while strafing.
+    static func combat(_ keys: UInt16, battle: Bool, cure: Bool, drive: Bool, rightY: Float) -> UInt16 {
+        guard battle, keys & 12 == 0 else { return keys }
+        let moving = keys & ~(3072 | 48)
+        if cure && drive { return keys }
+        if cure { return moving | 3104 }
+        if drive { return moving | 3072 }
+        guard keys & 3072 == 0 else { return keys }
+        if rightY >= 0.75 { return moving | rise }
+        if rightY <= -0.75 { return moving | dive }
+        return keys
+    }
+
     static func controllerLabel(_ keys: UInt16) -> String {
         var actions: [String] = []
         if keys & 8 != 0 { actions.append("Start") }

@@ -60,11 +60,13 @@ The twilight faceplate surrounds the game screen. In either landscape direction 
 
 Connect an extended gamepad before or during play. Open **Pause** to see the first compatible controller and try the buttons. The panel shows the mapped command without advancing the game. Release the controls before resuming. The name comes from iOS and can differ from the name printed on your controller.
 
-Use a stick or button during play to expand the landscape screen. The game fills the largest 3:2 rectangle on screen. The extra toolbar and bezel disappear. Tap the picture to pause. Disconnect the controller to bring touch controls back, or turn off **Pause → Expand landscape with controller** to use touch and controller together. Portrait and Flex keep touch controls.
+Use a stick or button during play to expand the landscape screen. The game fills the largest 3:2 rectangle on screen. The toolbar and bezel disappear. In battle, a compact meter shows HP, Style and the Drive timer. Tap the picture to pause. Disconnect the controller to bring touch controls back, or turn off **Pause → Expand landscape with controller** to use touch and controller together. Portrait and Flex keep touch controls.
 
 | Button position | Action |
 | --- | --- |
 | Left stick or D-pad | Move |
+| Right stick up / down | Launch / slam in battle |
+| Left stick click / right stick click | Cure / Drive in battle at B rank or higher |
 | A (bottom) / B (right) | Attack / jump or air step |
 | X (left) / Y (top) | Heavy / roll or air dash. Tap Y again during a roll to counter. |
 | Left / right shoulder | Roll / heavy. Press both for Drive or hold Down and press both for Cure. |

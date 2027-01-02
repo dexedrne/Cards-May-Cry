@@ -17,6 +17,20 @@ let blank = image
 try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "Action.bps")), to: &image)
 precondition(image[0x19350] == 0 && image[0x19351] == 0x4b)
 
+// No unintended shoulder chords in menus or when both sticks are clicked.
+for active in [false,true] {
+    let left: UInt16 = 64 | 16
+    let right: UInt16 = 128 | 32
+    precondition(Input.combat(left, battle: active, cure: true, drive: false, rightY: 1) == (active ? 3168 : left))
+    precondition(Input.combat(right, battle: active, cure: false, drive: true, rightY: -1) == (active ? 3200 : right))
+    precondition(Input.combat(left, battle: active, cure: true, drive: true, rightY: 0) == left)
+    precondition(Input.combat(8, battle: active, cure: true, drive: false, rightY: 1) == 8)
+    precondition(Input.combat(1024, battle: active, cure: false, drive: false, rightY: 1) == 1024)
+    precondition(Input.combat(right, battle: active, cure: false, drive: false, rightY: 0.75) == (active ? 2192 : right))
+    precondition(Input.combat(left, battle: active, cure: false, drive: false, rightY: -1) == (active ? 2144 : left))
+    precondition(Input.combat(right, battle: active, cure: false, drive: false, rightY: 0.7) == right)
+}
+
 var keys = Input()
 keys.touch(2048|32)
 keys.touch(0)

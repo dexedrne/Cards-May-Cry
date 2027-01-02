@@ -112,7 +112,7 @@ struct Console: View {
                 Text("To continue a save, choose Load and your file with A. With a save present, hold A or Start on New Game to begin again.")
                 Text("Tap B when an air hit connects to bounce. Tap L to dash again. On the ground, tap L to roll. Tap L again while it’s blue to turn back and counter. A hit restores up to 1/16 HP without spending Style. To aim instead, press R partway through the roll.")
                 DisclosureGroup("Controller moves") {
-                    Text("Move with the D-pad or left stick. Bottom attacks, right jumps, left strikes heavy and top rolls. Tap the top button again during the roll to counter. LT and LB both send L. RT and RB both send R. Use Up + R to launch or Down + R in the air to slam. Press both shoulders for Drive. Hold down first to heal. Menu and Options send Start and Select.").padding(.top, 6)
+                    Text("Move with the D-pad or left stick. Bottom attacks, right jumps, left strikes heavy and top rolls. Tap the top button again during the roll to counter. LT and LB both send L. RT and RB both send R. Use Up + R to launch or Down + R in the air to slam. In battle, flick the right stick up to launch or down to slam. Click the left stick for Cure or the right stick for Drive. Both cost Style at B rank or higher. You can also press both shoulders for Drive or hold Down first for Cure. Menu and Options send Start and Select.").padding(.top, 6)
                 }
                 Text("Use in-game save points. Back up CardsMayCry.srm in Files before deleting the app.").foregroundColor(gold)
                 Link("mGBA core · MPL 2.0 · source", destination: URL(string: "https://github.com/mgba-emu/mgba/tree/d93e4449b8b2ed334e70bd1eb629d3a4484851cb")!)
@@ -170,6 +170,14 @@ struct Console: View {
             }
             .position(x: screen.midX, y: screen.midY)
             let battle = cmc_battle()
+            if layout.expanded && battle.cure != CureField {
+                BattleMeter(battle: battle, compact: true)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    .background(.black.opacity(0.68), in: Capsule())
+                    .position(x: screen.midX, y: screen.minY + 16)
+                    .allowsHitTesting(false)
+            }
             if !layout.expanded {
                 Pad(game: game, wide: layout.sidePads, arrows: steering.arrows(moving: cmc_movement()), battle: battle)
                     .id(turn)
@@ -248,8 +256,8 @@ private struct BattleSummary: View {
                 } else {
                     Text("\(battle.points) Style points. Cure costs 8. Drive spends all of them.")
                 }
-                Text("Cure · " + (battle.cureAmount == 0 ? "Full HP" : "+\(battle.cureAmount) HP") + " · Down + L + R")
-                Text("Drive · \(battle.driveDuration)\(battle.points < 8 ? " at B" : "") · L + R")
+                Text("Cure · " + (battle.cureAmount == 0 ? "Full HP" : "+\(battle.cureAmount) HP") + " · LS or Down + L + R")
+                Text("Drive · \(battle.driveDuration)\(battle.points < 8 ? " at B" : "") · RS or L + R")
             }
             Text("\(battle.cp) CP · " + String(format: "+%.1fs Drive", Double(battle.bonusFrames)/60))
                 .foregroundStyle(.yellow)
