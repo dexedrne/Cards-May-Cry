@@ -1,8 +1,10 @@
 // libretro joypad bits. Keep press edges until the next emulated frame.
 struct Input {
     static let magic: UInt16 = 2048 | 1
-    static func spell(_ keys: UInt16) -> String {
-        keys & 16 != 0 ? "Thunder" : keys & 32 != 0 ? "Blizzard" : "Fire"
+    static func spell(_ keys: UInt16, powered: Bool = false) -> String {
+        if keys & 16 != 0 { return powered ? "Thundara" : "Thunder" }
+        if keys & 32 != 0 { return powered ? "Blizzara" : "Blizzard" }
+        return powered ? "Fira" : "Fire"
     }
     static let rise: UInt16 = 2048 | 16
     static let dive: UInt16 = 2048 | 32
@@ -24,6 +26,9 @@ struct Input {
     mutating func touch(_ keys: UInt16, move: UInt16? = nil) {
         // A quick release can restore the steering thumb before the core polls.
         if let move { moveDirection = move }
+        else if keys & Self.magic == Self.magic && held & Self.magic != Self.magic {
+            moveDirection = keys & 48
+        }
         // A slide before the next frame should not combine two menu rows.
         if keys & 240 != 0 { presses &= ~(240 & ~keys) }
         presses |= keys & ~held

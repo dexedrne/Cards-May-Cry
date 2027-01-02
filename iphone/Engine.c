@@ -51,6 +51,8 @@ static uint16_t title_input(uint16_t mask) {
 
 // Read only the verified Action task's live battle values. Style follows
 // BtlSoraWork in the patched cartridge, with 32-bit pointers on GBA.
+static unsigned remaining;
+static uint16_t bufferedSpell;
 CMCBattle cmc_battle(void) {
     if (!running || !iwram || !ewram || word(iwram+0x7488)!=0x09eceb40) return (CMCBattle){0};
     uint32_t b=word(ewram+0x39b84)-0x02000000u;
@@ -63,10 +65,14 @@ CMCBattle cmc_battle(void) {
     uint32_t hp=word(actor+ActorHP);
     unsigned cp=word(ewram+0x39bb0+GameCP)&0xffff;
     CMCBattle info={CureReady,hp&0xffff,hp>>16,style[0],word(style+4)&0xffff,RollOff,false,
-                    cp,drive_bonus(cp),style[20],style[22],0,(word(ewram+b+BattleFlags)&0x8000)!=0};
+                    cp,drive_bonus(cp),style[20],style[22],0,(word(ewram+b+BattleFlags)&0x8000)!=0,
+                    false,bufferedSpell!=0 || style[21]!=0,remaining!=0};
     if (!info.maxHP || info.hp>info.maxHP || info.points>24 || info.drive>540) return (CMCBattle){0};
     uint32_t state=word(ewram+w+SoraState);
-    if (state>=6 && state<=8) info.spell=state;
+    if (state>=6 && state<=8) {
+        info.spell=state;
+        info.powered=ewram[w+SoraVariant]==1;
+    }
     if (state!=16 || !info.airborne || info.air>5) info.air=0;
     // The iPhone importer accepts only the standard 10–30 frame roll window.
     unsigned frame=word(ewram+w+SoraFrame)&0xffff;
@@ -86,10 +92,9 @@ CMCBattle cmc_battle(void) {
 }
 
 static uint16_t keys, lastInput;
-static unsigned remaining;
 static bool wantCure, reversal;
 void cmc_clear_commands(void) {
-    remaining=lastInput=0;
+    remaining=lastInput=bufferedSpell=0;
     reversal=false;
 }
 
@@ -97,14 +102,31 @@ void cmc_clear_commands(void) {
 // the player task can also miss a fresh shoulder press. Retry only until the
 // game acknowledges it, with a release frame between attempts.
 static uint16_t battle_input(uint16_t mask) {
-    enum { Roll=1024, HeavyKey=2048, Shoulders=3072, South=32, Vertical=48, Actions=256|1|8|4 };
+    enum { Roll=1024, HeavyKey=2048, Magic=2049, Shoulders=3072, South=32, Vertical=48, Actions=256|1|8|4 };
     bool chord=(mask&Shoulders)==Shoulders;
+    bool magic=!chord && (mask&Magic)==Magic;
     bool pressed=chord && (lastInput&Shoulders)!=Shoulders;
     uint16_t fresh=mask&~lastInput;
     lastInput=mask;
-    if (!remaining && !chord && !reversal && !(fresh&Roll)) return mask;
+    if (!remaining && !bufferedSpell && !magic && !chord && !reversal && !(fresh&Roll)) return mask;
     CMCBattle info=cmc_battle();
-    if (info.cure==CureField) { remaining=0; reversal=false; return mask; }
+    if (info.cure==CureField) { remaining=bufferedSpell=0; reversal=false; return mask; }
+
+    // During cooldown the native B handler can turn Magic into a jump.
+    // Keep the element from the tap, even if the stick moves before casting.
+    if (chord || (mask&12) || (fresh&(Actions|Shoulders)) || !info.hp || info.airborne)
+        bufferedSpell=0;
+    if (magic && (info.cooldown || (!(fresh&Magic) && !bufferedSpell))) {
+        remaining=0;
+        reversal=false;
+        if ((fresh&Magic) && info.cooldown<=12 && info.hp && !info.airborne && !(mask&12))
+            bufferedSpell=mask&(Magic|Vertical);
+        return mask&~Magic;
+    }
+    if (bufferedSpell && !info.cooldown) {
+        mask=(mask&~Vertical)|bufferedSpell;
+        bufferedSpell=0;
+    }
 
     // A second roll tap requests the native counter. Neutralize steering
     // on that frame so the counter turns back even with the stick held.

@@ -194,6 +194,9 @@ final class Game: NSObject, ObservableObject {
         link = nil
         input = Input()
         cmc_clear_commands()
+        previousKeys = 0
+        notice = ""
+        noticeFrames = 0
         audio?.pause()
         paused = true
         UIApplication.shared.isIdleTimerDisabled = false
@@ -243,21 +246,31 @@ final class Game: NSObject, ObservableObject {
         if after.cure == CureField || noticeFrames == 0 { notice = "" }
         if before.cure != CureField && after.cure != CureField {
             if after.cure == CureUsed && before.cure != CureUsed {
-                notice = "CURE  +\(before.cureAmount) HP"
+                notice = "CURE  +\(after.hp > before.hp ? after.hp - before.hp : 0) HP"
                 noticeFrames = 45
             } else if after.drive > 0 && before.drive == 0 {
                 notice = "DRIVE  ·  " + after.driveTime
                 noticeFrames = 45
             } else if after.spell != 0 && before.spell != after.spell {
-                notice = after.spell == 6 ? "FIRE" : after.spell == 7 ? "BLIZZARD" : "THUNDER"
+                let direction: UInt16 = after.spell == 8 ? 16 : after.spell == 7 ? 32 : 0
+                notice = Input.spell(direction, powered: after.powered).uppercased()
                 noticeFrames = 34
             } else if keys & 3072 == 3072 && previousKeys & 3072 != 3072 {
                 let cure = keys & 32 != 0
-                notice = (cure ? "CURE  ·  " : "DRIVE  ·  ") + (cure ? before.cureHint : before.driveHint)
+                let command = cure ? "CURE  ·  " : "DRIVE  ·  "
+                if after.commandPending && after.points >= 8 {
+                    notice = command + "Queued"
+                } else if after.points < 8 && after.drive == 0 && (!cure || after.cure == CureCharging) {
+                    notice = command + "Need \(8 - after.points) Style"
+                } else {
+                    notice = command + (cure ? after.cureHint : after.driveHint)
+                }
                 noticeFrames = 40
             } else if keys & Input.magic == Input.magic && previousKeys & Input.magic != Input.magic {
-                notice = before.airborne ? "Land to cast" : before.cooldown > 0 ? "Magic recharging" : "Magic queued"
-                noticeFrames = 24
+                if before.airborne { notice = "Land to cast" }
+                else if after.magicPending { notice = Input.spell(keys, powered: after.drive > 0) + " queued" }
+                else { notice = before.cooldown > 0 ? "Magic recharging" : "Cannot cast yet" }
+                noticeFrames = 18
             }
         }
         previousKeys = keys

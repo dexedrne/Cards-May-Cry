@@ -64,6 +64,9 @@ int main(void) {
     assert(battle_input(0)==3104);
     cmc_clear_commands();
     put(work+SoraState,8);
+    work[SoraVariant]=1;
+    assert(cmc_battle().powered);
+    work[SoraVariant]=0;
     style[22]=45;
     assert(cmc_battle().spell==8 && cmc_battle().cooldown==45);
     put(work+SoraState,16);
@@ -73,6 +76,42 @@ int main(void) {
     put(external+0x1000+BattleFlags,0);
     assert(!cmc_battle().air);
     put(work+SoraState,1);
+    // A blocked spell must never send Jump to the native handler.
+    assert(battle_input(2049|128)==128);
+    style[22]=12;
+    assert(!battle_input(2049)); // still holding the rejected press
+    assert(!battle_input(0));
+    style[22]=0;
+    assert(!battle_input(0));
+    style[22]=6;
+    assert(battle_input(2049|32|64)==(32|64));
+    assert(battle_input(16)==16);
+    style[22]=0;
+    assert(battle_input(16|128)==(2049|32|128)); // Blizzard survives steering
+    assert(battle_input(16)==16);
+    style[22]=3;
+    assert(battle_input(2049|16)==16);
+    assert(battle_input(256)==256);
+    style[22]=0;
+    assert(!battle_input(0));
+    style[22]=3;
+    assert(!battle_input(2049));
+    cmc_clear_commands();
+    style[22]=0;
+    assert(!battle_input(0));
+    assert(battle_input(2049)==2049);
+    style[22]=89;
+    assert(!battle_input(2049));
+    style[22]=0;
+    assert(!battle_input(2049)); // holding must never repeat a cast
+    assert(!battle_input(0));
+    style[22]=3;
+    assert(!battle_input(2049) && cmc_battle().magicPending);
+    put(external+0x1000+0x70,1);
+    assert(!battle_input(0) && !bufferedSpell);
+    put(external+0x1000+0x70,0);
+    style[22]=0;
+    assert(!battle_input(0));
     // Tap early, keep steering, then spend only when a hit lands.
     style[0]=5;
     assert(battle_input(3104|64)==64);

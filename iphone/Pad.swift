@@ -301,7 +301,7 @@ final class PadView: UIView {
             switch key {
             case Input.magic:
                 hint = battle.airborne ? "Land first" : battle.cooldown > 0 ?
-                    String(format: "%.1fs", ceil(Double(battle.cooldown)/6)/10) : Input.spell(direction)
+                    String(format: "%.1fs", ceil(Double(battle.cooldown)/6)/10) : Input.spell(direction, powered: battle.drive > 0)
             case 3104: hint = battle.cureHint
             case 3072: hint = battle.driveHint
             case 256: hint = newGame ? "Hold to start" : "Attack"
@@ -328,7 +328,11 @@ final class PadView: UIView {
                 s.draw(at: CGPoint(x: -text.width/2, y: y-text.height/2), withAttributes: attrs)
                 c.restoreGState()
             }
-            let title = key == 3104 && !show && battle.cure == CureUsed ? "Healed" : label
+            var title = label
+            if !show {
+                if key == Input.magic, let hint { title = hint }
+                if key == 3104 && battle.cure == CureUsed { title = "Healed" }
+            }
             line(title, font, show ? -small.lineHeight/2 : 0)
             if let hint, show { line(hint, small, font.lineHeight*0.33) }
             c.restoreGState()
