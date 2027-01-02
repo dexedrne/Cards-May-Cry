@@ -32,7 +32,7 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 <img src="screenshots/action/Roxas-Title.png" width="480" alt="Roxas looking back at the Cards May Cry logo with the clock tower behind him">
 
-**Roxas on GBA** · Apply [Roxas.bps](iphone/Roxas.bps) to the standard Action Preview 08 output. It replaces the Sora title illustration with Roxas and changes the field and combat sprites, HP portraits and dialogue portraits. Characters address him as Roxas in the story. The latest patch adjusts ten lines to fit his name and redraws his profile during attacks. Journal entries, some menus and movies can still show Sora. Keep your base game, patched game and saves separate. The iPhone app includes both options.
+**Roxas on GBA** · Apply [Roxas.bps](iphone/Roxas.bps) to the standard Action Preview 08 output. It replaces the Sora title illustration with Roxas and changes the field and combat sprites, HP portraits and dialogue portraits. Characters address him as Roxas in the story. The costume includes a closer forward gaze and revised three-quarter eyes for movement and attacks. Journal entries, some menus and movies can still show Sora. Keep your base game, patched game and saves separate. The iPhone app includes both options.
 
 <img src="screenshots/action/Roxas-Battle.png" width="420" alt="Roxas recovering after a counter in Traverse Town"> <img src="screenshots/action/Roxas.png" width="420" alt="Roxas speaking in Castle Oblivion in the patched GBA game">
 
@@ -40,7 +40,7 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 To rebuild the costume with Node and ImageMagick, run `node action/costume.js Action-08.gba art/Roxas.png local.bps` with your patched file. The converter uses the US sprite layouts from [Pheenoh/khcom](https://github.com/Pheenoh/khcom/tree/5dc49b75068bfe24e07bdaf365570d64682680c3/config/assets).
 
-**Floating GBA title** · Use a transparent 540 × 768 PNG with the character on its own. With Clang and GNU Arm Embedded binutils installed, run `node action/costume.js Action-08.gba art/Roxas.png float.bps RoxasFloat.png`. Apply `float.bps` directly to Action 08 in place of `Roxas.bps`. The character floats two pixels each way over Twilight Town while the logo and menus stay put. Omit the PNG for the still title. The iPhone app handles its own title animation.
+**Floating GBA title** · Use a transparent 540 × 768 or 1060 × 1484 PNG with the character on its own. With Clang and GNU Arm Embedded binutils installed, run `node action/costume.js Action-08.gba art/Roxas.png float.bps RoxasFloat.png`. Apply `float.bps` directly to Action 08 in place of `Roxas.bps`. The character floats two pixels each way over Twilight Town while the logo and menus stay put. Omit the PNG for the still title. The iPhone app handles its own title animation.
 
 **Desktop patcher**
 

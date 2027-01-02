@@ -27,17 +27,29 @@ struct Console: View {
             let size = proxy.size
             let turn = ConsoleTurn(size: size, portrait: flipPortrait, landscape: flipLandscape)
             let band = division(proxy).map { turn.local($0, in: size) }
+            let rotation = Angle.degrees(Double(turn.rawValue))
             ZStack {
                 if !game.ready || game.paused {
                     Color(red: 0.025, green: 0.04, blue: 0.12).opacity(0.82).ignoresSafeArea()
                     menu(wide: size.width > size.height, canFlex: PlayLayout.canFlex(size, division: band))
+                        .rotationEffect(rotation)
+                } else if size.width > size.height {
+                    GeometryReader { canvas in
+                        let width = PlayLayout.centeredWidth(safe: proxy.frame(in: .global),
+                                                            canvas: canvas.frame(in: .global))
+                        play(size: CGSize(width: width, height: size.height), band: nil, turn: turn)
+                            .frame(width: width, height: size.height)
+                            .rotationEffect(rotation)
+                            .position(x: canvas.size.width / 2, y: size.height / 2)
+                    }
+                    .ignoresSafeArea(.container, edges: .horizontal)
                 } else {
                     play(size: size, band: band, turn: turn)
+                        .frame(width: size.width, height: size.height)
+                        .rotationEffect(rotation)
                 }
             }
             .frame(width: size.width, height: size.height)
-            .rotationEffect(.degrees(Double(turn.rawValue)))
-            .position(x: proxy.size.width/2, y: proxy.size.height/2)
             .background {
                 GeometryReader { full in
                     let plate = full.size
@@ -141,10 +153,10 @@ struct Console: View {
                     let width = screen.width * 104 / 240
                     ZStack(alignment: .topLeading) {
                         if let sprite = game.titleSprite {
-                            let box = TitleFloat.sprite(height: screen.height, step: reduceMotion ? 0 : game.titleStep)
+                            let box = TitleFloat.sprite(height: screen.height, step: reduceMotion ? 0 : game.titleStep, size: sprite.size)
                             Image(uiImage: art).resizable().interpolation(.high)
                                 .scaledToFill().frame(width: width, height: screen.height, alignment: .trailing)
-                            Image(uiImage: sprite).resizable().interpolation(.none)
+                            Image(uiImage: sprite).resizable().interpolation(sprite.size == TitleFloat.tall ? .high : .none)
                                 .frame(width: box.width, height: box.height)
                                 .offset(x: box.minX, y: box.minY)
                         } else {

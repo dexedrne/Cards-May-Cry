@@ -18,7 +18,7 @@ final class Game: NSObject, ObservableObject {
     private func loadBackdrop() -> UIImage? {
         for root in [URL.documentsDirectory, Bundle.main.bundleURL] {
             if let sprite = UIImage(contentsOfFile: root.appending(path: "RoxasFloat.png").path),
-               sprite.size == CGSize(width: 540, height: 768),
+               [TitleFloat.classic, TitleFloat.tall].contains(sprite.size),
                let sky = UIImage(named: "Twilight") {
                 titleSprite = sprite
                 return sky

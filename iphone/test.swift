@@ -247,3 +247,24 @@ for step in 0...TitleFloat.period {
 }
 precondition(TitleFloat.sprite(height: 1600, step: 66).minY == 54)
 precondition(TitleFloat.sprite(height: 1600, step: 198).minY == 102)
+
+let glass = CGRect(x: 14, y: 0, width: 951, height: 626)
+for (left, right) in [(61,0), (0,61), (17,38), (0,0), (44,44)] {
+    let safe = CGRect(x: glass.minX + CGFloat(left), y: 0,
+                      width: glass.width - CGFloat(left + right), height: glass.height)
+    let width = PlayLayout.centeredWidth(safe: safe, canvas: glass)
+    precondition(width == glass.width - 2 * CGFloat(max(left, right)))
+    for controller in [true, false] {
+        let size = CGSize(width: width, height: glass.height)
+        let layout = PlayLayout(size: size, division: nil, flex: true, gamepad: controller)
+        for turn in [ConsoleTurn.none, .half] {
+            let view = turn.local(layout.screen, in: size).offsetBy(dx: glass.midX - width/2, dy: 0)
+            precondition(abs(view.midX - glass.midX) < 0.001 && safe.contains(view))
+        }
+    }
+}
+for step in 0...TitleFloat.period {
+    let pose = TitleFloat.sprite(height: 1600, step: step, size: TitleFloat.tall)
+    precondition(pose.midX == 520 && pose.minY >= 76 && pose.maxY <= 1524)
+    precondition(pose.width * 1484 == pose.height * 1060)
+}

@@ -15,7 +15,7 @@ Play Action Preview 08 on **iOS 16 or later**. The app includes the patch and an
 
 Roxas starts by default. His title screen shows a high-resolution pixel portrait against the Twilight Town sunset. Sora keeps his original title screen. Choose **Pause → Switch to Sora** to play with the original sprites. The same command switches back. Save at a save point first because changing characters returns to the title. Both fighters use the same save, story, and moves. Story dialogue uses the selected name. The HP portrait changes when Roxas takes damage or runs low on health. Some menus and movies still show Sora.
 
-For a floating title sprite, put a transparent **540 × 768** PNG named `RoxasFloat.png` in the Cards May Cry folder in Files and reopen the app. It floats over Twilight Town once every 4.4 seconds. The logo and menu stay fixed. Turn on iOS Reduce Motion to hold the sprite still. Remove the file to return to the flat portrait.
+For a floating title sprite, put a transparent **540 × 768** or **1060 × 1484** PNG named `RoxasFloat.png` in the Cards May Cry folder in Files and reopen the app. It floats over Twilight Town once every 4.4 seconds. The logo and menu stay fixed. Turn on iOS Reduce Motion to hold the sprite still. Remove the file to return to the flat portrait.
 
 To use your own flat title portrait, put a **1040 × 1600** PNG named `RoxasTitle.png` in the Cards May Cry folder in Files and reopen the app. It fills the right side behind the logo and menu. Delete the PNG and reopen to restore the included portrait.
 
@@ -60,7 +60,7 @@ The twilight faceplate surrounds the game screen. In either landscape direction 
 
 Connect an extended gamepad before or during play. Open **Pause** to see the first compatible controller and try the buttons. The panel shows the mapped command without advancing the game. Release the controls before resuming. The name comes from iOS and can differ from the name printed on your controller.
 
-Use a stick or button during play to expand the landscape screen. The game fills the largest 3:2 rectangle on screen. The toolbar and bezel disappear. In battle, a compact meter shows HP, Style and the Drive timer. Tap the picture to pause. Disconnect the controller to bring touch controls back, or turn off **Pause → Expand landscape with controller** to use touch and controller together. Portrait and Flex keep touch controls.
+Use a stick or button during play to expand the landscape screen. The game centers a 3:2 picture with equal clearance on both sides of the landscape display. The toolbar and bezel disappear. In battle, a compact meter shows HP, Style and the Drive timer. Tap the picture to pause. Disconnect the controller to bring touch controls back, or turn off **Pause → Expand landscape with controller** to use touch and controller together. Portrait and Flex keep touch controls.
 
 | Button position | Action |
 | --- | --- |

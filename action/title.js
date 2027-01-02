@@ -118,12 +118,14 @@ function opening(rom) {
 
 function floatingTitle(rom,portrait) {
   const file="png:"+path.resolve(portrait);
-  assert.equal(run("magick",["identify","-format","%wx%h",file]).toString(),"540x768");
-  const pixels=run("magick",[file,"-filter","Lanczos","-resize","90x128!","-depth","8","rgba:-"]);
-  assert.equal(pixels.length,90*128*4);
+  const size=run("magick",["identify","-format","%wx%h",file]).toString();
+  assert(["540x768","1060x1484"].includes(size),"Expected 540x768 or 1060x1484");
+  const [w,h,x,top]=size==="540x768"?[90,128,30,8]:[100,140,18,10];
+  const pixels=run("magick",[file,"-filter","Lanczos","-resize",w+"x"+h+"!","-depth","8","rgba:-"]);
+  assert.equal(pixels.length,w*h*4);
   // Match the iPhone framing, leaving room above and below for the scroll.
   const sprite=Buffer.alloc(120*160*4);
-  for(let y=0;y<128;y++) pixels.copy(sprite,4*((y+8)*120+30),y*360,(y+1)*360);
+  for(let y=0;y<h;y++) pixels.copy(sprite,4*((y+top)*120+x),y*w*4,(y+1)*w*4);
   const alpha=pixels.filter((_,i)=>i%4===3);
   assert(alpha.some(a=>a<128) && alpha.some(a=>a>=128),"Use a transparent sprite");
   assert(rom.subarray(0x17c77b8,0x17c77b8+32).every(x=>x===0));

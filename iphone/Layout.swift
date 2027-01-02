@@ -4,9 +4,14 @@ import CoreGraphics
 enum TitleFloat {
     static let period = 264
     // The title occupies the rightmost 104 x 160 GBA pixels.
-    static func sprite(height: CGFloat, step: Int) -> CGRect {
+    static let tall = CGSize(width: 1060, height: 1484)
+    static let classic = CGSize(width: 540, height: 768)
+    static func sprite(height: CGFloat, step: Int, size: CGSize = classic) -> CGRect {
         let scale = height / 1600
         let drift = 24 * sin(2 * CGFloat.pi * CGFloat(step) / CGFloat(period))
+        if size == tall {
+            return CGRect(x: 20 * scale, y: (100 - drift) * scale, width: 1000 * scale, height: 1400 * scale)
+        }
         return CGRect(x: 138 * scale, y: (78 - drift) * scale, width: 900 * scale, height: 1280 * scale)
     }
 }
@@ -19,6 +24,13 @@ struct PlayLayout {
     let split: Bool
 
     let expanded: Bool
+
+    // Mirror the larger side inset so the glass and picture share a center.
+    static func centeredWidth(safe: CGRect, canvas: CGRect) -> CGFloat {
+        let inset = max(0, safe.minX - canvas.minX, canvas.maxX - safe.maxX)
+        let width = canvas.width - 2 * inset
+        return width > safe.height ? width : safe.width
+    }
 
     init(size: CGSize, division: CGRect?, flex: Bool, gamepad: Bool = false) {
         let w = size.width, h = size.height
