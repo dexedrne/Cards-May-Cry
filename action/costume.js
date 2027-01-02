@@ -9,7 +9,7 @@ const apply = require("./apply.js");
 const assert = require("node:assert/strict");
 const hash = data => createHash("sha256").update(data).digest("hex");
 const colors = [0x428484,0x0e0d19,0x4e506e,0xb8c4db,0x181726,0x303149,0x7b81a1,0xa0561f,
-                0xffedac,0x28141a,0xd68b33,0xffc963,0xe38b56,0xffcea1,0x2868d8,0xfffbf8];
+                0xffeea2,0x28141a,0xe7922d,0xffc44b,0xe38b56,0xffcea1,0x2055c6,0xfffbf8];
 const portraitColors=[0xffffff,0x110f18,0x48200c,0x914416,0xe69d37,0xffc958,0xffe59a,
   0xffc594,0xed915c,0xa34f2b,0x1838a6,0x418cfa,0xf8f4ef,0xa9b3c9,0x393951,0x222236];
 
@@ -167,20 +167,20 @@ function hud(source,target) {
   // Six rows of the OAM canvas sit above the visible HUD. Keep all
   // three expressions inside the remaining 26 rows.
   const head=[
-    "...............9............",
-    "........9.....9b9...9.......",
-    ".......9b99..9b89.99b9......",
-    "....9..9b8b99b8b99bba9......",
-    "....9b997b88b8ba7b8ba99.....",
-    ".9..9b888888bba7b8bbbaa9....",
-    ".9b99aabbbaab7bb8ba7bba79...",
-    "..9bba77888bb8bbba97abba9...",
-    "9..9ab888bbbbbaab79d9abba9..",
-    "9b99a77aabbbba7ba9dc9ab7a9..",
-    ".9bb888bbbaa79bb79ddc9ab79..",
-    "..9aa7abba79c9a79cdd999a79..",
-    ".99bbbaa79c11979ddd1119a9...",
-    "9bbba979c911119cdd11119b91..",
+    ".................9..........",
+    ".............9..9b9....9....",
+    "...........99b99b89...9b9...",
+    "........999b8bb8ba9.99b89...",
+    "......99b8888bbab999b88a9...",
+    ".....9b8bbbbbaab88888ba9..9.",
+    "....9b8baaabbbbbbaabbaa99b9.",
+    "...9b8bab8b7abb88bbbb888ba9.",
+    "..9bbaab8bb97aab888888bba9..",
+    "..9a7ab8bbba7bab7aaaaaa7999.",
+    "..9bb8baaba79bb79bb88888bb9.",
+    "..9a7abba79cc9a79cda777799..",
+    "..9bbbaa79c11979ddd1119a9...",
+    ".9bba979c911119cdd11119b91..",
     ".997a9d7cd1fee1ddd1fee9a31..",
     "..9a9dccddfeefddddfeef9f31..",
     "..179dc9cddddddddcdddd9f1...",
@@ -212,6 +212,7 @@ function hud(source,target) {
       if(shade && shade!==".") put(target,ids[0],parseInt(shade,16));
     }
     assert.equal(tiles.size,(frame?17:18)*64);
+    assert.equal(components(map,i=>pixel(target,i)).length,1,"Detached portrait pixels");
     const pixels=Buffer.from(Array.from(tiles,id=>pixel(target,id)));
     assert(pixels.includes(11) && pixels.includes(13));
     // Only the hit portrait closes both eyes.
@@ -225,24 +226,24 @@ function hud(source,target) {
 // Wind-swept profile and raised hood for the field sprint. The same
 // tiles face right when mirrored by the game.
 const sprint = [
-  "..........9.........",
-  ".........9b9..9.....",
-  "......9.9b8a99b9....",
-  ".....9b9b8ba7ba9....",
-  "...99b88bba7b8a79.9.",
-  "..9b888ba7bb8ba7999.",
-  ".9b8bba7bb88baa7ab9.",
-  "9bba7abb8bba77abb79.",
-  ".97b88bb7a7aba7a99..",
-  ".9bba7a9ca9a77bba79.",
-  "..9a9c9ddc97997799..",
-  "..91119ddc99a799....",
-  "..91efdc9dc997a9....",
-  ".9ddefddc99119911...",
-  "..9ddddcd913662241..",
-  "..9c77dc913625541...",
-  "...9dd9916255441....",
-  "....99136244411.....",
+    "...9....9...........",
+    "...9b9..9b9.........",
+    "9...98899b899.......",
+    "9b9..9bb888bb9......",
+    "9b8b99aaaabb8b9.....",
+    ".9b888888baab8b9....",
+    "..97bbbbaa8bba9.....",
+    "99b88aa9bb8ba79.....",
+    ".9bba99c9bbaab79....",
+    ".979cc9c9babaa9.....",
+    "..9c1111cdc9ab9.....",
+    "..9d1ef9dc9a79......",
+    "..9deefddc9ab911....",
+    ".9cdddddc9a7912211..",
+    "..9dddcdc9791366241.",
+    "..979ddc9913625541..",
+    "...9ddc913625541....",
+    "....99916255411.....",
 ];
 assert(sprint.length===18 && sprint.every(row=>/^[.1-9a-f]{20}$/.test(row)));
 
@@ -259,124 +260,124 @@ const strides=[[-2,-38],[-7,-39],[-12,-41],[-10,-40],[-10,-38],[-7,-34],[-10,-40
 const cloth=[0,1,5,2,4,5,2,1,5,1,4,2,5,2,4,6];
 const movement={
   ff:[
-    ".........9......",
-    "........9b9..9..",
-    "....9..9b899b9..",
-    "..9.9b9b8bb8b9..",
-    "..9bb88bb8bbba9.",
-    "...9bba8bbab8ba9",
-    ".99abb88ba7abb79",
-    "9b88bbab7a9ba7a9",
-    ".9abb7ba7d7a9ba9",
-    "9bb7aba9cda979a9",
-    ".9aa7a9ddd79d979",
-    ".979111ddd111c9.",
-    ".9dc1efddfe1dc9.",
-    ".9ccfefddfefdc9.",
-    "..99ddddcddd99..",
-    "....9dd77dd9....",
-    ".....9cddc9.....",
+    "..........9.....",
+    ".......9.9b9..9.",
+    ".....99b98b9.9b9",
+    "...99b888ba99b89",
+    "..9b88bbb88bb8a9",
+    ".9b8babbab888ba9",
+    "9bbab8baabb988b9",
+    ".97b8a9b9abbaa79",
+    ".9ab9cc9bd9abba9",
+    "9bb9c99c9cc9a979",
+    ".9a9111dd9111a9.",
+    ".9cd1efdddef1c9.",
+    ".9cdfeedddeefc9.",
+    "..9cddddcdddd9..",
+    "...9cddddddc9...",
+    "....9dd99dd9....",
+    ".....9cddd9.....",
     "......9999......",
   ],
   fl:[
-    "..........9.....",
-    ".........9b9..9.",
-    ".....9..9b899b9.",
-    "...9.9b9b8bb8b9.",
-    "...9bb88bb8bbba9",
-    ".99abb888ba7bb79",
-    ".9b88bbba7a9aba9",
-    "9bbaab8b7ba79ba9",
-    ".9ab8ba79a7aa79.",
-    ".97ba79c9a9ba7a9",
-    ".9aa7dcdd97c979.",
-    ".9911cd111ddc79.",
-    ".9c1fdd1efddca9.",
-    ".9dfeddfefdc99..",
-    "..9ddcddddc9a9..",
-    "...9d77ddc979...",
-    "....9dddc99.....",
-    ".....9999.......",
+    "....9...........",
+    ".9.9b9.9........",
+    "9b99b89b999.....",
+    ".9b8bb8888b99...",
+    ".9ab8bbbaab8b9..",
+    "9bbbbb88bbab8b9.",
+    "9b889bbaabb8bab9",
+    "97aabba9b9a8b79.",
+    "9abba9dbc9bba9..",
+    ".9ba9cc99c97ba9.",
+    ".9c11d9111c9ab9.",
+    ".9deddd1efdc979.",
+    ".9fedddeefdc9a9.",
+    ".9ddcdddddc9a9..",
+    "..9dddddddc99...",
+    "...9d99ddc99....",
+    "....9cdd99......",
+    ".....999........",
   ],
   ll:[
-    "..........9.....",
-    ".........9b9..9.",
-    ".....9..9b899b9.",
-    "...9.9b9b8bb8b9.",
-    "...9bb88bb8bbba9",
-    ".99abb888ba7bb79",
-    ".9b88bbba7a9aba9",
-    "9bbaab8b7ba79ba9",
-    ".9ab8ba79a7aa79.",
-    ".97ba79c9a9ba7a9",
-    ".9979dcdd97c979.",
-    "..91119ddc9da79.",
-    "..91efddc9cc979.",
-    ".9ddefdddc99a9..",
-    "..9dddddc9a79...",
-    "..9c77dc9.99....",
-    "...9dd99........",
-    "....99..........",
-  ],
-  bl:[
-    "..........9.....",
-    ".........9b9..9.",
-    ".....9..9b899b9.",
-    "...9.9b9b8bb8b9.",
-    "...9bb88bb8bbba9",
-    ".99abb888ba7bb79",
-    ".9b88bbba7a9aba9",
-    "9bbaab8b7ba79ba9",
-    ".9ab8ba7ba7aa79.",
-    ".97ba7aba7aba7a9",
-    ".9979ba7ab7aa79.",
-    "..9ba77ba7ab79..",
-    ".9ba7aa7aba7a9..",
-    "..97ca7aba7a79..",
-    "..9dc77a77a779..",
-    "...9c9a7797a9...",
-    "....9.979.99....",
-    ".......9........",
-  ],
-  lean:[
-    ".............9..",
-    ".........9..9b9.",
-    "........9b99b89.",
-    "......99b8bb8a9.",
-    "....99b88bbba799",
-    "....9b8bbba78bb9",
-    ".99.9abbba7b8879",
-    ".9bbbba7888bba99",
-    "..9a888bbba7a7a9",
-    ".9bbbaab7a9a7a9.",
-    "9bba7ba79c7ba79.",
-    ".97a7a9ddc979a9.",
-    "..97911cdc9a79..",
-    "..9d1efddc979...",
-    "..9ddefddc91....",
-    "..9cdddd991.....",
-    "...9d779........",
+    "...9....9.......",
+    "...9b9..9b9.....",
+    "9...98899b899...",
+    "9b9..9bb888bb9..",
+    "9b8b99aaaabb8b9.",
+    ".9b888888baab8b9",
+    "..97bbbbaa8bba9.",
+    "99b88aa9bb8ba79.",
+    ".9bba99c9bbaab79",
+    ".979cc9c9babaa9.",
+    "..9c1111cdc9ab9.",
+    "..9d1ef9dc9a79..",
+    "..9deefddc9ab9..",
+    ".9cdddddc9a79...",
+    "..9dddcdc979....",
+    "..979ddc99......",
+    "...9ddc9........",
     "....999.........",
   ],
+  bl:[
+    "...9....9.......",
+    "...9b9..9b9.....",
+    "9...98899b899...",
+    "9b9..9bb888bb9..",
+    "9b8b99aaaabb8b9.",
+    ".9b888888baab8b9",
+    "..97bbbbaa8bba9.",
+    "9b888b97abba7a9.",
+    ".9ba97bbbab8bb9.",
+    ".979baab8b7abb79",
+    "..9ab87abab7aa9.",
+    "..9b79a7aab7b79.",
+    "..9a9cab79aba9..",
+    "..9dc9a9ba7a79..",
+    "...9c979a7a79...",
+    "....9.9a7979....",
+    ".......9.9......",
+    "................",
+  ],
+  lean:[
+    "....9....9......",
+    "....9b9..9b9....",
+    ".9...98899b899..",
+    ".9b9..9bb888bb9.",
+    "9b8b99aaaabb8b9.",
+    ".9b888888baab8b9",
+    "..97bbbbaa8bba9.",
+    "99b88aa9bb8ba79.",
+    ".9bba99c9bbaab79",
+    ".979cc9c9babaa9.",
+    "..9c1111cdc9ab9.",
+    ".9d1ef9dc9a79...",
+    ".9deefddc9ab9...",
+    "9cdddddc9a79....",
+    ".9dddcdc979.....",
+    ".979ddc99.......",
+    "..9ddc9.........",
+    "...999..........",
+  ],
   bb:[
-    ".........9......",
-    "........9b9..9..",
-    "....9..9b899b9..",
-    "..9.9b9b8bb8b9..",
-    "..9bb88bb8bbba9.",
-    "...9bba8bbab8ba9",
-    ".99abb88ba7abb79",
-    "9b88bbab7a9ba7a9",
-    ".9abb7ba7ba79ba9",
-    "9bb7aba7bab779a9",
-    ".9aa7a7bba7aa79.",
-    ".97ba7aba7ba779.",
-    "..9a7ba77ab7a9..",
-    ".97aaa7a7a7aa79.",
-    "..97777a77a779..",
-    "...9a9a7797a9...",
-    "....9.979.99....",
-    ".......9........",
+    "..........9.....",
+    ".......9.9b9..9.",
+    ".....99b98b9.9b9",
+    "...99b888ba99b89",
+    "..9b88bbb88bb8a9",
+    ".9b8babbab888ba9",
+    "9bbab8baabb988b9",
+    ".97b8a9b9abbaa79",
+    ".9bb8babbb79ab9.",
+    "97bba7b8baab979.",
+    ".9aa7baba78ba9..",
+    ".97b7baa7a97b9..",
+    "..9aba97bac9a9..",
+    "..97a7ab9a9cd9..",
+    "...97a7a979c9...",
+    "....9797a9.9....",
+    "......9.9.......",
+    "................",
   ],
 };
 for(const [angle,rows] of Object.entries(movement)) {
@@ -491,7 +492,8 @@ function convert(source,sprites,portrait) {
   const target=Buffer.from(source);
   // Close the eye before turning the profile for the Continue screen.
   const resting=sprites.ll.slice();
-  resting.splice(12*16+3,3,9,9,9);
+  resting.splice(11*16+4,3,13,13,13);
+  resting.splice(12*16+4,3,9,9,9);
   resting.splice(13*16+3,3,13,13,13);
   let total=0,changed=0,fieldPoses=0;
   for(const line of fs.readFileSync(path.join(__dirname,"sora.tsv"),"utf8").trim().split("\n")) {
@@ -571,7 +573,7 @@ function convert(source,sprites,portrait) {
         Math.abs((p&1023)-cx)<=6).map(([p])=>p&1023) : [];
       const hip=walk ? Math.round(shoulder.reduce((a,b)=>a+b,0)/shoulder.length) : legs.length ? Math.round(legs.reduce((a,p)=>a+(p&1023),0)/legs.length) : cx;
       const waist=walk ? top+21 : legs.length ? Math.round(legs.reduce((a,p)=>a+(p>>10),0)/legs.length)-4 : top;
-      const length=standing?14:run?10:8;
+      const length=standing?13:run?10:8;
       const coat=walk || legs.length>=20 && waist-top>=21 && waist-top<=31;
       for(const [key,ids] of map) {
         const x=(key&1023)-cx+8,y=(key>>10)-top,c=visible.get(key);
@@ -614,6 +616,12 @@ function convert(source,sprites,portrait) {
           writes.set(id,0);
           continue;
         }
+        // Keep the gap inside the charge halo and clear the old fringe during the tumble.
+        if(name==="sor1ll66" && frame===5 && !c && y<16) continue;
+        if(name==="sor1ll67" && frame===3 && x>=14 && y>=2 && y<=6) {
+          writes.set(id,0);
+          continue;
+        }
         if(y>=0 && y<18 && x>=-5 && x<=20) {
           const shade=x>=0 && x<16 ? head[y*16+x] : 0;
           if(shade) { writes.set(id,shade); continue; }
@@ -630,8 +638,13 @@ function convert(source,sprites,portrait) {
           const shift=run && name.includes("ll")?v:0;
           const edge=(walk ? 4+Math.floor(v/3) : (standing?6:5)+(v>>2))-Math.abs(u-shift);
           if(edge>=0 && !(v>=length-3 && Math.abs(u-shift)<v-length+4)) {
-            color=!edge||v===length-1?1:edge===1?6:edge===2?5:4;
-            if(!u && !name.includes("b") && v<length-2) color=2;
+            // Highlight the folded fabric inside a dark hem. The zip follows
+            // the front of the body on turns and splits above the knees.
+            const seam=(view==="ll" || view==="fl") ? -2-(v>>2) : 0;
+            color=!edge||v===length-1?1:edge===1?2:edge===2?5:4;
+            if(edge>2 && v>4 && Math.abs(u-shift)===2+(v>>3)) color=5;
+            if(standing && view.startsWith("f") && u===seam && v<length-3)
+              color=v<2?3:6;
           }
         }
         if(!run && !jump && y>=17 && y<=23 && (view==="ff" || view==="fl")) {

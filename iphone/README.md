@@ -2,7 +2,7 @@
 
 Play Action Preview 12 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-46/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-47/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
 2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 12 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
 4. Press **A** to advance through the opening lesson and Leon’s combat tips. In a fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **CURE** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
@@ -13,7 +13,7 @@ Play Action Preview 12 on **iOS 16 or later**. The app includes the patch and an
 
 ## Choose a fighter
 
-Roxas starts by default. His title screen shows a high-resolution pixel portrait against the Twilight Town sunset. Sora keeps his original title screen. Choose **Pause → Switch to Sora** to play with the original sprites. The same command switches back. Save at a save point first because changing characters returns to the title. Both fighters use the same save, story, and moves. Story dialogue uses the selected name. The [three HP portraits](../#hp-portraits) use 288 × 288 pixel art and follow the battle animation automatically. Update the app to see them with your existing Preview 12 game. Some menus and movies still show Sora.
+Roxas starts by default. His title screen shows a high-resolution pixel portrait against the Twilight Town sunset. Sora keeps his original title screen. Choose **Pause → Switch to Sora** to play with the original sprites. The same command switches back. Save at a save point first because changing characters returns to the title. Both fighters use the same save, story, and moves. Story dialogue uses the selected name. The [three HP portraits](../#hp-portraits) use 64 × 64 pixel art and follow the battle animation automatically. Update the app to see them with your existing Preview 12 game. Some menus and movies still show Sora.
 
 For a floating title sprite, put a transparent **540 × 768** or **1060 × 1484** PNG named `RoxasFloat.png` in the Cards May Cry folder in Files and reopen the app. It floats over Twilight Town once every 4.4 seconds. The logo and menu stay fixed. Turn on iOS Reduce Motion to hold the sprite still. Remove the file to return to the flat portrait.
 
@@ -110,7 +110,7 @@ cp dist/Upgrade04.bps dist/Upgrade05.bps dist/Upgrade06.bps dist/Upgrade07.bps d
 
 For a private install, you can add your own verified `Action.gba` and optional 32 KiB `Starter.srm` to the app bundle before signing. The player uses these on first launch only. A cached game or existing save takes priority. Never distribute that build.
 
-Optional local Roxas battle voices use up to three mono signed 16-bit little-endian PCM files at 32768 Hz, each at most one second long. Put `RoxasHit1.pcm`, `RoxasHit2.pcm` and `RoxasHit3.pcm` in the private app bundle before signing. They play on confirmed hits.
+For optional local Roxas attack calls, add up to six mono signed 16-bit little-endian PCM clips at 32768 Hz to your private app bundle before signing. Name them `RoxasHit1.pcm` through `RoxasHit6.pcm` and keep each clip under one second. Calls rotate as Roxas swings, including on misses. A swing stays quiet if a previous call is still playing. The public download contains no voice clips.
 
 Never commit a game, voice clip or save.
 

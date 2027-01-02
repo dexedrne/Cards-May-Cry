@@ -230,7 +230,7 @@ struct Console: View {
                 if game.portrait.expression > 0 {
                     let unit = screen.width / 240
                     Image(decorative: game.portraits[Int(game.portrait.expression)-1], scale: 1)
-                        .resizable().interpolation(.high)
+                        .resizable().interpolation(.none)
                         .frame(width: 30 * unit, height: 30 * unit)
                         .offset(x: unit)
                         .opacity(game.portrait.opacity)

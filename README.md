@@ -1,6 +1,6 @@
 # Cards May Cry
 
-**Action Preview 12 · iPhone build 46** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-46/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-46/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-46)
+**Action Preview 12 · iPhone build 47** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-47/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-47/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-47)
 
 Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat. Launch an enemy, chase it through the air and finish with lightning. In regular fights and solo duels you can attack, dodge and cast directly, without drawing or reloading cards.
 
@@ -8,7 +8,7 @@ Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat
 
 [Play](#play) · [Controls](#controls) · [Combos](#try-a-spell-combo) · [Style, Cure and Drive](#style-and-drive) · [Build from source](#build-from-source) · [Classic card editor](CLASSIC.md)
 
-**Build 46** · [Roxas has three new HP portraits on iPhone](#hp-portraits). His grin, flinch and low-health expression now use 288 × 288 pixel art. The standalone GBA patch is unchanged.
+**Build 47** · Roxas has a new running profile, clearer eyes, forward-swept hair and a split coat hem. The [HP portraits](#hp-portraits) use a 64 × 64 pixel grid on iPhone. For GBA, apply the new Roxas.bps from the ZIP to an Action Preview 12 game without a costume.
 
 **New in Preview 12** · Cast in midair to dive and release a spell on landing. Time it with a sword hit to raise the spell one tier. Releasing Attack partway through the five-hit air combo lets you drop back to the ground.
 
@@ -18,8 +18,8 @@ You need your own clean US GBA copy of *Chain of Memories* (32 MiB, game code **
 
 ### GBA and desktop
 
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-46/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
-2. Choose **Save local game**. Open **Cards-May-Cry-Action-12.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-46/Cards-May-Cry-Action.bps) to the clean game instead.
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-47/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
+2. Choose **Save local game**. Open **Cards-May-Cry-Action-12.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-47/Cards-May-Cry-Action.bps) to the clean game instead.
 3. **For Roxas**, apply **Roxas.bps** from the ZIP to the **standard Preview 12 output** from step 2. Keep the original, both patched games and your saves separate. When updating from an older preview, start again with the clean game.
 
 ### iPhone
@@ -114,7 +114,7 @@ The Roxas patch changes the title illustration, field and battle sprites, HP por
 
 ### HP portraits
 
-**iPhone** · Preview of the three expressions over battle frames, from healthy to hurt to low HP.
+**iPhone** · Preview of the three 16-bit-style expressions over battle frames, from healthy to hurt to low HP.
 
 ![Roxas grinning, flinching and looking exhausted beside the HP gauge](screenshots/iphone/Roxas-HP.png)
 

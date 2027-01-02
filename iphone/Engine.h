@@ -12,7 +12,7 @@ typedef struct {
     enum CMCCure cure;
     unsigned hp, maxHP, points, drive;
     enum CMCRoll roll;
-    bool contact;
+    bool swingStart;
     unsigned cp, bonusFrames, air, cooldown, spell, tier, followup;
     bool airborne, link, magicPending, commandPending;
 } CMCBattle;

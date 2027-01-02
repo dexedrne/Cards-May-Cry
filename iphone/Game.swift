@@ -17,9 +17,9 @@ final class Game: NSObject, ObservableObject {
     private(set) var portrait = CMCPortrait()
     let portraits: [CGImage] = {
         guard let sheet = UIImage(named: "RoxasHP")?.cgImage,
-              sheet.width == 864, sheet.height == 288 else { return [] }
+              sheet.width == 192, sheet.height == 64 else { return [] }
         return (0..<3).compactMap { i in
-            sheet.cropping(to: CGRect(x: i * 288, y: 0, width: 288, height: 288))
+            sheet.cropping(to: CGRect(x: i * 64, y: 0, width: 64, height: 64))
         }
     }()
 
@@ -160,7 +160,7 @@ final class Game: NSObject, ObservableObject {
             }
             guard ok else { throw CartridgeError.engine }
             if roxas {
-                for i in 1...3 {
+                for i in 1...6 {
                     guard let url = Bundle.main.url(forResource: "RoxasHit" + String(i), withExtension: "pcm"),
                           let clip = try? Data(contentsOf: url, options: .mappedIfSafe) else { continue }
                     clip.withUnsafeBytes { cmc_add_voice($0.baseAddress, $0.count) }

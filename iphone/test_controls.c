@@ -255,6 +255,9 @@ int main(void) {
     cmc_add_voice(sound,3);
     assert(!count);
     cmc_add_voice(sound,sizeof sound);
+    work[SoraSwing]=0;
+    put(work+SoraHitFlags,0);
+    put(work+SoraFrame,3);
     voice(cmc_battle());
     assert(left==2);
     batch(pair,1);
@@ -262,6 +265,17 @@ int main(void) {
     assert(left==1 && samples[0][0]==32767 && samples[0][1]==-18000);
     batch(pair,1);
     assert(!left && samples[1][1]==-32768);
+    voice(cmc_battle());
+    assert(!left); // A held animation frame must not retrigger the clip.
+    put(work+SoraFrame,8);
+    put(work+SoraHitFlags,2);
+    voice(cmc_battle());
+    assert(!left); // No second call at impact.
+    work[SoraSwing]=2;
+    voice(cmc_battle());
+    assert(left==2); // Longer windup for the finisher.
+    voice((CMCBattle){0});
+    assert(!left);
     cmc_skip_scenes(true);
     assert(!skipping(0x09ee274c));
     put(internal+0x7488,0x09ee274c);

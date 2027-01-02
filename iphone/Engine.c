@@ -73,7 +73,8 @@ CMCBattle cmc_battle(void) {
     // The iPhone importer accepts only the standard 10–30 frame roll window.
     unsigned frame=word(ewram+w+SoraFrame)&0xffff;
     unsigned swing=ewram[w+SoraSwing], hits=word(ewram+w+SoraHitFlags);
-    info.contact=state==16 && frame==(unsigned)impact_frame(swing) && (hits&2);
+    // Anticipate the blade by five frames, even on a miss.
+    info.swingStart=state==16 && frame+5==(unsigned)impact_frame(swing);
     info.link=!info.cooldown && spell_link(state,frame,swing,hits);
     info.tier=(info.drive!=0)+info.link;
     if (state>=6 && state<=8) {
@@ -164,24 +165,25 @@ static int16_t samples[Capacity][2];
 static atomic_uint inPos, outPos;
 
 // Optional mono signed PCM at the output rate. All mixing runs on the producer.
-static int16_t voices[3][OutputRate];
-static unsigned count, length[3], nextVoice, left;
+enum { VoiceCount=6 };
+static int16_t voices[VoiceCount][OutputRate];
+static unsigned count, length[VoiceCount], nextVoice, left;
 static const int16_t *clip;
-static bool contact, skipScenes, discard, silent;
+static bool swingStart, skipScenes, discard, silent;
 void cmc_skip_scenes(bool enabled) {skipScenes=enabled;}
 void cmc_add_voice(const void *data,size_t bytes) {
-    if (!data || !bytes || bytes%2 || bytes>sizeof voices[0] || count>=3) return;
+    if (!data || !bytes || bytes%2 || bytes>sizeof voices[0] || count>=VoiceCount) return;
     memcpy(voices[count],data,bytes);
     length[count++]=(unsigned)(bytes/2);
 }
 static void voice(CMCBattle info) {
     if (info.cure==CureField) left=0;
-    if (info.contact && !contact && !left && count) {
+    if (info.swingStart && !swingStart && !left && count) {
         clip=voices[nextVoice];
         left=length[nextVoice];
         nextVoice=(nextVoice+1)%count;
     }
-    contact=info.contact;
+    swingStart=info.swingStart;
 }
 static int16_t limit(int v) {
     return v>32767?32767:v< -32768?-32768:v;
@@ -325,11 +327,11 @@ void cmc_run(uint16_t mask) {
     silent=false;
     if(count) voice(cmc_battle());
 }
-void cmc_reset(void) {if(running) {cmc_clear_commands();keys=confirm=left=0;contact=hasLoad=false;retro_reset();outPos=inPos;}}
+void cmc_reset(void) {if(running) {cmc_clear_commands();keys=confirm=left=0;swingStart=hasLoad=false;retro_reset();outPos=inPos;}}
 void cmc_close(void) {
     if(running) {retro_unload_game();retro_deinit();running=false;}
     count=nextVoice=left=0;
-    contact=false;
+    swingStart=false;
     iwram=ewram=NULL;
     cmc_clear_commands();
     hasLoad=false;
