@@ -167,40 +167,40 @@ function hud(source,target) {
   // Six rows of the OAM canvas sit above the visible HUD. Keep all
   // three expressions inside the remaining 26 rows.
   const head=[
-    ".................9..........",
-    ".............9..9b9....9....",
-    "...........99b99b89...9b9...",
-    "........999b8bb8ba9.99b89...",
-    "......99b8888bbab999b88a9...",
-    ".....9b8bbbbbaab88888ba9..9.",
-    "....9b8baaabbbbbbaabbaa99b9.",
-    "...9b8bab8b7abb88bbbb888ba9.",
-    "..9bbaab8bb97aab888888bba9..",
-    "..9a7ab8bbba7bab7aaaaaa7999.",
-    "..9bb8baaba79bb79bb88888bb9.",
-    "..9a7abba79cc9a79cda777799..",
-    "..9bbbaa79c11979ddd1119a9...",
-    ".9bba979c911119cdd11119b91..",
-    ".997a9d7cd1fee1ddd1fee9a31..",
-    "..9a9dccddfeefddddfeef9f31..",
-    "..179dc9cddddddddcdddd9f1...",
-    "..19a9cdcddddddddd7ddd9f1...",
-    "..139a99cddd9dddddddd9f31...",
-    "...1f9b79cddd9999999d9f1....",
-    "...13f979cddd9ffff9d9f31....",
-    "....13f199ccdd9999d9f31.....",
-    ".....13f1419cddddd9f31......",
-    "......13ff51c99999f31.......",
-    ".......113ff5ddc3f11........",
-    "..........113fff11..........",
+    "..........................",
+    "..........999999..99..9...",
+    "........99b888a998a9.989..",
+    "......99b8888a788b7988a9..",
+    ".....9b888888888a78bba9.9.",
+    "....9b88b8b8bbb888ba999b9.",
+    "...9b88ba8bb8babb88888a9..",
+    "..9b88b8b7bb788bbaaa799...",
+    ".9b8baa8b9bb79b88bbb7779..",
+    ".977b87ba7ab799ab88888b9..",
+    "997b8a9ba9b979ba77aab99...",
+    "9baab79b7cd9cc7bb97abbb99.",
+    ".97b799ab9991119b997aaa9..",
+    "9ba79c97b9ffe1e9a1119b9...",
+    ".977cdd7a9ffeef99f1e97931.",
+    ".1f19c9d79cddddddfeed9af1.",
+    ".1f19c7ddcdddddddc7dd99f1.",
+    ".13f99999cdd999999dd91f31.",
+    ".13f19bb79cdd9fff9dd91f1..",
+    "..1f39a99c9cdd999dd91f31..",
+    "...1f19919dc9cdddd915f1...",
+    "...13f1551cdd9999913f1....",
+    "....13f3551cdd91553f1.....",
+    ".....113f351cd91ff31......",
+    ".......113fffffff11.......",
+    "..........111111..........",
   ];
   const expressions=[
     [],
-    ["c11979ddd111","cc99c9ddc99c","dcdd9dd9dddc","dd111dd111dd","dddddcdcdddd","dddddddd7ddd","dddd99999dd9","ddd9ffff9dd9","dddd9999dd9f","ccddddddd9f3"],
-    ["c11979ddd119","dc9c9dddc99c","d1111ddd1111","dfeefdddeefd","dddddddcdddd","dddddddd7ddd","ddddddddddd9","ddddd9999dd9","dddd9dddd99f","ccddddddd9f3"]
+    ["c99cc9b99c","ccc9c9a9cd","d1111d9111","cddddddccd","dddddddc7d","ddddd999dd","cddd9fff9d","9cdd9999d9"],
+    ["c999c9b999","111119a111","dfeedd9fee","ccddddddcc","dddddddc7d","dddddddddd","cdddd999dd","9cdd9ddd99"]
   ];
-  assert(head.length===26 && head.every(row=>/^[.1-9a-f]{28}$/.test(row)));
-  assert(expressions.flat().every(row=>/^[1-9a-f]{12}$/.test(row)));
+  assert(head.length===26 && head.every(row=>/^[.1-9a-f]{26}$/.test(row)));
+  assert(expressions.flat().every(row=>/^[1-9a-f]{10}$/.test(row)));
   const portraits=new Set();
   for(const [frame,pieces] of frames.entries()) {
     const map=frameMap(pieces,at,end);
@@ -208,7 +208,7 @@ function hud(source,target) {
     for(const [key,ids] of map) {
       const x=(key&1023)-512+3,y=(key>>10)-256+9;
       for(const id of ids) { put(target,id,0); tiles.add(id); }
-      const shade=expressions[frame][y-18]?.[x-12] ?? head[y-6]?.[x-2];
+      const shade=expressions[frame][y-18]?.[x-13] ?? head[y-6]?.[x-3];
       if(shade && shade!==".") put(target,ids[0],parseInt(shade,16));
     }
     assert.equal(tiles.size,(frame?17:18)*64);
