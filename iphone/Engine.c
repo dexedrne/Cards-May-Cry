@@ -271,6 +271,35 @@ unsigned cmc_title(void) {
             if (!memcmp(pixels[y][x],key,3)) pixels[y][x][3]=0;
     return (key[0]<<8) | key[2];
 }
+// Keep the game's own portrait animation and timing. An 8x2 white/clear
+// pattern inside each face survives the single-color damage flash.
+static const uint16_t portraitKeys[] = {0x5da6,0x79a6,0xd9a6};
+void cmc_prepare_portraits(uint8_t *rom, size_t length) {
+    if (!rom || length!=33554432) return;
+    // Verified Roxas HP tiles only. Tile 9 starts at screen (9,9).
+    const int start[]={0,18,35};
+    uint8_t *tiles=rom+0xb20d6e;
+    memset(tiles,0,52*32);
+    for (unsigned i=0;i<3;i++) {
+        uint8_t *key=tiles+(start[i]+9)*32;
+        for (unsigned bit=0;bit<16;bit++)
+            if (portraitKeys[i] & (1u<<bit)) key[bit/2]|=15u<<(4*(bit%2));
+    }
+}
+CMCPortrait cmc_portrait(void) {
+    const uint8_t *ink=pixels[9][10];
+    unsigned key=0, base=255;
+    // Effects sometimes show through individual transparent pixels.
+    // The darkest one follows the HUD's fade to white after defeat.
+    for (unsigned bit=0;bit<16;bit++) {
+        const uint8_t *p=pixels[9+bit/8][9+bit%8];
+        if (!memcmp(p,ink,3)) key|=1u<<bit;
+        else if (p[0]<base) base=p[0];
+    }
+    for (unsigned i=0;i<3;i++)
+        if (key==portraitKeys[i] && base<ink[0]) return (CMCPortrait){i+1,1-base/255.0};
+    return (CMCPortrait){0};
+}
 uint8_t *cmc_pixels(void) {return &pixels[0][0][0];}
 uint8_t *cmc_save(void) {
     if(!running || retro_get_memory_size(RETRO_MEMORY_SAVE_RAM)<SaveSize) return NULL;

@@ -21,6 +21,7 @@ cmp "$app/Roxas.bps" ../Roxas.bps
 cmp "$app/roxas.sha256" ../roxas.sha256
 cmp "$app/Twilight.png" ../../art/Twilight.png
 cmp "$app/RoxasTitle.png" ../../art/RoxasTitle.png
+cmp "$app/RoxasHP.png" ../../art/RoxasHP.png
 cmp "$app/Faceplate.jpg" ../../art/Faceplate.jpg
 cmp "$app/Logo.png" ../../art/Logo.png
 cmp "$app/Action.bps" ../Action.bps

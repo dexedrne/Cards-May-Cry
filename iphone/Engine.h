@@ -23,6 +23,12 @@ void cmc_add_voice(const void *data, size_t bytes);
 void cmc_run(uint16_t keys);
 void cmc_reset(void);
 unsigned cmc_title(void);
+typedef struct {
+    unsigned expression; // 0 hidden, 1 healthy, 2 hit, 3 low
+    double opacity;
+} CMCPortrait;
+void cmc_prepare_portraits(uint8_t *rom, size_t length);
+CMCPortrait cmc_portrait(void);
 uint8_t *cmc_pixels(void);
 uint8_t *cmc_save(void);
 double cmc_rate(void);

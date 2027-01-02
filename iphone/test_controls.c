@@ -7,7 +7,31 @@ static void put(uint8_t *ptr, uint32_t value) {
     for (int i=0;i<4;i++) ptr[i]=value>>(i*8);
 }
 
+static void test_portraits(void) {
+    static uint8_t rom[33554432];
+    rom[0xb20d6d]=rom[0xb213ee]=0xaa;
+    cmc_prepare_portraits(rom,sizeof rom);
+    assert(rom[0xb20d6d]==0xaa && rom[0xb213ee]==0xaa);
+    const unsigned tiles[]={9,27,44};
+    for(unsigned i=0;i<3;i++){
+        const uint8_t *key=rom + 0xb20d6e + tiles[i]*32;
+        for(unsigned bit=0;bit<16;bit++){
+            unsigned shade=(key[bit/2]>>(bit%2*4))&15;
+            assert(shade==0 || shade==15);
+            memset(pixels[9+bit/8][9+bit%8],shade ? 164 : 0,3);
+        }
+        assert(cmc_portrait().expression==i+1 && cmc_portrait().opacity==1);
+        pixels[9][9][0]=128;
+        assert(cmc_portrait().expression==i+1 && cmc_portrait().opacity==1);
+        pixels[9][10][0]=0;
+        assert(!cmc_portrait().expression);
+    }
+    memset(pixels,0,sizeof pixels);
+    assert(!cmc_portrait().expression);
+}
+
 int main(void) {
+    test_portraits();
     assert(!cmc_new_game() && cmc_battle().cure==CureField);
     iwram=internal;
     ewram=external;

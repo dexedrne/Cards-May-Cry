@@ -14,6 +14,14 @@ final class Game: NSObject, ObservableObject {
     private(set) var backdrop: UIImage?
     private(set) var titleSprite: UIImage?
     private(set) var titleStep = 0
+    private(set) var portrait = CMCPortrait()
+    let portraits: [CGImage] = {
+        guard let sheet = UIImage(named: "RoxasHP")?.cgImage,
+              sheet.width == 864, sheet.height == 288 else { return [] }
+        return (0..<3).compactMap { i in
+            sheet.cropping(to: CGRect(x: i * 288, y: 0, width: 288, height: 288))
+        }
+    }()
 
     private func loadBackdrop() -> UIImage? {
         for root in [URL.documentsDirectory, Bundle.main.bundleURL] {
@@ -127,6 +135,7 @@ final class Game: NSObject, ObservableObject {
             titleFade = 0
             titleStep = 0
             titleSprite = nil
+            portrait = CMCPortrait()
             backdrop = roxas ? loadBackdrop() : nil
             if roxas {
                 guard let bps = Bundle.main.url(forResource: "Roxas", withExtension: "bps"),
@@ -136,6 +145,11 @@ final class Game: NSObject, ObservableObject {
                 try Cartridge.apply(Data(contentsOf: bps), to: &playable)
                 let expected = try String(contentsOf: hash, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
                 guard Cartridge.digest(playable) == expected else { throw CartridgeError.patch }
+                if portraits.count == 3 {
+                    playable.withUnsafeMutableBytes { data in
+                        cmc_prepare_portraits(data.bindMemory(to: UInt8.self).baseAddress, data.count)
+                    }
+                }
                 if backdrop != nil { Cartridge.titleBackdrop(&playable) }
             }
             let ok = playable.withUnsafeBytes { r in
@@ -303,6 +317,7 @@ final class Game: NSObject, ObservableObject {
         }
         if checkpoint >= 60 { checkpoint = 0; flush() }
         titleFade = backdrop == nil ? 0 : cmc_title()
+        if roxas && portraits.count == 3 { portrait = cmc_portrait() }
         if titleFade == 0 { titleStep = 0 }
         guard let p = cmc_pixels(),
               let provider = CGDataProvider(data: Data(bytes: p, count: 240*160*4) as CFData) else { return }

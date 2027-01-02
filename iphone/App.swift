@@ -226,6 +226,17 @@ struct Console: View {
                 }
             }
             .frame(width: screen.width, height: screen.height)
+            .overlay(alignment: .topLeading) {
+                if game.portrait.expression > 0 {
+                    let unit = screen.width / 240
+                    Image(decorative: game.portraits[Int(game.portrait.expression)-1], scale: 1)
+                        .resizable().interpolation(.high)
+                        .frame(width: 30 * unit, height: 30 * unit)
+                        .offset(x: unit)
+                        .opacity(game.portrait.opacity)
+                        .allowsHitTesting(false)
+                }
+            }
             .overlay {
                 if layout.expanded {
                     Button { game.pause() } label: {
