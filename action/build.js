@@ -177,7 +177,7 @@ async function main(file) {
   fs.mkdirSync(dir,{recursive:true});
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.bps"),patch);
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.html"),html);
-  for(const id of ["Preview04","Preview05","Preview06","Preview07","Preview08","Preview09","Preview10","Build38"]) {
+  for(const id of ["Preview04","Preview05","Preview06","Preview07","Preview08","Preview09","Preview10","Preview11","Build38"]) {
     const previous=require("./apply.js")(source,fs.readFileSync(path.join(__dirname,"fixtures/"+id+".bps")));
     fs.writeFileSync(path.join(dir,"Upgrade"+id.replace("Preview","")+".bps"),encode(previous,target));
   }

@@ -87,6 +87,14 @@ int main(void) {
     put(work+SoraHitFlags,2);
     style[22]=0;
     assert(cmc_battle().link && cmc_battle().tier==1);
+    put(external+0x1000+BattleFlags,0x8000);
+    assert(cmc_battle().airborne && cmc_battle().link);
+    style[22]=4;
+    assert(!battle_input(2049) && cmc_battle().magicPending);
+    style[22]=0;
+    assert(battle_input(0)==2049);
+    cmc_clear_commands();
+    put(external+0x1000+BattleFlags,0);
     style[4]=60;
     assert(cmc_battle().tier==2);
     style[4]=0;

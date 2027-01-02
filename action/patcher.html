@@ -27,11 +27,11 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px}
 dd{margin:0}
 </style>
 <main>
-<small>GBA &nbsp; / &nbsp; ACTION PREVIEW 11</small>
+<small>GBA &nbsp; / &nbsp; ACTION PREVIEW 12</small>
 <h1>Cards <em>May Cry</em></h1>
 <p>Each +25 CP adds 0.2 seconds to Drive, up to 3 extra seconds. Press <b>L</b> in the air to dash. Air step to dash again. At B rank, press <b>↓ + L + R</b> to spend two bars on healing.</p>
 <p>Tap <b>B</b> on an airborne hit to spring upward and start another combo. You get one air step per jump.</p>
-<p>Tap <b>R</b> on a light hit to chain into Heavy. Cast <b>B + R</b> as a grounded hit connects for Fira, or Firaga during Drive. Up and Down upgrade Thunder and Blizzard the same way.</p>
+<p>Tap <b>R</b> on a light hit to chain into Heavy. Cast <b>B + R</b> as a sword hit connects for Fira, or Firaga during Drive. Up and Down upgrade Thunder and Blizzard the same way.</p>
 <p>Cast Fire, tap <b>↑ + R</b> while it travels, then hold <b>A</b> as the launcher connects. Tap Jump or Roll to cancel the queued swing.</p>
 <p>Mix <b>↑ + R → A → ↓ + R</b> to build Style. At B or higher, press <b>L + R</b> for Drive.</p>
 <p>Roll through a target, release the D-pad, then tap <b>R</b> to strike back. Land the counter to recover HP.</p>
@@ -61,7 +61,7 @@ dd{margin:0}
 </section>
 <dl>
 <dt>A</dt><dd>Tap to swing or hold for three ground swings or five aerial swings.</dd>
-<dt>B + R</dt><dd>Cast Fire on the ground. Hold Up for Thunder or Down for Blizzard.</dd>
+<dt>B + R</dt><dd>Cast Fire. In the air, dive and cast on landing. Hold Up for Thunder or Down for Blizzard.</dd>
 <dt>R</dt><dd>Heavy finisher, also available mid-combo.</dd>
 <dt>Up + R</dt><dd>Rising strike. On hit, release R and hold A to follow.</dd>
 <dt>Down + R</dt><dd>Dive into a finisher in the air.</dd>
@@ -147,7 +147,7 @@ function save(ext){
   const a=document.createElement("a");
   const bytes=ext==="bps"?encode(clean,patched):patched;
   a.href=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
-  a.download="Cards-May-Cry-Action-11"+suffix+"."+ext;
+  a.download="Cards-May-Cry-Action-12"+suffix+"."+ext;
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   $("status").textContent="Built "+a.download;

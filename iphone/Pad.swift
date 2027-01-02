@@ -292,7 +292,7 @@ final class PadView: UIView {
             if down { top = honey }
             else if key == 1024 && battle.canReverse { top = UIColor(red: 0.11, green: 0.34, blue: 0.72, alpha: 1) }
             else if healing || (key == 1024 && battle.roll == RollHit) { top = UIColor(red: 0.03, green: 0.45, blue: 0.29, alpha: 1) }
-            else if key == Input.magic && !battle.airborne && battle.cooldown == 0 { top = battle.link ? .systemPurple : .systemIndigo }
+            else if key == Input.magic && battle.cooldown == 0 { top = battle.link ? .systemPurple : .systemIndigo }
             else if charged { top = UIColor(red: 0.63, green: 0.26, blue: 0.03, alpha: 1) }
             else { top = key == 256 ? red : slate }
             cap(boxTop, round: face, color: top, edge: down ? red : face ? cream : honey, down: down)
@@ -300,7 +300,7 @@ final class PadView: UIView {
             let hint: String?
             switch key {
             case Input.magic:
-                hint = battle.airborne ? "Land first" : battle.cooldown > 0 ?
+                hint = battle.cooldown > 0 ?
                     String(format: "%.1fs", ceil(Double(battle.cooldown)/6)/10) : Input.spell(direction, tier: battle.tier)
             case 3104: hint = battle.cureHint
             case 3072: hint = battle.driveHint

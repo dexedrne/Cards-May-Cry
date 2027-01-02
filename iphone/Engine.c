@@ -74,7 +74,7 @@ CMCBattle cmc_battle(void) {
     unsigned frame=word(ewram+w+SoraFrame)&0xffff;
     unsigned swing=ewram[w+SoraSwing], hits=word(ewram+w+SoraHitFlags);
     info.contact=state==16 && frame==(unsigned)impact_frame(swing) && (hits&2);
-    info.link=!info.airborne && !info.cooldown && spell_link(state,frame,swing,hits);
+    info.link=!info.cooldown && spell_link(state,frame,swing,hits);
     info.tier=(info.drive!=0)+info.link;
     if (state>=6 && state<=8) {
         info.spell=state;
@@ -118,12 +118,12 @@ static uint16_t battle_input(uint16_t mask) {
 
     // During cooldown the native B handler can turn Magic into a jump.
     // Keep the element from the tap, even if the stick moves before casting.
-    if (chord || (mask&12) || (fresh&(Actions|Shoulders)) || !info.hp || info.airborne)
+    if (chord || (mask&12) || (fresh&(Actions|Shoulders)) || !info.hp)
         bufferedSpell=0;
     if (magic && (info.cooldown || (!(fresh&Magic) && !bufferedSpell))) {
         remaining=0;
         reversal=false;
-        if ((fresh&Magic) && info.cooldown<=12 && info.hp && !info.airborne && !(mask&12))
+        if ((fresh&Magic) && info.cooldown<=12 && info.hp && !(mask&12))
             bufferedSpell=mask&(Magic|Vertical);
         return mask&~Magic;
     }

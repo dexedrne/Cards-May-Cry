@@ -162,7 +162,7 @@ struct Console: View {
                 DisclosureGroup("Battle guide") {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("A attacks · B jumps · L rolls or dashes · R hits hard").font(.headline)
-                        Text("Tap Magic for Fire. Hold up for Thunder or down for Blizzard. Cast on the ground. With a controller, press Jump + Heavy together.")
+                        Text("Tap Magic for Fire. Hold up for Thunder or down for Blizzard. Cast in the air to dive and release the spell on landing. With a controller, press Jump + Heavy together.")
                         Text("Hold A for five aerial swings. Press Up + R at close range for a rising hit or Down + R in the air to dive.")
                         Text("Tap Heavy as a light slash connects to skip recovery. Cast during MAGIC + to upgrade your spell. In Drive, that gives you Firaga, Blizzaga or Thundaga.")
                         Text("Once the spell appears, tap Attack, Heavy or Up + Heavy to queue your next swing. Jump or roll cancels the queue.")
@@ -245,7 +245,7 @@ struct Console: View {
                     case 3: return "NEXT  ·  LAUNCH"
                     default: break
                     }
-                    if battle.link { return "MAGIC +" }
+                    if battle.link { return battle.airborne ? "AIR MAGIC +" : "MAGIC +" }
                     return game.notice.isEmpty && battle.air > 0 ? "AIR  \(battle.air) / 5" : game.notice
                 }()
                 ZStack(alignment: .top) {

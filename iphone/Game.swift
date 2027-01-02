@@ -267,8 +267,7 @@ final class Game: NSObject, ObservableObject {
                 }
                 noticeFrames = 40
             } else if keys & Input.magic == Input.magic && previousKeys & Input.magic != Input.magic {
-                if before.airborne { notice = "Land to cast" }
-                else if after.magicPending { notice = Input.spell(keys, tier: after.tier) + " queued" }
+                if after.magicPending { notice = Input.spell(keys, tier: after.tier) + " queued" }
                 else { notice = before.cooldown > 0 ? "Magic recharging" : "Cannot cast yet" }
                 noticeFrames = 18
             }

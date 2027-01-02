@@ -25,7 +25,15 @@ static int connected(u8 *w) {
     return spell_link(word(w,SoraState),half(w,SoraFrame),w[SoraSwing],half(w,SoraHitFlags));
 }
 
-static void cast(u8 *w, Style *s, u32 flags) {
+static int suspend_cut(Style *s, u8 *w, u32 flags) {
+    return s->air>=2 && s->air<5 && word(w,SoraState)==16 &&
+           (flags&Airborne) && half(w,SoraFrame)<=14;
+}
+
+static void cast(u8 *w, Style *s, u32 flags, u32 field) {
+    // The native spell waits for ground contact. Let collision choose the floor.
+    if(field&Airborne) word(w,SoraVelocity)=1536;
+    s->dash=0;
     int tier=connected(w)+(s->drive!=0);
     u8 *p=w+SoraActor;
     word(p,ActorFlags)=(flags&~0x46023)|0x90;
@@ -261,8 +269,8 @@ void control(void) {
         s->spell=magic(held);
         s->cast=18;
     }
-    if(s->cast && !(word(b,BattleFlags)&Airborne) && !(flags&0x200) &&
-       (state==1 || (state==16 && frame>impact_frame(w[SoraSwing])))) {
+    if(s->cast && !(flags&0x200) &&
+       (state==1 || state==3 || (state==16 && frame>impact_frame(w[SoraSwing])))) {
         ((void(*)(void))0x0801d289)();
         u8 *target=*(u8**)(b+BattleTarget);
         if(target) {
@@ -270,7 +278,7 @@ void control(void) {
             else flags&=~4;
         }
         word(b,BattleFlags)&=~0x40000008;
-        cast(w,s,flags);
+        cast(w,s,flags,word(b,BattleFlags));
         if(target && s->spell==Fire) {
             // Fire aims 200 pixels past its origin. End at the locked target.
             word(p,OriginX)=word(target,ActorX)+((flags&4)?51200:-51200);
@@ -366,8 +374,8 @@ int player(u8 *work) {
     word(b,BattleFlags)|=owner;
     u16 previous=half(work,SoraFrame);
     int result=update_sora(work);
-    // Keep the two middle aerial cuts level. A finisher or cancel releases gravity.
-    if(s->air>=2 && s->air<5 && word(work,SoraState)==16 && (word(b,BattleFlags)&Airborne))
+    // Resume gravity when the next swing window opens, even on a dropped combo.
+    if(suspend_cut(s,work,word(b,BattleFlags)))
         word(work,SoraVelocity)=0;
     int contact=impact_frame(work[SoraSwing])-1;
     if (word(work,SoraState)==16 && previous==contact && half(work,SoraFrame)==contact+1 &&
