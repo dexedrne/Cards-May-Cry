@@ -32,7 +32,7 @@ struct PlayLayout {
         return width > safe.height ? width : safe.width
     }
 
-    init(size: CGSize, division: CGRect?, flex: Bool, gamepad: Bool = false) {
+    init(size: CGSize, division: CGRect?, flex: Bool, gamepad: Bool = false, controlsWidth: CGFloat? = nil) {
         let w = size.width, h = size.height
         let bounds = CGRect(origin: .zero, size: size)
         var display = bounds, pad = bounds
@@ -46,9 +46,8 @@ struct PlayLayout {
         sidePads = !split && w > h
         expanded = sidePads && gamepad
         if sidePads {
-            let rail = expanded ? 0 : 3.3 * Self.unit(size, side: true)
-            display = bounds.insetBy(dx: rail, dy: 0)
-            if !expanded { display.size.height = max(0,h-48) }
+            // Only the buttons need clearance for the system bar.
+            pad = bounds.insetBy(dx: (w - (controlsWidth ?? w)) / 2, dy: 0)
         } else if !split {
             display.size.height = max(0,min(w/1.5,h*0.51,h-238))
             pad.origin.y = display.maxY
@@ -59,7 +58,9 @@ struct PlayLayout {
         if expanded {
             toolbar = .zero
         } else if sidePads {
-            toolbar = CGRect(x: screen.minX, y: screen.maxY, width: screen.width, height: 48)
+            let gap = pad.width - 6.6 * Self.unit(pad.size, side: true)
+            let barWidth = min(310, gap)
+            toolbar = CGRect(x: pad.midX - barWidth/2, y: h-48, width: barWidth, height: 48)
         } else {
             toolbar = CGRect(x: pad.minX, y: pad.minY, width: pad.width, height: 48)
             pad.origin.y += 48

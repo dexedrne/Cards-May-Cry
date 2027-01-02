@@ -31,7 +31,7 @@ Style is a combo grade. Vary your attacks to earn 3 points per new hit. Taking d
 
 ![Duo landscape preview with Roxas at B rank, 74 of 80 HP, Cure showing +6 HP and Drive ready](../screenshots/iphone/Battle.png)
 
-The bar below the game shows your HP, Style rank and time left in Drive. In this landscape preview, Cure can restore six HP before you reach full health. Drive would spend the same two bars to boost your attacks instead.
+The battle meter shows your HP, Style rank and time left in Drive. In this landscape preview, Cure can restore six HP before you reach full health. Drive would spend the same two bars to boost your attacks instead.
 
 ### Roll through an enemy and counter
 
@@ -43,7 +43,7 @@ A hit restores up to 1/16 of maximum HP without spending Style. A miss gives no 
 
 ## Touch and Flex
 
-The twilight faceplate surrounds the game screen. In either landscape direction the controls stay on the sides and Pause sits below the screen. Buttons turn gold while held. The buttons sit in level pairs. A bright arc shows your direction.
+In landscape the game fills the largest centered 3:2 rectangle. Translucent controls overlay the sides and Pause sits between Select and Start. Buttons turn gold while held. The buttons sit in level pairs. A bright arc shows your direction.
 
 - With iOS Rotation Lock off, turn the phone and hold it briefly. **Follow device rotation** corrects the game and controls when iOS leaves the window facing the wrong way. System notifications follow iOS. For manual flips, turn this setting off in **Pause**.
 - In landscape the left thumb controls movement. **Auto** shows four arrows on the title screen, in menus, during Room Synthesis and when battle is paused. Tap an arrow or slide between arrows. The gold arrow shows the active direction.

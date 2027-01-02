@@ -41,8 +41,8 @@ struct Console: View {
                     GeometryReader { canvas in
                         let width = PlayLayout.centeredWidth(safe: proxy.frame(in: .global),
                                                             canvas: canvas.frame(in: .global))
-                        play(size: CGSize(width: width, height: size.height), band: nil, turn: turn)
-                            .frame(width: width, height: size.height)
+                        play(size: canvas.size, band: nil, turn: turn, controlsWidth: width)
+                            .frame(width: canvas.size.width, height: canvas.size.height)
                             .rotationEffect(rotation)
                             .position(x: canvas.size.width / 2, y: size.height / 2)
                     }
@@ -196,12 +196,12 @@ struct Console: View {
         return nil
     }
 
-    private func play(size: CGSize, band: CGRect?, turn: ConsoleTurn) -> some View {
+    private func play(size: CGSize, band: CGRect?, turn: ConsoleTurn, controlsWidth: CGFloat? = nil) -> some View {
         ZStack(alignment: .topLeading) {
             let layout = PlayLayout(size: size, division: band, flex: flex,
-                                    gamepad: expandWithController && game.controllerActive)
+                                    gamepad: expandWithController && game.controllerActive, controlsWidth: controlsWidth)
             let screen = layout.screen, pad = layout.controls, bar = layout.toolbar
-            if !layout.expanded { Bezel(rect: layout.bezel) }
+            if !layout.sidePads { Bezel(rect: layout.bezel) }
             ZStack {
                 Color.black
                 if game.titleFade != 0, let art = game.backdrop {
@@ -248,6 +248,7 @@ struct Console: View {
             if !layout.expanded {
                 Pad(game: game, wide: layout.sidePads, arrows: steering.arrows(moving: cmc_movement()), battle: battle)
                     .id(turn)
+                    .opacity(layout.sidePads ? 0.55 : 1)
                     .frame(width: pad.width, height: pad.height)
                     .position(x: pad.midX, y: pad.midY)
                 HStack(spacing: 8) {
@@ -278,7 +279,10 @@ struct Console: View {
                 .padding(.horizontal, 12)
                 .frame(width: bar.width, height: bar.height)
                 .background {
-                    if !layout.sidePads {
+                    if layout.sidePads {
+                        Capsule().fill(Color.black.opacity(0.48))
+                            .frame(width: battle.cure == CureField ? 92 : bar.width, height: 30)
+                    } else {
                         RoundedRectangle(cornerRadius: 10).fill(Color.indigo.opacity(0.85))
                             .overlay(Color.black.opacity(0.45)).clipShape(RoundedRectangle(cornerRadius: 10))
                     }

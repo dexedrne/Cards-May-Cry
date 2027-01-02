@@ -181,8 +181,9 @@ for size in [CGSize(width: 951, height: 669), CGSize(width: 844, height: 390),
         let layout = PlayLayout(size: size, division: nil, flex: flex)
         precondition(layout.bezel.contains(layout.screen))
         if layout.sidePads {
-            precondition(layout.bezel.contains(layout.toolbar))
-            precondition(layout.screen.width == layout.toolbar.width)
+            let rail = 3.25 * PlayLayout.unit(layout.controls.size, side: true)
+            precondition(layout.toolbar.minX >= rail && layout.toolbar.maxX <= size.width - rail)
+            precondition(layout.screen.width == min(size.width, size.height * 1.5))
         } else if layout.split {
             precondition(!layout.bezel.intersects(layout.toolbar))
         }
@@ -255,11 +256,12 @@ for (left, right) in [(61,0), (0,61), (17,38), (0,0), (44,44)] {
     let width = PlayLayout.centeredWidth(safe: safe, canvas: glass)
     precondition(width == glass.width - 2 * CGFloat(max(left, right)))
     for controller in [true, false] {
-        let size = CGSize(width: width, height: glass.height)
-        let layout = PlayLayout(size: size, division: nil, flex: true, gamepad: controller)
+        let layout = PlayLayout(size: glass.size, division: nil, flex: true, gamepad: controller, controlsWidth: width)
         for turn in [ConsoleTurn.none, .half] {
-            let view = turn.local(layout.screen, in: size).offsetBy(dx: glass.midX - width/2, dy: 0)
-            precondition(abs(view.midX - glass.midX) < 0.001 && safe.contains(view))
+            let view = turn.local(layout.screen, in: glass.size).offsetBy(dx: glass.minX, dy: 0)
+            let pad = turn.local(layout.controls, in: glass.size).offsetBy(dx: glass.minX, dy: 0)
+            precondition(abs(view.midX - glass.midX) < 0.001 && glass.contains(view))
+            precondition(view.width == 939 && view.height == 626 && safe.contains(pad))
         }
     }
 }
