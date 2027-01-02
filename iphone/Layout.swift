@@ -119,16 +119,32 @@ extension PlayLayout {
     }
 }
 
-// iOS owns quarter turns. A manual flip must never swap the window axes.
-enum ConsoleTurn: Int {
-    case none = 0, half = 180
+enum ConsoleTurn: Int, CaseIterable {
+    case none = 0, clockwise = 90, half = 180, counterclockwise = 270
+
+    // Both angles describe the clockwise rotation of content from portrait.
+    static func correction(device: Self, window: Self) -> Self {
+        Self(rawValue: (device.rawValue - window.rawValue + 360) % 360)!
+    }
+
+    func localSize(_ size: CGSize) -> CGSize {
+        self == .clockwise || self == .counterclockwise
+            ? CGSize(width: size.height, height: size.width) : size
+    }
 
     init(size: CGSize, portrait: Bool, landscape: Bool) {
         self = (size.width > size.height ? landscape : portrait) ? .half : .none
     }
 
     func local(_ rect: CGRect, in size: CGSize) -> CGRect {
-        guard self == .half else { return rect }
-        return CGRect(x: size.width-rect.maxX, y: size.height-rect.maxY, width: rect.width, height: rect.height)
+        switch self {
+        case .none: return rect
+        case .half:
+            return CGRect(x: size.width-rect.maxX, y: size.height-rect.maxY, width: rect.width, height: rect.height)
+        case .clockwise:
+            return CGRect(x: rect.minY, y: size.width-rect.maxX, width: rect.height, height: rect.width)
+        case .counterclockwise:
+            return CGRect(x: size.height-rect.maxY, y: rect.minX, width: rect.height, height: rect.width)
+        }
     }
 }

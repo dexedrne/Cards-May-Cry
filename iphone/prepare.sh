@@ -21,5 +21,5 @@ assets=Vendor/Assets.xcassets
 mkdir -p "$assets/AppIcon.appiconset"
 echo '{"info":{"author":"xcode","version":1}}' > "$assets/Contents.json"
 echo '{"images":[{"idiom":"universal","platform":"ios","size":"1024x1024","filename":"Icon.png"}],"info":{"author":"xcode","version":1}}' > "$assets/AppIcon.appiconset/Contents.json"
-swift Icon.swift "$assets/AppIcon.appiconset/Icon.png"
+sips -z 1024 1024 ../art/AppIcon.png --out "$assets/AppIcon.appiconset/Icon.png"
 xcodegen generate
