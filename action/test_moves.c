@@ -60,6 +60,28 @@ int main(void) {
     recover(p);
     assert(half(p,0x2c)==0);
     Style *s=style(w);
+    // Spend the cooldown only on the hit edge. A queued miss cannot fire later.
+    assert(!weave_window(16,2,0,Light,0,24));
+    assert(weave_window(16,3,0,Light,0,24));
+    assert(!weave_window(16,7,0,Light,0,25));
+    assert(weave_window(16,8,2,Heavy,2,45));
+    assert(!weave_window(16,13,2,Heavy,2,45));
+    assert(weave_window(16,7,0,Counter,2,90));
+    assert(!weave_window(30,7,0,Counter,2,90));
+    s->cast=OnContact; s->cooldown=40;
+    tick(s,80,0,0,275);
+    assert(s->cast==OnContact && s->cooldown==39);
+    half(w,SoraHitFlags)=0;
+    assert(!blade_contact(w,s,7) && s->cooldown==39 && !s->cast);
+    half(w,SoraHitFlags)=2;
+    assert(blade_contact(w,s,7) && !s->cooldown);
+    w[SoraMove]=Light; w[SoraCombo]=0; s->cooldown=40;
+    assert(blade_contact(w,s,7) && s->cooldown==16);
+    assert(!blade_contact(w,s,8) && s->cooldown==16);
+    s->drive=1; s->cooldown=67; w[SoraCombo]=2; w[SoraSwing]=2;
+    half(w,SoraFrame)=13;
+    assert(blade_contact(w,s,12) && s->cooldown==22);
+    *s=(Style){0}; w[SoraSwing]=0; half(w,SoraFrame)=8;
     assert(!combo_input(s,6,A,A) && !combo_input(s,0,0,0));
     assert(!combo_input(s,5,Down|R,R));
     assert(!combo_input(s,1,0,0));

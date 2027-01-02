@@ -58,7 +58,7 @@ keys.touch(32)
 precondition(keys.frame(controller: 0) == 32)
 precondition(Input.direction(-0.8, 0.95) == 80)
 precondition(Input.direction(0.3, -0.1) == 0)
-for version in ["Preview04","Preview05","Preview06","Preview07","Preview08","Preview09","Preview10","Preview11","Build38"] {
+for version in ["Preview04","Preview05","Preview06","Preview07","Preview08","Preview09","Preview10","Preview11","Preview12","Build38"] {
     var upgrade = blank
     try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "../action/fixtures/" + version + ".bps")), to: &upgrade)
     try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "Upgrade" + version.replacingOccurrences(of: "Preview", with: "") + ".bps")), to: &upgrade)

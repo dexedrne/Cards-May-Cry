@@ -14,7 +14,7 @@ typedef struct {
     enum CMCRoll roll;
     bool swingStart;
     unsigned cp, bonusFrames, air, cooldown, spell, tier, followup;
-    bool airborne, link, magicPending, commandPending;
+    bool airborne, link, magicPending, commandPending, weave;
 } CMCBattle;
 CMCBattle cmc_battle(void);
 void cmc_clear_commands(void);

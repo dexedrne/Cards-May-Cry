@@ -54,6 +54,19 @@ enum { AfterSpell=64, Quick=1, Strong=2, Lift=3, Drop=4 };
 
 static inline int impact_frame(unsigned swing) { return swing==2?13:8; }
 
+// A cast queued before impact needs a confirmed hit, even if the clock
+// reaches zero before the blade connects.
+enum { OnContact=128, CounterMove=12 };
+static inline unsigned magic_credit(unsigned move, unsigned combo) {
+    return move==CounterMove ? 90 : combo==2 ? 45 : 24;
+}
+static inline int weave_window(unsigned state, int frame, unsigned swing, unsigned move,
+                               unsigned combo, unsigned cooldown) {
+    int until=impact_frame(swing)-frame;
+    return state==16 && until>0 && until<=5 && cooldown>0 &&
+           cooldown<=magic_credit(move,combo);
+}
+
 static inline int spell_link(unsigned state,int frame,unsigned swing,unsigned hits) {
     int age=frame-impact_frame(swing);
     return state==16 && age>=0 && age<=10 && (hits&2);

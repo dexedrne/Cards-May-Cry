@@ -1,9 +1,9 @@
 # Cards May Cry for iPhone
 
-Play Action Preview 12 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
+Play Action Preview 13 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-47/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
-2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 12 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-48/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 13 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
 4. Press **A** to advance through the opening lesson and Leon’s combat tips. In a fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **CURE** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
 
@@ -13,7 +13,7 @@ Play Action Preview 12 on **iOS 16 or later**. The app includes the patch and an
 
 ## Choose a fighter
 
-Roxas starts by default. His title screen shows a high-resolution pixel portrait against the Twilight Town sunset. Sora keeps his original title screen. Choose **Pause → Switch to Sora** to play with the original sprites. The same command switches back. Save at a save point first because changing characters returns to the title. Both fighters use the same save, story, and moves. Story dialogue uses the selected name. The [three HP portraits](../#hp-portraits) use 64 × 64 pixel art and follow the battle animation automatically. Update the app to see them with your existing Preview 12 game. Some menus and movies still show Sora.
+Roxas starts by default. His title screen shows a high-resolution pixel portrait against the Twilight Town sunset. Sora keeps his original title screen. Choose **Pause → Switch to Sora** to play with the original sprites. The same command switches back. Save at a save point first because changing characters returns to the title. Both fighters use the same save, story, and moves. Story dialogue uses the selected name. The [three HP portraits](../#hp-portraits) use 64 × 64 pixel art and follow the battle animation automatically. Some menus and movies still show Sora.
 
 For a floating title sprite, put a transparent **540 × 768** or **1060 × 1484** PNG named `RoxasFloat.png` in the Cards May Cry folder in Files and reopen the app. It floats over Twilight Town once every 4.4 seconds. The logo and menu stay fixed. Turn on iOS Reduce Motion to hold the sprite still. Remove the file to return to the flat portrait.
 
@@ -26,6 +26,10 @@ Turn on **Pause → Skip story cutscenes** to skip supported scenes and fast-for
 ## In battle
 
 Tap **Magic** for Fire. In the air, your fighter dives and casts on landing. Hold up for Thunder or down for Blizzard. On a controller, press **Jump + Heavy** together. During Drive, these become Fira, Thundara and Blizzara. The Magic button shows its cooldown. In the last 0.2 seconds, a tap saves the selected spell until it’s ready. You can keep steering. A new attack or a pause cancels that tap. Release and tap again to cast another spell.
+
+**Fire → Attack → Thundara** · Cast Fire and hold Attack. As the sword swings, hold ↑ and tap Magic when the button turns purple. **MAGIC ON HIT** means that landing this swing will finish the recharge. The spell goes off only if you connect. On GameSir, use B + RT for Magic.
+
+Each normal hit removes 24 frames from the cooldown. A finisher, Heavy, launcher or dive removes 45. Land a roll counter to refill Magic instantly.
 
 Tap **Heavy** as a light strike lands to skip recovery. When **MAGIC +** or **AIR MAGIC +** appears, tap **Magic** to cast a spell one level higher. With Drive active, that gives you Firaga, Blizzaga or Thundaga. A spell that damages your locked target builds Style outside Drive.
 
@@ -85,7 +89,7 @@ Try **Up + RT → A → B → A → Down + RT**. Press the right face button as 
 
 ## Upgrading and saves
 
-Back up your save before updating. Updating a standard Preview 04 through 11 installation with the same app identity lets the app upgrade the standard cached game on launch. It checks the result before replacing its private copy. If your signing tool creates a separate app, import your game and move a copy of your save manually.
+Back up your save before updating. Updating a standard Preview 04 through 12 installation with the same app identity lets the app upgrade the standard cached game on launch. It checks the result before replacing its private copy. If your signing tool creates a separate app, import your game and move a copy of your save manually.
 
 Use the game's save points. Pause and switching apps stop play and flush battery memory. Returning to the title, closing the app or losing power can discard progress since your last save point.
 
@@ -105,7 +109,7 @@ Choose your signing team, use an available bundle identifier and run on an iPhon
 
 ```sh
 cp dist/Cards-May-Cry-Action.bps iphone/Action.bps
-cp dist/Upgrade04.bps dist/Upgrade05.bps dist/Upgrade06.bps dist/Upgrade07.bps dist/Upgrade08.bps dist/UpgradeBuild38.bps dist/target.sha256 iphone/
+cp dist/Upgrade*.bps dist/target.sha256 iphone/
 ```
 
 For a private install, you can add your own verified `Action.gba` and optional 32 KiB `Starter.srm` to the app bundle before signing. The player uses these on first launch only. A cached game or existing save takes priority. Never distribute that build.
@@ -123,7 +127,7 @@ Run from `iphone/` with CMake, a C compiler and your own patched game. The test 
 ```sh
 bash core.sh build
 cc -O2 -Ibuild/mg/src/platform/libretro Engine.c test_engine.c build/out/mgba_libretro.a -lm -o build/test_engine
-build/test_engine /path/to/Cards-May-Cry-Action-12.gba
+build/test_engine /path/to/Cards-May-Cry-Action-13.gba
 cc -O2 -Ibuild/mg/src/platform/libretro test_controls.c build/out/mgba_libretro.a -lm -o build/test_controls
 build/test_controls
 ```

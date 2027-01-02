@@ -164,7 +164,7 @@ struct Console: View {
                         Text("A attacks · B jumps · L rolls or dashes · R hits hard").font(.headline)
                         Text("Tap Magic for Fire. Hold up for Thunder or down for Blizzard. Cast in the air to dive and release the spell on landing. With a controller, press Jump + Heavy together.")
                         Text("Hold A for five aerial swings. Press Up + R at close range for a rising hit or Down + R in the air to dive.")
-                        Text("Tap Heavy as a light slash connects to skip recovery. Cast during MAGIC + to upgrade your spell. In Drive, that gives you Firaga, Blizzaga or Thundaga.")
+                        Text("Sword hits recharge Magic. A counter fills it. Tap Magic at MAGIC ON HIT to cast if the swing lands. Tap Heavy on a light hit to skip recovery. Cast during MAGIC + to upgrade your spell. In Drive, that gives you Firaga, Blizzaga or Thundaga.")
                         Text("Once the spell appears, tap Attack, Heavy or Up + Heavy to queue your next swing. Jump or roll cancels the queue.")
                         Text("Style is your combo rank. Hits earn 2 points, or 3 when you switch attacks. Taking damage costs 5. Every 4 points raises your rank from D to C, B, A, S, SS and SSS.")
                         Text("At B (8 points), spend 8 on Cure or all your points on Drive. Drive boosts attacks and blocks Cure. Each +25 CP at level up adds 0.2 seconds to Drive, up to 3 extra seconds.")
@@ -256,6 +256,7 @@ struct Console: View {
                     case 3: return "NEXT  ·  LAUNCH"
                     default: break
                     }
+                    if battle.weave { return battle.magicPending ? "SPELL QUEUED" : "MAGIC ON HIT" }
                     if battle.link { return battle.airborne ? "AIR MAGIC +" : "MAGIC +" }
                     return game.notice.isEmpty && battle.air > 0 ? "AIR  \(battle.air) / 5" : game.notice
                 }()

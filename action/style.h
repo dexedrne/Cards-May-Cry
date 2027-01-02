@@ -26,7 +26,7 @@ static void tick(Style *s,u16 hp,u16 tap,u16 held,u16 cp) {
     s->hp=hp;
     if(s->heal) s->heal--;
     if(s->cooldown) s->cooldown--;
-    if(s->cast) s->cast--;
+    if(s->cast && s->cast!=OnContact) s->cast--;
     if(s->drive) {
         s->drive--;
     } else if((held&(L|R))==(L|R) && (tap&(L|R)) && !(held&Down) && s->points>=8) {
@@ -114,6 +114,8 @@ void style_draw(void) {
     int rank=s->points>>2;
     if(s->heal) glyph(s,46,136,13);
     if(s->dash) glyph(s,54,136,14);
+    if(s->cast==OnContact) glyph(s,62,136,17);
+    else if(!s->cooldown) glyph(s,62,136,18);
     if(s->drive) {
         glyph(s,6,136,0);
         for(int i=1;i<=4;i++) glyph(s,6+8*i,136,4+i);

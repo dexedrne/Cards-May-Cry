@@ -3,7 +3,7 @@
 #define word(p,n) (*(u32*)((p)+(n)))
 #define half(p,n) (*(u16*)((p)+(n)))
 #define battle (*(u8**)0x02039b84)
-enum { Light=1, Rise=8, Counter=12, Heavy=13, Dive=16, Airborne=0x8000 };
+enum { Light=1, Rise=8, Counter=CounterMove, Heavy=13, Dive=16, Airborne=0x8000 };
 
 #include "style.h"
 
@@ -28,6 +28,24 @@ static int connected(u8 *w) {
 static int suspend_cut(Style *s, u8 *w, u32 flags) {
     return s->air>=2 && s->air<5 && word(w,SoraState)==16 &&
            (flags&Airborne) && half(w,SoraFrame)<=14;
+}
+
+static int can_weave(u8 *w,Style *s) {
+    return weave_window(word(w,SoraState),half(w,SoraFrame),w[SoraSwing],
+                        w[SoraMove],w[SoraCombo],s->cooldown);
+}
+
+static int blade_contact(u8 *w,Style *s,u16 previous) {
+    int impact=impact_frame(w[SoraSwing]);
+    if(previous!=impact-1 || half(w,SoraFrame)!=impact) return 0;
+    if(word(w,SoraState)!=16 || !(half(w,SoraHitFlags)&2)) {
+        if(s->cast==OnContact) s->cast=0;
+        return 0;
+    }
+    unsigned credit=magic_credit(w[SoraMove],w[SoraCombo]);
+    s->cooldown=s->cooldown>credit ? s->cooldown-credit : 0;
+    score(s,w[SoraMove]);
+    return 1;
 }
 
 static void cast(u8 *w, Style *s, u32 flags, u32 field) {
@@ -257,6 +275,7 @@ void control(void) {
     u16 held=*(u16*)0x02034000, tap=*(u16*)0x02034002;
     u16 frame=half(w,SoraFrame);
     Style *s=style(w);
+    if(s->cast==OnContact && ((tap&L) || state!=16)) s->cast=0;
     held=spell_followup(s,state,frame,held,tap);
     if((state!=16 && !casting(state)) || (tap&(B|L))) s->input&=Stepped;
     if((held&(L|R))==(L|R) && ((held&Down) || s->drive || s->points>=8)) {
@@ -265,11 +284,11 @@ void control(void) {
         s->input&=Stepped;
         return;
     }
-    if((held&(B|R))==(B|R) && (tap&(B|R)) && !s->cooldown) {
+    if((held&(B|R))==(B|R) && (tap&(B|R)) && (!s->cooldown || can_weave(w,s))) {
         s->spell=magic(held);
-        s->cast=18;
+        s->cast=s->cooldown ? OnContact : 18;
     }
-    if(s->cast && !(flags&0x200) &&
+    if(s->cast && !s->cooldown && (s->cast!=OnContact || connected(w)) && !(flags&0x200) &&
        (state==1 || state==3 || (state==16 && frame>impact_frame(w[SoraSwing])))) {
         ((void(*)(void))0x0801d289)();
         u8 *target=*(u8**)(b+BattleTarget);
@@ -334,6 +353,7 @@ void control(void) {
             else flags&=~4;
         }
     }
+    if(s->cast==OnContact) s->cast=0;
     word(p,ActorFlags)=(flags&~0x46023)|0x90;
     // Refresh the lock after a turn before choosing the grounded or aerial motion.
     ((void(*)(void))0x0801d289)();
@@ -367,6 +387,8 @@ int player(u8 *work) {
         s->input&=Stepped;
     if (word(work,SoraActor+ActorFlags)&2) s->input&=Stepped;
     tick(s,half(work,SoraActor+ActorHP),*(u16*)0x02034002,*(u16*)0x02034000,*(u16*)(0x02039bb0+GameCP));
+    if(s->cast==OnContact && (state!=16 || (word(work,SoraActor+ActorFlags)&2) ||
+       half(work,SoraFrame)>impact_frame(work[SoraSwing])+10)) s->cast=0;
     if (state!=16 && !casting(state)) return update_sora(work);
     u8 *b=battle;
     const u32 owner=0x20000000;
@@ -377,12 +399,8 @@ int player(u8 *work) {
     // Resume gravity when the next swing window opens, even on a dropped combo.
     if(suspend_cut(s,work,word(b,BattleFlags)))
         word(work,SoraVelocity)=0;
-    int contact=impact_frame(work[SoraSwing])-1;
-    if (word(work,SoraState)==16 && previous==contact && half(work,SoraFrame)==contact+1 &&
-        (half(work,SoraHitFlags)&2)) {
-        if(s->drive && (word(b,BattleFlags)&Airborne)) s->dashed=0;
-        score(s,work[SoraMove]);
-    }
+    if(blade_contact(work,s,previous) && s->drive && (word(b,BattleFlags)&Airborne))
+        s->dashed=0;
     follow_through(work,b,previous);
     word(b,BattleFlags)=(word(b,BattleFlags)&~owner)|old;
     return result;

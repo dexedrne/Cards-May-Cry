@@ -1,6 +1,6 @@
 # Cards May Cry
 
-**Action Preview 12 · iPhone build 47** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-47/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-47/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-47)
+**Action Preview 13 · iPhone build 48** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-48/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-48/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-48)
 
 Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat. Launch an enemy, chase it through the air and finish with lightning. In regular fights and solo duels you can attack, dodge and cast directly, without drawing or reloading cards.
 
@@ -8,9 +8,7 @@ Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat
 
 [Play](#play) · [Controls](#controls) · [Combos](#try-a-spell-combo) · [Style, Cure and Drive](#style-and-drive) · [Build from source](#build-from-source) · [Classic card editor](CLASSIC.md)
 
-**Build 47** · Roxas has a new running profile, clearer eyes, forward-swept hair and a split coat hem. The [HP portraits](#hp-portraits) use a 64 × 64 pixel grid on iPhone. For GBA, apply the new Roxas.bps from the ZIP to an Action Preview 12 game without a costume.
-
-**New in Preview 12** · Cast in midair to dive and release a spell on landing. Time it with a sword hit to raise the spell one tier. Releasing Attack partway through the five-hit air combo lets you drop back to the ground.
+**New in Preview 13** · Sword hits recharge Magic. Try Fire → Attack → Thunder. As your blade comes down, hold ↑ and tap Magic. Land the hit to cast Thundara. Miss and you keep swinging.
 
 ## Play
 
@@ -18,9 +16,9 @@ You need your own clean US GBA copy of *Chain of Memories* (32 MiB, game code **
 
 ### GBA and desktop
 
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-47/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
-2. Choose **Save local game**. Open **Cards-May-Cry-Action-12.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-47/Cards-May-Cry-Action.bps) to the clean game instead.
-3. **For Roxas**, apply **Roxas.bps** from the ZIP to the **standard Preview 12 output** from step 2. Keep the original, both patched games and your saves separate. When updating from an older preview, start again with the clean game.
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-48/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
+2. Choose **Save local game**. Open **Cards-May-Cry-Action-13.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-48/Cards-May-Cry-Action.bps) to the clean game instead.
+3. **For Roxas**, apply **Roxas.bps** from the ZIP to the **standard Preview 13 output** from step 2. Keep the original, both patched games and your saves separate. When updating from an older preview, start again with the clean game.
 
 ### iPhone
 
@@ -47,7 +45,9 @@ Use the **GBA** column for emulator bindings. The **GameSir / Xbox** column uses
 | Cure | ↓ + L + R | Cure | Click left stick |
 | Drive | L + R | Drive | Click right stick |
 
-**Fire** uses no direction. Hold **↑** for **Thunder** or **↓** for **Blizzard**. Magic recharges in 90 battle frames. The iPhone Magic button shows the remaining time.
+**Fire** uses no direction. Hold **↑** for **Thunder** or **↓** for **Blizzard**. Magic takes 90 battle frames to recharge. A sword hit cuts 24 frames off that wait. A finisher, Heavy, launcher or dive cuts 45. A roll counter refills Magic on contact.
+
+If the hit would finish recharging Magic, tap the spell up to five frames before impact. On iPhone, look for **MAGIC ON HIT**. On GBA, a spark beside Style shows the queued spell and a small star means Magic is ready. You can also wait until you see the hit and cast within ten frames for the same upgrade.
 
 ### Try a spell combo
 
@@ -128,9 +128,9 @@ The Roxas patch changes the title illustration, field and battle sprites, HP por
 <details>
 <summary>Rebuild the costume or add a floating title sprite</summary>
 
-To rebuild the costume with Node and ImageMagick, run `node action/costume.js Action-12.gba art/Roxas.png local.bps` with your patched file. The converter uses the US sprite layouts from [Pheenoh/khcom](https://github.com/Pheenoh/khcom/tree/5dc49b75068bfe24e07bdaf365570d64682680c3/config/assets).
+To rebuild the costume with Node and ImageMagick, run `node action/costume.js Action-13.gba art/Roxas.png local.bps` with your patched file. The converter uses the US sprite layouts from [Pheenoh/khcom](https://github.com/Pheenoh/khcom/tree/5dc49b75068bfe24e07bdaf365570d64682680c3/config/assets).
 
-**Floating GBA title** · Use a transparent 540 × 768 or 1060 × 1484 PNG with the character on its own. With Clang and GNU Arm Embedded binutils installed, run `node action/costume.js Action-12.gba art/Roxas.png float.bps RoxasFloat.png`. Apply `float.bps` directly to Action 12 in place of `Roxas.bps`. The character floats two pixels each way over Twilight Town while the logo and menus stay put. Omit the PNG for the still title. The iPhone app handles its own title animation.
+**Floating GBA title** · Use a transparent 540 × 768 or 1060 × 1484 PNG with the character on its own. With Clang and GNU Arm Embedded binutils installed, run `node action/costume.js Action-13.gba art/Roxas.png float.bps RoxasFloat.png`. Apply `float.bps` directly to Action 13 in place of `Roxas.bps`. The character floats two pixels each way over Twilight Town while the logo and menus stay put. Omit the PNG for the still title. The iPhone app handles its own title animation.
 
 </details>
 
@@ -160,6 +160,8 @@ To rebuild the costume with Node and ImageMagick, run `node action/costume.js Ac
 </details>
 
 ## Test coverage
+
+In Preview 13, an automated mGBA replay took Roxas into the final battle. After Fire, the next strike triggered Fira, Blizzara or Thundara according to the direction at the tap. Turning away canceled all three on a miss. The offline patcher in Chromium produced the same standard game and BPS as the command-line build.
 
 In automated mGBA battles, Fire, Blizzard and Thunder landed from a jump. Each boosted aerial cast chained into Heavy. Releasing Attack after each of the five swings let the fighter land. On iPhone, build 43 launched and upgraded a standard Preview 10 game to Preview 12 while preserving the battery save.
 
