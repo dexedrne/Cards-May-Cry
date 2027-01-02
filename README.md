@@ -4,10 +4,7 @@
 
 Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat. Launch an enemy, chase it through the air and finish with lightning. In regular fights and solo duels you can attack, dodge and cast directly, without drawing or reloading cards.
 
-<p>
-  <img src="screenshots/action/Roxas-Title.png" width="49%" alt="Roxas on the Cards May Cry title screen">
-  <img src="screenshots/action/Roxas-Battle.png" width="49%" alt="Roxas in a Traverse Town battle">
-</p>
+![Roxas holding four cards above Twilight Town on the iPhone title screen](screenshots/iphone/Title.png)
 
 [Play](#play) · [Controls](#controls) · [Combos](#try-a-spell-combo) · [Style, Cure and Drive](#style-and-drive) · [Build from source](#build-from-source) · [Classic card editor](CLASSIC.md)
 
@@ -105,9 +102,17 @@ Map doors, room rewards and deck menus still use cards. Fire, Blizzard and Thund
 
 ## Roxas and Sora
 
+The iPhone title above shows the optional floating artwork. [Add your own title portrait](iphone/#choose-a-fighter). The [standard GBA title](screenshots/action/Roxas-Title.png) uses a still portrait.
+
 The Roxas patch changes the title illustration, field and battle sprites, HP portraits, dialogue portraits and story name. Both fighters have the same moves. Journal entries, some menus and movies can still show Sora.
 
-<img src="screenshots/action/Roxas-Field.png" width="420" alt="Roxas running through Traverse Town"> <img src="screenshots/action/Roxas-HP.png" width="395" alt="Normal, hit and low HP portraits from the Roxas patch">
+| Traverse Town | Aerial strike |
+| --- | --- |
+| <img src="screenshots/action/Roxas-Field.png" width="420" alt="Roxas running through Traverse Town"> | <img src="screenshots/action/Roxas-Battle.png" width="420" alt="Roxas landing an aerial hit"> |
+
+**HP portraits** · Normal, hit and low HP
+
+![The three Roxas portraits from Preview 12](screenshots/action/Roxas-HP.png)
 
 <details>
 <summary>Rebuild the costume or add a floating title sprite</summary>
