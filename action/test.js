@@ -48,6 +48,8 @@ async function test(file) {
     assert(text && text.split("\n").length<=6);
   }
   const roxas=apply(patched,fs.readFileSync(__dirname+"/../iphone/Roxas.bps"));
+  assert.equal(require("node:crypto").createHash("sha256").update(roxas).digest("hex"),
+    fs.readFileSync(__dirname+"/../iphone/roxas.sha256","utf8").trim());
   const afterLeon=0xfc6584;
   function speakerText(rom) {
     const pos=rom.readUInt32LE(afterLeon)-0x08000000;

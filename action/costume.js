@@ -29,8 +29,10 @@ function art(file,w,h,palette) {
 }
 
 function heads(file) {
+  // The included design has native-size pixel art for each view.
+  if(fs.readFileSync(file).equals(fs.readFileSync(path.join(__dirname,"../art/Roxas.png")))) return movement;
   const pick=art(file,1536,1024,colors);
-  return [[24,312],[612,338],[639,914],[941,1215],[1244,1509]].map(([l,r])=>{
+  const views=[[24,312],[612,338],[639,914],[941,1215],[1244,1509]].map(([l,r])=>{
     const out=[];
     for(let y=0;y<18;y++) for(let x=0;x<16;x++) {
       const a=l+(x+.5)*(r-l)/16,b=340+(y+.5)*315/18;
@@ -39,6 +41,7 @@ function heads(file) {
     }
     return out;
   });
+  return {ff:views[0],fl:views[1],ll:views[2],bl:views[3],bb:views[4]};
 }
 
 const sizes = [[8,8],[16,16],[32,32],[64,64],[16,8],[32,8],[32,16],[64,32],
@@ -164,40 +167,40 @@ function hud(source,target) {
   // Six rows of the OAM canvas sit above the visible HUD. Keep all
   // three expressions inside the remaining 26 rows.
   const head=[
-    ".................9..........",
-    "........9....9..9b9.........",
-    ".......9b9999b99ab9..99.....",
-    ".....9.9b8ba7b8ba7999b9.....",
-    "..9..9b977b88ba78bbba79.....",
-    "..99.978888ba7ab8b7abb99....",
-    "...9bbba77aab88b7abbaab79...",
-    "9...9788888ba7a8ba7b8ba79...",
-    "9ba9977aaa7ab8ba7b97b8ba79..",
-    ".9abb888abb8ba97ab79abbb79..",
-    "..97a7777abb7a9c779da7ab799.",
-    ".99bbaabb7a979dc79ddd9ab79..",
-    "9b8877aba979c999c9d919a799..",
-    ".99a7aba79cd91119dc1f9971...",
-    "..9bba797cdcd1fe1dd1efd1f1..",
-    ".9b7a99cdcd9dfeefddfef91f1..",
-    ".919a9d7cdddcdddd7dddd9f31..",
-    "..19a79cdddcdddddddddd9f1...",
-    "..179aa999cdddc999999c9f1...",
-    "..1397a7a9cdddd9fff9d9f3....",
-    "...1f9a7919cdddd999dd9f1....",
-    "...13f97111ccddddddd9f3.....",
-    "....13f11619ccdddd991f1.....",
-    ".....13f3519dc999913f1......",
-    "......113ff6dddd1ff31.......",
-    ".........113ffff311.........",
+    "...............9............",
+    "........9.....9b9...9.......",
+    ".......9b99..9b89.99b9......",
+    "....9..9b8b99b8b99bba9......",
+    "....9b997b88b8ba7b8ba99.....",
+    ".9..9b888888bba7b8bbbaa9....",
+    ".9b99aabbbaab7bb8ba7bba79...",
+    "..9bba77888bb8bbba97abba9...",
+    "9..9ab888bbbbbaab79d9abba9..",
+    "9b99a77aabbbba7ba9dc9ab7a9..",
+    ".9bb888bbbaa79bb79ddc9ab79..",
+    "..9aa7abba79c9a79cdd999a79..",
+    ".99bbbaa79c11979ddd1119a9...",
+    "9bbba979c911119cdd11119b91..",
+    ".997a9d7cd1fee1ddd1fee9a31..",
+    "..9a9dccddfeefddddfeef9f31..",
+    "..179dc9cddddddddcdddd9f1...",
+    "..19a9cdcddddddddd7ddd9f1...",
+    "..139a99cddd9dddddddd9f31...",
+    "...1f9b79cddd9999999d9f1....",
+    "...13f979cddd9ffff9d9f31....",
+    "....13f199ccdd9999d9f31.....",
+    ".....13f1419cddddd9f31......",
+    "......13ff51c99999f31.......",
+    ".......113ff5ddc3f11........",
+    "..........113fff11..........",
   ];
   const expressions=[
     [],
-    ["c99c9d919","9ccc9dc99","dc99cd9cc","d11ddcd11","cdddd7ddd","ddddddddd","ddd99999d","ddd9fff9d","ddd9999dd"],
-    ["cc9c9d9cc","dc99cdd99","91119dc11","dfeefdfef","cdddd7dcc","ddddddddd","dddd9999d","ddd9dddd9","ddddddddd"]
+    ["c11979ddd111","cc99c9ddc99c","dcdd9dd9dddc","dd111dd111dd","dddddcdcdddd","dddddddd7ddd","dddd99999dd9","ddd9ffff9dd9","dddd9999dd9f","ccddddddd9f3"],
+    ["c11979ddd119","dc9c9dddc99c","d1111ddd1111","dfeefdddeefd","dddddddcdddd","dddddddd7ddd","ddddddddddd9","ddddd9999dd9","dddd9dddd99f","ccddddddd9f3"]
   ];
   assert(head.length===26 && head.every(row=>/^[.1-9a-f]{28}$/.test(row)));
-  assert(expressions.flat().every(row=>/^[1-9a-f]{9}$/.test(row)));
+  assert(expressions.flat().every(row=>/^[1-9a-f]{12}$/.test(row)));
   const portraits=new Set();
   for(const [frame,pieces] of frames.entries()) {
     const map=frameMap(pieces,at,end);
@@ -205,7 +208,7 @@ function hud(source,target) {
     for(const [key,ids] of map) {
       const x=(key&1023)-512+3,y=(key>>10)-256+9;
       for(const id of ids) { put(target,id,0); tiles.add(id); }
-      const shade=expressions[frame][y-18]?.[x-14] ?? head[y-6]?.[x-2];
+      const shade=expressions[frame][y-18]?.[x-12] ?? head[y-6]?.[x-2];
       if(shade && shade!==".") put(target,ids[0],parseInt(shade,16));
     }
     assert.equal(tiles.size,(frame?17:18)*64);
@@ -257,79 +260,79 @@ const cloth=[0,1,5,2,4,5,2,1,5,1,4,2,5,2,4,6];
 const movement={
   ff:[
     ".........9......",
-    "........9b9.9...",
-    "....9..9b8979...",
-    "...9b99b8a7b9...",
-    ".9.9babb7bba999.",
-    ".9b7aab7b8bbb79.",
-    "..9abbab8a77a9..",
-    ".97b8aba7abbba9.",
-    "9bbaab8a7b87abb9",
-    ".9a7b8ac7ba7ba9.",
-    ".9b7ba7d7ac7ab9.",
-    ".97a999dd999a79.",
-    ".9acf1edde1fca9.",
-    ".9ccfeeddeefcc9.",
-    "..99dddcdddd99..",
+    "........9b9..9..",
+    "....9..9b899b9..",
+    "..9.9b9b8bb8b9..",
+    "..9bb88bb8bbba9.",
+    "...9bba8bbab8ba9",
+    ".99abb88ba7abb79",
+    "9b88bbab7a9ba7a9",
+    ".9abb7ba7d7a9ba9",
+    "9bb7aba9cda979a9",
+    ".9aa7a9ddd79d979",
+    ".979111ddd111c9.",
+    ".9dc1efddfe1dc9.",
+    ".9ccfefddfefdc9.",
+    "..99ddddcddd99..",
     "....9dd77dd9....",
     ".....9cddc9.....",
     "......9999......",
   ],
   fl:[
     "..........9.....",
-    "......9..9b9..9.",
-    ".....9b99ba9999.",
-    "....9b8baba7bb9.",
-    ".9.9b8b7ab8ba799",
-    ".99b8a7bb8baa7b9",
-    "..9ba788ba77bb9.",
-    ".99a8bba7abba799",
-    "9b8abb8a7ba7abb9",
-    ".9ab8a7d7a7b7a9.",
-    ".9a7ba7c7b7a7bb9",
-    ".97a9dc9119dd79.",
-    "..91edcfefdd79..",
-    "..9ddcdddddc979.",
-    "..9dddddddc9a9..",
+    ".........9b9..9.",
+    ".....9..9b899b9.",
+    "...9.9b9b8bb8b9.",
+    "...9bb88bb8bbba9",
+    ".99abb888ba7bb79",
+    ".9b88bbba7a9aba9",
+    "9bbaab8b7ba79ba9",
+    ".9ab8ba79a7aa79.",
+    ".97ba79c9a9ba7a9",
+    ".9aa7dcdd97c979.",
+    ".9911cd111ddc79.",
+    ".9c1fdd1efddca9.",
+    ".9dfeddfefdc99..",
+    "..9ddcddddc9a9..",
     "...9d77ddc979...",
     "....9dddc99.....",
     ".....9999.......",
   ],
   ll:[
     "..........9.....",
-    "......9..9b9..9.",
-    ".....9b99ba9999.",
-    "....9b8baba7bb9.",
-    ".9.9b8b7ab8ba799",
-    ".99b8a7bb8baa7b9",
-    "..9ba788ba77bb9.",
-    ".99a8bba7abba799",
-    "9b88ba7ba7a7bbb9",
-    ".9ba7ba7a7bba79.",
-    "..9797a7b7dc7ba9",
-    "..911197ad79779.",
-    "..91ef9a7dc979..",
-    ".9ceef7cc99779..",
-    "..9ddddd9.979...",
-    "..9c77dc9..9....",
+    ".........9b9..9.",
+    ".....9..9b899b9.",
+    "...9.9b9b8bb8b9.",
+    "...9bb88bb8bbba9",
+    ".99abb888ba7bb79",
+    ".9b88bbba7a9aba9",
+    "9bbaab8b7ba79ba9",
+    ".9ab8ba79a7aa79.",
+    ".97ba79c9a9ba7a9",
+    ".9979dcdd97c979.",
+    "..91119ddc9da79.",
+    "..91efddc9cc979.",
+    ".9ddefdddc99a9..",
+    "..9dddddc9a79...",
+    "..9c77dc9.99....",
     "...9dd99........",
     "....99..........",
   ],
   bl:[
     "..........9.....",
-    "......9..9b9..9.",
-    ".....9b99ba9999.",
-    "....9b8baba7bb9.",
-    ".9.9b8b7ab8ba799",
-    ".99b8a7bb8baa7b9",
-    "..9ba788ba77bb9.",
-    ".99a8bba7abba799",
-    "9b8abb8a7bab8bb9",
-    ".9ab8a77bba7ba9.",
-    "..97ba7ab7ab7bb9",
-    ".9b7a7bab7ba779.",
-    ".97a7ba77ab7a9..",
-    "..97ca7a7a7aa79.",
+    ".........9b9..9.",
+    ".....9..9b899b9.",
+    "...9.9b9b8bb8b9.",
+    "...9bb88bb8bbba9",
+    ".99abb888ba7bb79",
+    ".9b88bbba7a9aba9",
+    "9bbaab8b7ba79ba9",
+    ".9ab8ba7ba7aa79.",
+    ".97ba7aba7aba7a9",
+    ".9979ba7ab7aa79.",
+    "..9ba77ba7ab79..",
+    ".9ba7aa7aba7a9..",
+    "..97ca7aba7a79..",
     "..9dc77a77a779..",
     "...9c9a7797a9...",
     "....9.979.99....",
@@ -339,34 +342,34 @@ const movement={
     ".............9..",
     ".........9..9b9.",
     "........9b99b89.",
-    ".....9.9b8bb8a9.",
-    "....9b9b8a7ba799",
-    "....9b8ba7a78bb9",
-    ".99.9aa7ab8b879.",
-    ".9bb77bb8aa7bb99",
-    "..9ab8ba77aba7b9",
-    ".9b8ba7ab87ab79.",
-    "9bba7ba7a7ba7aa9",
-    ".9797a7ca7dca79.",
-    "..9a997a7d99a9..",
-    "..971ef7dc979...",
-    "..9deefdcc91....",
+    "......99b8bb8a9.",
+    "....99b88bbba799",
+    "....9b8bbba78bb9",
+    ".99.9abbba7b8879",
+    ".9bbbba7888bba99",
+    "..9a888bbba7a7a9",
+    ".9bbbaab7a9a7a9.",
+    "9bba7ba79c7ba79.",
+    ".97a7a9ddc979a9.",
+    "..97911cdc9a79..",
+    "..9d1efddc979...",
+    "..9ddefddc91....",
     "..9cdddd991.....",
     "...9d779........",
     "....999.........",
   ],
   bb:[
     ".........9......",
-    "........9b9.9...",
-    "....9..9b8979...",
-    "...9b99b8a7b9...",
-    ".9.9babb7bba999.",
-    ".9b7aab7b8bbb79.",
-    "..9abbab8a77a9..",
-    ".97b8aba7abbba9.",
-    "9bbaab8a7b87abb9",
-    ".9a7bba77ba7ba9.",
-    "9bb7aa7ab7aa7ab9",
+    "........9b9..9..",
+    "....9..9b899b9..",
+    "..9.9b9b8bb8b9..",
+    "..9bb88bb8bbba9.",
+    "...9bba8bbab8ba9",
+    ".99abb88ba7abb79",
+    "9b88bbab7a9ba7a9",
+    ".9abb7ba7ba79ba9",
+    "9bb7aba7bab779a9",
+    ".9aa7a7bba7aa79.",
     ".97ba7aba7ba779.",
     "..9a7ba77ab7a9..",
     ".97aaa7a7a7aa79.",
@@ -391,6 +394,8 @@ function sleeve(angle,frame,jump,x,y) {
       [[12,-22,6,-21]], [[12,-25,6,-24]],
       [[11,-36,6,-31],[6,-31,5,-24]], [[11,-31,7,-28],[7,-28,5,-23]]
     ][frame%4];
+  } else if(jump && angle==="fl" && frame===5) {
+    strokes=[[-16,-14,-13,-13]];
   } else if(jump && frame===3) {
     strokes={
       ff:[[-12,-39,-7,-35],[-7,-35,-5,-30],[12,-38,7,-34],[7,-34,5,-30]],
@@ -411,9 +416,9 @@ function sleeve(angle,frame,jump,x,y) {
 
 // Verify the assembled pose, including all overlapping 8x8 tiles. Only
 // remove isolated tips. A loose hand or foot must fail the conversion.
-function checkBody(map,writes,source) {
+function components(map,read) {
   const ink=new Set();
-  for(const [key,ids] of map) if(ids.some(i=>writes.get(i) ?? pixel(source,i))) ink.add(key);
+  for(const [key,ids] of map) if(ids.some(read)) ink.add(key);
   const islands=[];
   for(const k of ink) {
     const group=new Set([k]);
@@ -425,9 +430,16 @@ function checkBody(map,writes,source) {
     islands.push(group);
   }
   islands.sort((a,b)=>b.size-a.size);
+  return islands;
+}
+
+function checkBody(map,writes,source,name,frame) {
+  const islands=components(map,i=>writes.get(i) ?? pixel(source,i));
   assert(islands[0].size>200);
   for(const stray of islands.slice(1)) {
-    assert(stray.size<=6);
+    // The charging flash has a separate outline around the fighter.
+    if(name==="sor1ll66" && frame===5 && stray.size===146) continue;
+    assert(stray.size<=6, name+" frame "+frame+" lost "+stray.size+" pixels");
     for(const k of stray) for(const id of map.get(k)) writes.set(id,0);
   }
 }
@@ -450,20 +462,37 @@ function frozen(source,target) {
   }
 }
 
-// These banks turn mid-swing. Use the pose, not just the bank direction.
-// l = left, d = downward lunge, f = three-quarter, b = back, r = rear left.
-// Keep the original rotation for inverted poses and faces behind the guard.
-const swings={
-  50:"lll..ddfdl..l", 54:"..flr", 55:"ld.dd", 56:"dldlrr",
-  57:"ldldl", 58:"drrlldlr", 59:"flr..", 60:"..llrrbb",
-  65:"lrr..ll...", 66:"lll....", 67:"ld..dl",
-  70:"lll.llllddllrl", 71:"....rl....dlrr", 72:"bl..rrdd",
-  73:"br...rrr.", 74:"d.dddrrlrrrl", 75:"...rdllbrll"
+// A bank can turn, roll or flip before returning to its starting view.
+// l = profile, d = lunge, f = three-quarter, b = back, r = rear left.
+// u = inverted, s = face down, t = face up, q = rolling away, m = inverted back.
+const poses={
+  ll07:"lrrrlll", ll08:"dddlr", ll09:"lllldld",
+  bl11:"rrrrrrsuqqr", bb11:"bbbbbbbuqqb",
+  ll50:"lldulddfdlddl", ll54:"rrflr", ll55:"ldddl", ll56:"dldlrr",
+  ll57:"ldldl", ll58:"drrlldlr", ll59:"flrrr", ll60:"qqllrrbb",
+  ll65:"lrrddlllll", ll66:"lllrrrr", ll67:"ldusdl",
+  ll68:"lldddllddrrrdlll", ll69:"ldlllllsuuuuuttqrlddll",
+  ll70:"llfdllllddllrl", ll71:"sutmrlquuudlrr", ll72:"blqurrdd",
+  ll73:"brlsdrrrd", ll74:"dldddrrlrrrl", ll75:"rslrdllbrll",
+  fl26:"rrrrrrrl", bl26:"r", continue:"tttttttttttt",
 };
-const facing={l:"ll",d:"lean",f:"fl",b:"bb",r:"bl"};
+const facing={l:"ll",d:"lean",f:"fl",b:"bb",r:"bl",u:"ll",s:"ll",t:"ll",q:"bl",m:"bb"};
+function rotateHead(head,turn) {
+  if(!turn || !"ustqm".includes(turn)) return head;
+  return head.map((_,i)=>{
+    const x=i%16,y=i>>4;
+    if(turn==="u" || turn==="m") return head[287-i];
+    if(y===0 || y===17) return 0;
+    return turn==="t" ? head[(16-x)*16+y-1] : head[(x+1)*16+16-y];
+  });
+}
 
 function convert(source,sprites,portrait) {
   const target=Buffer.from(source);
+  // Close the eye before turning the profile for the Continue screen.
+  const resting=sprites.ll.slice();
+  resting.splice(12*16+3,3,9,9,9);
+  resting.splice(13*16+3,3,13,13,13);
   let total=0,changed=0,fieldPoses=0;
   for(const line of fs.readFileSync(path.join(__dirname,"sora.tsv"),"utf8").trim().split("\n")) {
     const [name,o,s,n,a]=line.split(/\s+/),start=Number(o),end=start+Number(s);
@@ -474,10 +503,9 @@ function convert(source,sprites,portrait) {
       continue;
     }
     const angle=name==="sora_keyblade" || name==="sora_gesture" ? "fl" : name.slice(4,6);
-    const atlas=sprites[{ff:0,fl:1,ll:2,bl:3,bb:4}[angle]??0];
     const writes=new Map();
-    const turns=angle==="ll"?swings[Number(name.slice(6))]:null;
-    if(turns) assert.equal(turns.length,frames.length);
+    const turns=poses[name.replace(/^sor1|^sora_/,"")];
+    if(turns) assert.equal(turns.length,frames.length,name);
     const sprinting=name==="sor1ll02";
     const jump=name.endsWith("03");
     const offsets=sprinting ? strides : jump ? jumps[angle] : null;
@@ -489,23 +517,28 @@ function convert(source,sprites,portrait) {
       const anchor=locate(visible);
       if(!anchor) { assert.equal(pieces.length,0); continue; }
       changed++;
+      // Dash afterimages repeat the same tiles at new offsets. A second
+      // conversion would paint over the leading copy with the trailing arm.
+      if(name==="sor1ll65" && frame>=7) continue;
       const [cx,top]=offsets ? [512+offsets[frame][0],256+offsets[frame][1]] : anchor;
       const walk=name.endsWith("01");
       const run=name.endsWith("02");
 
       const idle=pieces===frames[0] && (name.endsWith("00") || name==="sor1ll50");
       const standing=walk || idle;
-      const turn=facing[turns?.[frame]];
-      const redraw=turn || standing || run || jump || name==="sora_keyblade" || name==="sora_gesture" ||
-        /^(00|05|07|10|11|15|20|21|22|23|24|25|27|28|29|51|53|61)$/.test(name.slice(6));
-      const head=redraw?movement[turn || angle]:atlas;
+      const turn=turns?.[frame];
+      assert(!turn || facing[turn],name+" frame "+frame+" has no view");
+      const view=facing[turn] || angle;
+      const face=sprites[view] || movement[view];
+      const head=rotateHead(name==="sora_continue" ? resting : face,turn);
       if(jump || run) fieldPoses++;
       const profile=sprinting || (jump && angle==="ll" && frame!==2 && frame!==6);
       // The blade crosses both sleeves and boots. Keep its connected silver
       // pixels even when they lie below the hem or above the character.
       const silver=new Set(), blade=new Set(), legs=[];
       for(const [k,c] of visible) {
-        if(c===3||c===15) silver.add(k);
+        if(c===3 || c===15 || (c===2 && !walk && !run && !jump &&
+            (visible.get(k+1)===3 || visible.get(k-1)===3))) silver.add(k);
         if(c>=4 && c<=6) legs.push(k);
       }
       for(const k of silver) {
@@ -576,29 +609,23 @@ function convert(source,sprites,portrait) {
         // On the first light swing the hilt passes behind his head.
         const behind=name==="sor1ll55" && frame===0 && x>=0 && x<16 && y>=0 && y<18;
         if(!offsets && !behind && (blade.has(key) || gold.has(key))) continue;
-        // Inverted swings place both boots above the face. Don't mistake
-        // them for more hair or leave the old bright trousers on screen.
-        if(!redraw && c && (y<0 || x<0 || x>=16 || y>=18)) {
-          writes.set(id,cloth[c]);
+        // The overhand strike leaves an old hair outline above the crown.
+        if(name==="sor1ll75" && frame===0 && y>=0 && y<=2 && x<=5 && x>=-2) {
+          writes.set(id,0);
           continue;
         }
-        if(redraw && y>=0 && y<18 && x>=-5 && x<=20) {
-          const shade=x>=0 && x<16?head[y*16+x]:0;
-          // Clear stray spikes while retaining the arm behind the head.
-          const oldHair=c>=9 && c<=11;
-          if(shade || (y<15 && (standing || oldHair || (x>=0 && x<(y<10?16:12))))) {
-            writes.set(id,shade);
+        if(y>=0 && y<18 && x>=-5 && x<=20) {
+          const shade=x>=0 && x<16 ? head[y*16+x] : 0;
+          if(shade) { writes.set(id,shade); continue; }
+          // The gloves and blade share rows with hair. Clear only the old
+          // hair silhouette and the face behind the new fringe.
+          if(y<15 && c>=9 && c<=11 && ![-1024,-1,1,1024].some(d=>[2,3,7,8,12,13,15].includes(visible.get(key+d)))) {
+            writes.set(id,0);
             continue;
           }
         }
         if(!c && !(coat && v>=0 && v<length)) continue;
-        let color=c;
-        if(y>=0 && y<16 && x>=-2 && x<=18 && (c===10 || c===11)) {
-          const shade=x>=0 && x<16?head[y*16+x]:0;
-          color=[7,8,10,11].includes(shade)?shade:c;
-        } else if(y>=15 || y>8 && (x<0 || x>=16)) {
-          color=[0,1,2,2,4,5,2,1,5,1,4,2,5,2,4,6][c];
-        }
+        let color=c===15 && y>15 ? 3 : cloth[c];
         if(coat && v>=0 && v<length && (standing || c!==15 && c!==3)) {
           const shift=run && name.includes("ll")?v:0;
           const edge=(walk ? 4+Math.floor(v/3) : (standing?6:5)+(v>>2))-Math.abs(u-shift);
@@ -607,26 +634,30 @@ function convert(source,sprites,portrait) {
             if(!u && !name.includes("b") && v<length-2) color=2;
           }
         }
-        if(standing && y>=17 && y<=23 && /^sor1f/.test(name)) {
-          const dx=x-(name.startsWith("sor1ff")?8:5);
+        if(!run && !jump && y>=17 && y<=23 && (view==="ff" || view==="fl")) {
+          const dx=x-(view==="ff"?8:5);
           if(y===20-Math.abs(dx) && Math.abs(dx)<=3 && c) color=3;
           if(!dx && y>20 && c) color=6;
         }
         // Keep the cuff glints and the silver fastener visible above the hem.
         if(run && c && y>=18 && y<26) {
-          if(c===15) color=3;
           const dx=x-(angle==="ff" ? 8 : 5);
           if(angle.startsWith("f") && Math.abs(dx)<=3 && y===21-Math.abs(dx)) color=3;
           if(sprinting && y===18 && x>=8 && x<=10) color=x===9?3:6;
         }
         if(color!==c) writes.set(id,color);
       }
-      if(run || jump || walk) checkBody(map,writes,source);
     }
+    // Check the final tile assignments, including tiles shared by later poses.
+    for(const [frame,pieces] of frames.entries()) if(pieces.length)
+      checkBody(frameMap(pieces,at,end),writes,source,name,frame);
     for(const [id,c] of writes) put(target,id,c);
     assert(target.subarray(start,at).equals(source.subarray(start,at)));
     for(const pieces of frames) if(pieces.length) {
       const map=frameMap(pieces,at,end);
+      // Cleanup in a later frame can also affect an earlier shared tile.
+      const groups=components(map,i=>pixel(target,i));
+      assert.equal(groups.length,components(map,i=>pixel(source,i)).length,name+" changed the number of separate pieces");
       let edited=0;
       for(const ids of map.values()) if(ids.some(i=>pixel(source,i)!==pixel(target,i))) edited++;
       assert(edited>=32, name+" contains an unconverted pose");
