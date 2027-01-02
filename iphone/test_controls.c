@@ -12,6 +12,12 @@ int main(void) {
     iwram=internal;
     ewram=external;
     running=true;
+    put(internal+0x7488,0x09ef6ac0);
+    assert(!cmc_movement());
+    put(external+0x34fd4,0x080ea499);
+    assert(cmc_movement());
+    put(internal+0x7488,0x09ee274c);
+    assert(!cmc_movement());
     put(internal+0x7488,0x09ef4e50);
     put(external+0x34e98,8);
     assert(title_input(256)==256); // fresh cartridge

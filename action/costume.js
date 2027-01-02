@@ -216,7 +216,41 @@ function hud(source,target) {
   assert(target.subarray(start,at).equals(source.subarray(start,at)));
 }
 
-// A full turn on the native 16 x 18 grid. The engine mirrors the left views.
+// Wind-swept profile and raised hood for the field sprint. The same
+// tiles face right when mirrored by the game.
+const sprint = [
+  ".........9..........",
+  "........9b9..9......",
+  "......99b8a99b9.....",
+  "....99b8ba7b8a9.....",
+  "...9b88ba7bb8a799...",
+  "..9b8ba7bb8baa79.99.",
+  ".9b8a7bb8ba77abba9..",
+  "9ba7bb8aa7aba77ab99.",
+  ".97b8a7ba7aba7bba79.",
+  ".9ba7ba7b7aa777a9...",
+  ".9a997a7a7dca9aa79..",
+  "..91ef7a7dc979997a9.",
+  "..9eed779dc99111999.",
+  ".9cddd7c99916222111.",
+  "..9ddddc91266555441.",
+  "..97dd991662244411..",
+  "...99912222444111...",
+  "......142634411.....",
+];
+assert(sprint.length===18 && sprint.every(row=>/^[.1-9a-f]{20}$/.test(row)));
+
+// Relative head centers for crouch, takeoff, rise, apex, fall, landing, idle.
+// The game mirrors the three left views for the remaining directions.
+const jumps = {
+  ff: [[-3,-27],[-3,-31],[0,-42],[0,-45],[0,-40],[-1,-25],[0,-39]],
+  fl: [[-3,-26],[-5,-29],[-1,-42],[-5,-40],[-6,-37],[-7,-25],[-3,-38]],
+  ll: [[-4,-29],[-8,-36],[-3,-45],[-6,-44],[-6,-36],[-12,-27],[-4,-39]],
+  bl: [[-11,-32],[-10,-35],[-4,-43],[-7,-44],[-4,-41],[-9,-29],[-5,-39]],
+  bb: [[3,-33],[2,-40],[0,-47],[0,-46],[-2,-38],[0,-35],[0,-40]],
+};
+const strides=[[-2,-38],[-7,-39],[-12,-41],[-10,-40],[-10,-38],[-7,-34],[-10,-40],[-10,-39]];
+const cloth=[0,1,2,6,4,5,2,1,5,1,4,2,5,2,4,6];
 const movement={
   ff:[
     ".........9......",
@@ -357,7 +391,7 @@ const facing={l:"ll",d:"lean",f:"fl",b:"bb",r:"bl"};
 
 function convert(source,sprites,portrait) {
   const target=Buffer.from(source);
-  let total=0,changed=0;
+  let total=0,changed=0,fieldPoses=0;
   for(const line of fs.readFileSync(path.join(__dirname,"sora.tsv"),"utf8").trim().split("\n")) {
     const [name,o,s,n,a]=line.split(/\s+/),start=Number(o),end=start+Number(s);
     const {frames,at}=records(source,start,+n,+a);
@@ -371,6 +405,10 @@ function convert(source,sprites,portrait) {
     const writes=new Map();
     const turns=angle==="ll"?swings[Number(name.slice(6))]:null;
     if(turns) assert.equal(turns.length,frames.length);
+    const sprinting=name==="sor1ll02";
+    const jump=name.endsWith("03");
+    const offsets=sprinting ? strides : jump ? jumps[angle] : null;
+    if(jump || sprinting) assert.equal(offsets.length,frames.length);
     for(const [frame,pieces] of frames.entries()) {
       total++;
       const map=frameMap(pieces,at,end), visible=new Map();
@@ -378,15 +416,17 @@ function convert(source,sprites,portrait) {
       const anchor=locate(visible);
       if(!anchor) { assert.equal(pieces.length,0); continue; }
       changed++;
-      const [cx,top]=anchor;
+      const [cx,top]=offsets ? [512+offsets[frame][0],256+offsets[frame][1]] : anchor;
       const walk=name.endsWith("01");
       const run=name.endsWith("02");
 
       const idle=pieces===frames[0] && (name.endsWith("00") || name==="sor1ll50");
       const standing=walk || idle;
       const turn=facing[turns?.[frame]];
-      const redraw=turn || standing || run || name.endsWith("03") || name==="sor1ll51" || name==="sor1ll53";
+      const redraw=turn || standing || run || jump || name==="sor1ll51" || name==="sor1ll53";
       const head=redraw?movement[turn || angle]:atlas;
+      if(offsets) fieldPoses++;
+      const profile=sprinting || (jump && angle==="ll" && frame!==2 && frame!==6);
       // The blade crosses both sleeves and boots. Keep its connected silver
       // pixels even when they lie below the hem or above the character.
       const silver=new Set(), blade=new Set(), legs=[];
@@ -428,9 +468,32 @@ function convert(source,sprites,portrait) {
         const x=(key&1023)-cx+8,y=(key>>10)-top,c=visible.get(key);
         const id=c?ids.find(i=>pixel(source,i)):ids[0];
         const u=(key&1023)-hip,v=(key>>10)-waist;
+        // These poses have no weapon. Keep the raised hands in the coat
+        // palette and avoid treating their highlights as a blade.
+        if(offsets) {
+          const shade=profile ? sprint[y]?.[x] : null;
+          const ink=profile ? (shade && shade!=="." ? parseInt(shade,16) : 0)
+            : x>=0 && x<16 && y>=0 && y<18 ? head[y*16+x] : 0;
+          if(ink) { writes.set(id,ink); continue; }
+          if(y<18) {
+            const fringe=(x>=-3 && x<19 && y<11 && (c===1 || c>=9 && c<=11)) ||
+              (x>=0 && x<16 && y<8);
+            if(c) writes.set(id,fringe ? 0 : cloth[c]);
+            continue;
+          }
+          if(jump && c) {
+            const chest=x-(angle==="ff"?8:5);
+            let next=cloth[c];
+            if(angle.startsWith("f") && Math.abs(chest)<=3 && y===21-Math.abs(chest)) next=3;
+            else if(angle.startsWith("f") && chest===0 && y>21 && y<=25) next=6;
+            else if(y>22 && y<29 && (c===4 || c===5) && (x===4 || x===10)) next=2;
+            writes.set(id,next);
+            continue;
+          }
+        }
         // On the first light swing the hilt passes behind his head.
         const behind=name==="sor1ll55" && frame===0 && x>=0 && x<16 && y>=0 && y<18;
-        if(!behind && (blade.has(key) || gold.has(key))) continue;
+        if(!offsets && !behind && (blade.has(key) || gold.has(key))) continue;
         // A raised glove peeks out behind the old diagonal running spike.
         if(name==="sor1fl02" && (frame===5 || frame===6) && y<7 && x>=16) {
           writes.set(id,0);
@@ -477,6 +540,7 @@ function convert(source,sprites,portrait) {
   portraits(source,target,pick);
   hud(source,target);
   require("./title.js")(target,portrait);
+  assert.equal(fieldPoses,43);
   assert.equal(total,553);
   assert.equal(changed,550);
   console.error(changed,"visible poses across",total,"animation frames");

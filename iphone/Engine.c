@@ -19,6 +19,8 @@ bool cmc_movement(void) {
         uint32_t field=word(ewram+0x34fb0);
         return field==0x080e9b7d || field==0x080e9d95; // Main or StartBattle
     }
+    case 0x09ef6ac0: // Fixed rooms, including the last door on 13F.
+        return word(ewram+0x34fd4)==0x080ea499; // MapFixMain
     case 0x09eceb40: {
         uint32_t battle=word(ewram+0x39b84)-0x02000000u;
         return battle<0x40000-0x70 && !ewram[battle+0x70];

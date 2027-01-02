@@ -1,20 +1,48 @@
 import SwiftUI
+import UIKit
 import GameController
 import UniformTypeIdentifiers
 
 @main
-struct CardsMayCry: App {
-    var body: some Scene { WindowGroup { Console() } }
+final class CardsMayCry: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: "Game", sessionRole: session.role)
+        configuration.delegateClass = GameScene.self
+        return configuration
+    }
+}
+
+final class GameScene: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    private let game = Game()
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = ConsoleController(rootView: Console(game: game))
+        self.window = window
+        window.makeKeyAndVisible()
+    }
+
+    func sceneWillResignActive(_ scene: UIScene) { game.pause() }
+}
+
+final class ConsoleController: UIHostingController<Console> {
+    // UIKit intersects the root controller's mask with the app's Info.plist.
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .all }
+    override var prefersStatusBarHidden: Bool { true }
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
 }
 
 struct Console: View {
-    @StateObject private var game = Game()
+    @ObservedObject var game: Game
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.scenePhase) private var phase
     @State private var importing = false
     @State private var reset = false
     @State private var changing = false
     @AppStorage("expandWithController") private var expandWithController = true
+    @AppStorage("landscapeSize") private var landscapeSize = 92.0
     @AppStorage("skipScenes") private var skipScenes = false
     @AppStorage("forceFlex") private var flex = false
     @AppStorage("steering") private var steering = Steering.auto
@@ -65,7 +93,6 @@ struct Console: View {
         .tint(gold)
         .onAppear { cmc_skip_scenes(skipScenes); game.restore() }
         .onChange(of: skipScenes) { cmc_skip_scenes($0) }
-        .onChange(of: phase) { if $0 != .active { game.pause() } }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             do { game.open(try result.get()) }
             catch { game.message = error.localizedDescription }
@@ -93,8 +120,15 @@ struct Console: View {
                     Toggle("Skip story cutscenes", isOn: $skipScenes).tint(.blue)
                     Text("Skips scripted scenes, speeds through movies and keeps combat lessons. Hold Start for a single story scene.").font(.callout)
                     ControllerCheck()
-                    Toggle("Expand landscape with controller", isOn: $expandWithController).tint(.blue)
-                    Text("In full-screen landscape, tap the picture to pause.").font(.callout)
+                    HStack {
+                        Text("Landscape size")
+                        Slider(value: $landscapeSize, in: 80...100, step: 1)
+                            .accessibilityLabel("Landscape size")
+                            .accessibilityValue("\(Int(landscapeSize)) percent")
+                        Text("\(Int(landscapeSize))%").monospacedDigit()
+                    }
+                    Toggle("Hide touch controls with controller", isOn: $expandWithController).tint(.blue)
+                    Text("With touch controls hidden, tap the picture to pause.").font(.callout)
                     HStack(spacing: 24) {
                         Button(game.roxas ? "Switch to Sora" : "Switch to Roxas") { changing = true }
                         Button("Restart game") { reset = true }
@@ -148,7 +182,8 @@ struct Console: View {
     private func play(size: CGSize, band: CGRect?, turn: ConsoleTurn, controlsWidth: CGFloat? = nil) -> some View {
         ZStack(alignment: .topLeading) {
             let layout = PlayLayout(size: size, division: band, flex: flex,
-                                    gamepad: expandWithController && game.controllerActive, controlsWidth: controlsWidth)
+                                    gamepad: expandWithController && game.controllerActive, controlsWidth: controlsWidth,
+                                    landscapeSize: landscapeSize)
             let screen = layout.screen, pad = layout.controls, bar = layout.toolbar
             if !layout.sidePads { Bezel(rect: layout.bezel) }
             ZStack {

@@ -43,7 +43,7 @@ A hit restores up to 1/16 of maximum HP without spending Style. A miss gives no 
 
 ## Touch and Flex
 
-In landscape the game fills the largest centered 3:2 rectangle. Translucent controls overlay the sides and Pause sits between Select and Start. Buttons turn gold while held. The buttons sit in level pairs. A bright arc shows your direction.
+Use **Pause → Landscape size** to scale the centered 3:2 picture from 80% to 100%. It starts at 92%. Translucent controls overlay the sides and Pause sits between Select and Start. Buttons turn gold while held. The buttons sit in level pairs. A bright arc shows your direction.
 
 - **Match iOS orientation** follows the window as you turn the phone. For a manual 180° flip, turn this setting off in **Pause**. Portrait and landscape remember separate flips.
 - In landscape the left thumb controls movement. **Auto** shows four arrows on the title screen, in menus, during Room Synthesis and when battle is paused. Tap an arrow or slide between arrows. The gold arrow shows the active direction.
@@ -60,7 +60,7 @@ In landscape the game fills the largest centered 3:2 rectangle. Translucent cont
 
 Connect an extended gamepad before or during play. Open **Pause** to see the first compatible controller and try the buttons. The panel shows the mapped command without advancing the game. Release the controls before resuming. The name comes from iOS and can differ from the name printed on your controller.
 
-Use a stick or button during play to expand the landscape screen. The game centers a 3:2 picture with equal clearance on both sides of the landscape display. The toolbar and bezel disappear. In battle, a compact meter shows HP, Style and the Drive timer. Tap the picture to pause. Disconnect the controller to bring touch controls back, or turn off **Pause → Expand landscape with controller** to use touch and controller together. Portrait and Flex keep touch controls.
+Use a stick or button during play to hide the landscape controls. The game centers a 3:2 picture with equal clearance on both sides of the landscape display. The toolbar and bezel disappear. In battle, a compact meter shows HP, Style and the Drive timer. Tap the picture to pause. Disconnect the controller to bring touch controls back, or turn off **Pause → Hide touch controls with controller** to use touch and controller together. Portrait and Flex keep touch controls.
 
 | Button position | Action |
 | --- | --- |

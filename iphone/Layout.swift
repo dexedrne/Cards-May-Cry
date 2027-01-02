@@ -32,7 +32,7 @@ struct PlayLayout {
         return width > safe.height ? width : safe.width
     }
 
-    init(size: CGSize, division: CGRect?, flex: Bool, gamepad: Bool = false, controlsWidth: CGFloat? = nil) {
+    init(size: CGSize, division: CGRect?, flex: Bool, gamepad: Bool = false, controlsWidth: CGFloat? = nil, landscapeSize: Double = 92) {
         let w = size.width, h = size.height
         let bounds = CGRect(origin: .zero, size: size)
         var display = bounds, pad = bounds
@@ -53,7 +53,8 @@ struct PlayLayout {
             pad.origin.y = display.maxY
             pad.size.height = h-pad.minY
         }
-        let width = max(0, min(display.width, display.height*1.5))
+        let scale = sidePads ? CGFloat(min(100, max(80, landscapeSize))) / 100 : 1
+        let width = max(0, min(display.width, display.height*1.5)) * scale
         screen = CGRect(x: display.midX-width/2, y: display.midY-width/3, width: width, height: width/1.5)
         if expanded {
             toolbar = .zero

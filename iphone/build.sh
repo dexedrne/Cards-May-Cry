@@ -7,6 +7,16 @@ xcodebuild -project CardsMayCry.xcodeproj -target CardsMayCry -configuration Rel
 cd build
 app=Products/Release-iphoneos/CardsMayCry.app
 plutil -lint "$app/Info.plist"
+python3 - "$app/Info.plist" <<'PYTHON'
+import plistlib, sys
+with open(sys.argv[1], "rb") as stream:
+    info = plistlib.load(stream)
+assert set(info["UISupportedInterfaceOrientations"]) == {
+    "UIInterfaceOrientation" + name for name in ("Portrait", "PortraitUpsideDown", "LandscapeLeft", "LandscapeRight")
+}
+assert not info.get("UIRequiresFullScreen")
+assert info["UIApplicationSceneManifest"]["UIApplicationSupportsMultipleScenes"] is False
+PYTHON
 cmp "$app/Roxas.bps" ../Roxas.bps
 cmp "$app/roxas.sha256" ../roxas.sha256
 cmp "$app/Twilight.png" ../../art/Twilight.png
