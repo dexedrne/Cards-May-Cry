@@ -1,5 +1,5 @@
 "use strict";
-// Convert an original five-angle sprite atlas into a local Preview 13 costume.
+// Convert an original five-angle sprite atlas into a local Preview 14 costume.
 // Layout from Pheenoh/khcom config/assets/sprites_{sora,fld,btl,evt,continue}.yaml.
 const fs = require("node:fs"), path = require("node:path");
 const {execFileSync} = require("node:child_process");
@@ -802,7 +802,7 @@ function renameDialogue(source,target) {
 
 function main(game,atlas,out,portrait) {
   const source=fs.readFileSync(game);
-  assert.equal(hash(source),fs.readFileSync(path.join(__dirname,"../iphone/target.sha256"),"utf8").trim(),"Use Action 13");
+  assert.equal(hash(source),fs.readFileSync(path.join(__dirname,"../iphone/target.sha256"),"utf8").trim(),"Use Action 14");
   const target=convert(source,heads(atlas),portrait);
   const patch=encode(source,target,renameDialogue(source,target));
   assert.deepEqual(apply(source,patch),target);

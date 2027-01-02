@@ -60,7 +60,7 @@ final class PadView: UIView {
     private var newGame = false
 
     func update(_ status: CMCBattle, newGame: Bool) {
-        guard battle.roll != status.roll || battle.cure != status.cure || battle.points != status.points ||
+        guard battle.followup != status.followup || battle.roll != status.roll || battle.cure != status.cure || battle.points != status.points ||
               battle.weave != status.weave || battle.tier != status.tier || battle.cooldown != status.cooldown || battle.airborne != status.airborne || battle.hp != status.hp || battle.maxHP != status.maxHP ||
               (battle.drive+5)/6 != (status.drive+5)/6 || self.newGame != newGame else { return }
         if battle.cure != CureField && status.cure != CureField {
@@ -308,7 +308,8 @@ final class PadView: UIView {
             case 256: hint = newGame ? "Hold to start" : "Attack"
             case 1: hint = "Jump"
             case 1024:
-                if battle.canReverse { hint = "Tap to counter" }
+                if battle.followup == 6 { hint = "Counter set" }
+                else if battle.followup == 5 || battle.canReverse { hint = "Tap to counter" }
                 else if battle.roll == RollHit { hint = "Counter hit!" }
                 else { hint = "Roll / Dash" }
             case 2048: hint = "Heavy"

@@ -113,7 +113,9 @@ void style_draw(void) {
     aura(s,p);
     int rank=s->points>>2;
     if(s->heal) glyph(s,46,136,13);
-    if(s->dash) glyph(s,54,136,14);
+    if(s->input==(AfterSpell|Evade)) glyph(s,54,136,5);
+    else if(s->input==(AfterSpell|Reversal)) glyph(s,54,136,1);
+    else if(s->dash) glyph(s,54,136,14);
     if(s->cast==OnContact) glyph(s,62,136,17);
     else if(!s->cooldown) glyph(s,62,136,18);
     if(s->drive) {

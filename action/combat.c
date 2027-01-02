@@ -85,16 +85,28 @@ enum { Stepped=128, Chase=64 };
 
 static int casting(unsigned state) { return state>=Fire && state<=Thunder; }
 
-// Native spell effects start on frame 27. Save one new tap from then until
-// normal control returns, without interrupting the effect or its camera.
-static u16 spell_followup(Style *s,unsigned state,u16 frame,u16 held,u16 tap) {
-    if((held&(B|L)) || (tap&(B|L|4|8))) s->input&=Stepped;
-    else if(casting(state) && frame>=28 && (tap&(A|R)))
-        s->input=AfterSpell | ((tap&R)?((held&Up)?Lift:Strong):Quick);
-    else if(state==1 && (s->input&AfterSpell)) {
+// Queue a command after the effect appears. Let the spell finish its camera work.
+static u16 spell_followup(Style *s,unsigned state,u16 frame,u16 held,u16 *press) {
+    u16 tap=*press;
+    if((held&B) || (tap&(B|4|8)) || (held&(L|R))==(L|R)) s->input&=Stepped;
+    else if(casting(state) && frame>=28) {
+        if(tap&L) {
+            if(s->input==(AfterSpell|Evade)) s->input=AfterSpell|Reversal;
+            else {
+                s->heading=held&(Left|Right);
+                s->input=AfterSpell|Evade;
+            }
+        } else if(tap&(A|R))
+            s->input=AfterSpell | ((tap&R)?((held&Up)?Lift:Strong):Quick);
+    } else if(state==1 && (s->input&AfterSpell)) {
         int next=s->input&~AfterSpell;
         s->input=0;
-        if(!(tap&(A|R))) {
+        if(!(tap&(A|R|L))) {
+            if(next==Evade || next==Reversal) {
+                *press|=L;
+                if(next==Reversal) s->input=AfterSpell|Reversal;
+                return s->heading|L;
+            }
             s->dash=Chase+6;
             return (held&(Left|Right)) | (next==Quick?A:next==Lift?Up|R:R);
         }
@@ -197,7 +209,7 @@ static void mend(Style *s,u8 *p) {
 // First frame, last frame, healing in sixteenths of maximum HP.
 extern const u8 roll_settings[3];
 
-// Only a fresh press during the middle of the roll can interrupt it.
+// Queued counters use the same timing window as manual attacks.
 static int roll_attack(u16 frame, u16 tap) {
     if (frame<roll_settings[0] || frame>roll_settings[1]) return 0;
     return (tap & R) ? Counter : (tap & A) ? Light : 0;
@@ -276,8 +288,8 @@ void control(void) {
     u16 frame=half(w,SoraFrame);
     Style *s=style(w);
     if(s->cast==OnContact && ((tap&L) || state!=16)) s->cast=0;
-    held=spell_followup(s,state,frame,held,tap);
-    if((state!=16 && !casting(state)) || (tap&(B|L))) s->input&=Stepped;
+    if(casting(state) || state==1) held=spell_followup(s,state,frame,held,&tap);
+    else if(state!=30 && (state!=16 || (tap&(B|L)))) s->input&=Stepped;
     if((held&(L|R))==(L|R) && ((held&Down) || s->drive || s->points>=8)) {
         if((tap&(L|R)) && (held&Down) && (state==1 || state==3 || state==16))
             mend(s,p);
@@ -308,8 +320,11 @@ void control(void) {
     if((held&(B|R))==(B|R)) return;
     int from_roll=0;
     if (state==30) {
+        if(tap&(A|B|R|4|8)) s->input=0;
+        if(s->input==(AfterSpell|Reversal)) held=tap=R;
         from_roll=roll_attack(frame,tap);
         if (!from_roll) return;
+        s->input=0;
         // End the roll's collision protection before entering an attack.
         ((void(*)(u8*))0x0801dc5d)(w);
         flags&=~0x280;
@@ -383,7 +398,8 @@ int player(u8 *work) {
     if(word(work,SoraState)!=16) s->air=0;
     drift(work,s,word(battle,BattleFlags));
     u32 state=word(work,SoraState);
-    if (state!=16 && !casting(state) && !(state==1 && (s->input&AfterSpell)))
+    if (state!=16 && !casting(state) && !(state==1 && (s->input&AfterSpell)) &&
+        !(state==30 && s->input==(AfterSpell|Reversal)))
         s->input&=Stepped;
     if (word(work,SoraActor+ActorFlags)&2) s->input&=Stepped;
     tick(s,half(work,SoraActor+ActorHP),*(u16*)0x02034002,*(u16*)0x02034000,*(u16*)(0x02039bb0+GameCP));

@@ -5,7 +5,7 @@ enum CartridgeError: LocalizedError {
     case game, patch, save, engine
     var errorDescription: String? {
         switch self {
-        case .game: return "Choose the unzipped, clean US Chain of Memories .gba (32 MiB, B8CE) or a standard Preview 04 through 13 game."
+        case .game: return "Choose the unzipped, clean US Chain of Memories .gba (32 MiB, B8CE) or a standard Preview 04 through 14 game."
         case .patch: return "Patch verification failed. Reinstall the app from the release."
         case .save: return "Expected a 32 KiB CardsMayCry.srm. Back up your save in Files before replacing it."
         case .engine: return "Couldn’t start the GBA core. Your save is unchanged."
@@ -79,6 +79,7 @@ enum Cartridge {
         case "d3b47c49207d936b81b45b85b85b91e0e1fecd74d2d5ee0a6eabb127d28bc89c": patchName = "Upgrade10"
         case "11779c575a7ed4e4d15b3f59efc872984f5c681ab509917bd981e62d86b684ed": patchName = "Upgrade12"
         case "497be76f0c3a6e18b7fc8eb3ac4dc407569509d5253c4dfec7f46b6a787bc2c9": patchName = "Upgrade11"
+        case "86bb623d7e1d25da76f6a64fb65b04d1f958b3a1eaec7bca46a94cb6d1bc4cc8": patchName = "Upgrade13"
         case "d20b47ffe9c0c68e7f748a43523cf24f352aef636e90acdbb7cacddd58821471": patchName = "UpgradeBuild38"
         default: patchName = "Action"
         }

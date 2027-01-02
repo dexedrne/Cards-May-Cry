@@ -83,11 +83,12 @@ CMCBattle cmc_battle(void) {
     if (state>=6 && state<=8) {
         info.spell=state;
         info.tier=ewram[w+SoraVariant];
-        if (style[3]&AfterSpell) info.followup=style[3]&~AfterSpell;
     }
+    if ((info.spell || state==1) && (style[3]&AfterSpell)) info.followup=style[3]&~AfterSpell;
     if (state==30 && info.hp && frame<=30 && !(word(actor+ActorFlags)&2) &&
         !(word(ewram+b+BattleFlags)&0x01800000) && !(word(ewram+b+BattleFlags+4)&0x200000))
         info.roll=frame<10 ? RollStarting : RollOpen;
+    if (info.roll && style[3]==(AfterSpell|Reversal)) info.followup=Reversal;
     if (state==16 && ewram[w+SoraMove]==12 && frame>=8 && (word(ewram+w+SoraHitFlags)&2))
         info.roll=RollHit;
     if (style[19]) info.cure=CureUsed;

@@ -1,9 +1,9 @@
 # Cards May Cry for iPhone
 
-Play Action Preview 13 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
+Play Action Preview 14 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-51/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
-2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 13 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-52/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 14 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
 4. Press **A** to advance through the opening lesson and Leon’s combat tips. In a fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **CURE** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
 
@@ -51,7 +51,9 @@ Each normal hit removes 24 frames from the cooldown. A finisher, Heavy, launcher
 
 Tap **Heavy** as a light strike lands to skip recovery. When **MAGIC +** or **AIR MAGIC +** appears, tap **Magic** to cast a spell one level higher. With Drive active, that gives you Firaga, Blizzaga or Thundaga. A spell that damages your locked target builds Style outside Drive.
 
-**Fire → launcher → air combo** · Tap Magic on the ground. Once the spell appears, tap Up + Heavy and release. Look for **NEXT · LAUNCH**, then hold Attack as the launcher connects. You can also queue Attack or Heavy. The latest tap wins. Jump or roll cancels the follow-up.
+**Fire → launcher → air combo** · Tap Magic on the ground. Once the spell appears, tap Up + Heavy and release. Look for **NEXT · LAUNCH**, then hold Attack as the launcher connects. You can also queue Attack or Heavy. The latest tap wins. Jump clears the queue.
+
+**Spell → roll → counter** · During Fire, Thunder or Blizzard, aim left or right and tap **L** on touch or **Y** on your controller. **NEXT · ROLL** means the roll will start when the spell ends. Tap the same button again during the spell for **ROLL → COUNTER**. The first tap sets your direction. The counter swings back toward the enemy even if you keep holding the stick.
 
 Jump and hold **A** to chain five aerial swings. Cure sends green crosses up around your fighter. Gold sparks follow you during Drive.
 
@@ -107,7 +109,7 @@ Try **Up + RT → A → B → A → Down + RT**. Press the right face button as 
 
 ## Upgrading and saves
 
-Back up your save before updating. Updating a standard Preview 04 through 12 installation with the same app identity lets the app upgrade the standard cached game on launch. It checks the result before replacing its private copy. If your signing tool creates a separate app, import your game and move a copy of your save manually.
+Back up your save before updating. Updating a standard Preview 04 through 13 installation with the same app identity lets the app upgrade the standard cached game on launch. It checks the result before replacing its private copy. If your signing tool creates a separate app, import your game and move a copy of your save manually.
 
 Use the game's save points. Pause and switching apps stop play and flush battery memory. Returning to the title, closing the app or losing power can discard progress since your last save point.
 
@@ -143,7 +145,7 @@ Run from `iphone/` with CMake, a C compiler and your own patched game. The test 
 ```sh
 bash core.sh build
 cc -O2 -Ibuild/mg/src/platform/libretro Engine.c test_engine.c build/out/mgba_libretro.a -lm -o build/test_engine
-build/test_engine /path/to/Cards-May-Cry-Action-13.gba
+build/test_engine /path/to/Cards-May-Cry-Action-14.gba
 cc -O2 -Ibuild/mg/src/platform/libretro test_controls.c build/out/mgba_libretro.a -lm -o build/test_controls
 build/test_controls
 ```

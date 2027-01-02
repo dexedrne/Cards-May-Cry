@@ -49,8 +49,8 @@ FIELD(GameCP,GameState,progression.cp,0xfa);
 FIELD(GameFlags,GameState,flags,8);
 #undef FIELD
 
-// Bit 6 in Style.input marks a sword command waiting for a spell to finish.
-enum { AfterSpell=64, Quick=1, Strong=2, Lift=3, Drop=4 };
+// Bit 6 in Style.input marks a command waiting for a spell to finish.
+enum { AfterSpell=64, Quick=1, Strong=2, Lift=3, Drop=4, Evade=5, Reversal=6 };
 
 static inline int impact_frame(unsigned swing) { return swing==2?13:8; }
 

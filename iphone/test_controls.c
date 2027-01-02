@@ -106,6 +106,14 @@ int main(void) {
     put(work+SoraState,8);
     style[3]=AfterSpell|Lift;
     assert(cmc_battle().followup==Lift);
+    style[3]=AfterSpell|Evade;
+    assert(cmc_battle().followup==Evade);
+    style[3]=AfterSpell|Reversal;
+    put(work+SoraState,1);
+    assert(cmc_battle().followup==Reversal);
+    put(work+SoraState,30);
+    assert(cmc_battle().followup==Reversal);
+    put(work+SoraState,8);
     style[3]=0;
     assert(!cmc_battle().followup);
     work[SoraVariant]=1;
