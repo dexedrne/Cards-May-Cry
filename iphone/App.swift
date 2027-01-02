@@ -249,8 +249,7 @@ struct Console: View {
                     let unit = screen.width / 240
                     Image(decorative: game.portraits[Int(game.portrait.expression)-1], scale: 1)
                         .resizable().interpolation(.none)
-                        .frame(width: 30 * unit, height: 30 * unit)
-                        .offset(x: unit)
+                        .frame(width: 32 * unit, height: 32 * unit)
                         .opacity(game.portrait.opacity)
                         .allowsHitTesting(false)
                 }

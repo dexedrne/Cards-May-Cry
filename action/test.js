@@ -51,6 +51,22 @@ async function test(file) {
   const roxas=apply(patched,fs.readFileSync(__dirname+"/../iphone/Roxas.bps"));
   assert.equal(require("node:crypto").createHash("sha256").update(roxas).digest("hex"),
     fs.readFileSync(__dirname+"/../iphone/roxas.sha256","utf8").trim());
+  // Decode each 32×32 HP sprite. Only the expression changes on a hit or at low HP.
+  const faces=[0,18,35].map(tile=>{
+    const data=roxas.subarray(0xb20d6e+tile*32);
+    return Array.from({length:1024},(_,i)=>{
+      const x=i&31,y=i>>5;
+      const offset=(y>>3)*128+(x>>3)*32+(y&7)*4+((x&7)>>1);
+      return data[offset]>>(4*(x&1))&15;
+    });
+  });
+  for(const face of faces){
+    assert.deepEqual(face.map(Boolean),faces[0].map(Boolean),"HP portrait silhouette moved");
+    assert(face.slice(0,7*32).every(c=>!c),"HP portrait clipped above screen");
+    assert(face.every((c,i)=>c===faces[0][i] || ((i&31)>=13 && (i&31)<23 && i>=17*32 && i<26*32)));
+  }
+  assert.deepEqual(faces.map(face=>face.includes(14)),[true,false,true]);
+  assert.notDeepEqual(faces[0],faces[2]);
   // Both US panels have the same route text, followed by separate Riku tiles.
   for(const at of [0x195a424,0x1968024]) {
     assert(!roxas.subarray(at,at+96).equals(patched.subarray(at,at+96)));

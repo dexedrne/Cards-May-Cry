@@ -164,42 +164,42 @@ function portraits(source,target,pick) {
 function hud(source,target) {
   const start=0xb20d20,end=start+1742;
   const {frames,at}=records(source,start,3,3);
-  // Six rows of the OAM canvas sit above the visible HUD. Keep all
-  // three expressions inside the remaining 26 rows.
+  // The native gauge supplies the silver rim. Row zero is above the screen.
   const head=[
     "..........................",
-    "..........999999..99..9...",
-    "........99b888a998a9.989..",
-    "......99b8888a788b7988a9..",
-    ".....9b888888888a78bba9.9.",
-    "....9b88b8b8bbb888ba999b9.",
-    "...9b88ba8bb8babb88888a9..",
-    "..9b88b8b7bb788bbaaa799...",
-    ".9b8baa8b9bb79b88bbb7779..",
-    ".977b87ba7ab799ab88888b9..",
-    "997b8a9ba9b979ba77aab99...",
-    "9baab79b7cd9cc7bb97abbb99.",
-    ".97b799ab9991119b997aaa9..",
-    "9ba79c97b9ffe1e9a1119b9...",
-    ".977cdd7a9ffeef99f1e97931.",
-    ".1f19c9d79cddddddfeed9af1.",
-    ".1f19c7ddcdddddddc7dd99f1.",
-    ".13f99999cdd999999dd91f31.",
-    ".13f19bb79cdd9fff9dd91f1..",
-    "..1f39a99c9cdd999dd91f31..",
-    "...1f19919dc9cdddd915f1...",
-    "...13f1551cdd9999913f1....",
-    "....13f3551cdd91553f1.....",
-    ".....113f351cd91ff31......",
-    ".......113fffffff11.......",
-    "..........111111..........",
+    ".............99..99.......",
+    "..........999899989..9....",
+    "........99888a988a9999....",
+    "......99b888a988a998a9....",
+    ".....9bbaaaa888a988a9..9..",
+    "....9b888a8baaa888a998b9..",
+    "...9b88ba88b888aaa888b9...",
+    "...988aa8b8aab88888bb9....",
+    "..988ba8a9b8baaa99999.....",
+    ".98ba9b8a99b88bbaab8899...",
+    ".9a998a8ac99b88b999999....",
+    "..98a997bcdd999b9cc9a99...",
+    ".9ba9dd9a911119b91119b9...",
+    "..99dc79b9ff1ed99f1e999...",
+    "..199cd9a9dfeedddfee91....",
+    "..119999b9dddddddcdd91....",
+    "..1119b99cdd999999dd91....",
+    "..1151a99ccdd9fff9dd91....",
+    "..15119999dcdd999dd911....",
+    "...1551559dcdddddd911.....",
+    "....155155c999ddd911......",
+    ".....115515cdd99911.......",
+    "......11551cdd9111........",
+    ".......11111cd911.........",
+    "..........11cd............",
   ];
   const expressions=[
     [],
-    ["c99cc9b99c","ccc9c9a9cd","d1111d9111","cddddddccd","dddddddc7d","ddddd999dd","cddd9fff9d","9cdd9999d9"],
-    ["c999c9b999","111119a111","dfeedd9fee","ccddddddcc","dddddddc7d","dddddddddd","cdddd999dd","9cdd9ddd99"]
+    ["99b88b9999","d9dd9b9c99","dd99d99ddd","9111ddd911","9ddd9dd1dd","dddddddccd","dddd9999dd","cdd9fff9dd","cdd99999d9"],
+    ["99b88b9999","ddd99b9ccd","999d9b9d99","d111d99111","dfeedddfee","dddddddccd","dddddddddd","cddd999ddd","cdd9ddd9d9"],
   ];
   assert(head.length===26 && head.every(row=>/^[.1-9a-f]{26}$/.test(row)));
+  assert(expressions.slice(1).every(rows=>rows.length===9));
   assert(expressions.flat().every(row=>/^[1-9a-f]{10}$/.test(row)));
   const portraits=new Set();
   for(const [frame,pieces] of frames.entries()) {
@@ -208,7 +208,7 @@ function hud(source,target) {
     for(const [key,ids] of map) {
       const x=(key&1023)-512+3,y=(key>>10)-256+9;
       for(const id of ids) { put(target,id,0); tiles.add(id); }
-      const shade=expressions[frame][y-18]?.[x-13] ?? head[y-6]?.[x-3];
+      const shade=expressions[frame][y-17]?.[x-13] ?? head[y-6]?.[x-3];
       if(shade && shade!==".") put(target,ids[0],parseInt(shade,16));
     }
     assert.equal(tiles.size,(frame?17:18)*64);

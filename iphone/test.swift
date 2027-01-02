@@ -1,3 +1,12 @@
+import ImageIO
+
+// A missing or mis-sized sheet silently switches the HUD to the GBA portrait.
+let sheetURL = URL(fileURLWithPath: "../art/RoxasHP.png")
+let sheet = CGImageSourceCreateWithURL(sheetURL as CFURL, nil)!
+let faces = CGImageSourceCreateImageAtIndex(sheet, 0, nil)!
+precondition(faces.width == 3 * 64 && faces.height == 64)
+precondition(faces.alphaInfo != .none && faces.alphaInfo != .noneSkipLast && faces.alphaInfo != .noneSkipFirst)
+
 var rom = Data([1, 2, 3])
 let patch = Data("BPS1".utf8) + Data([131,131,128,128,129,42,128]) + Data(repeating: 0, count: 12)
 try Cartridge.apply(patch, to: &rom)
