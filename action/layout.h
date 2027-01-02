@@ -49,6 +49,13 @@ FIELD(GameCP,GameState,progression.cp,0xfa);
 FIELD(GameFlags,GameState,flags,8);
 #undef FIELD
 
+static inline int impact_frame(unsigned swing) { return swing==2?13:8; }
+
+static inline int spell_link(unsigned state,int frame,unsigned swing,unsigned hits) {
+    int age=frame-impact_frame(swing);
+    return state==16 && age>=0 && age<=10 && (hits&2);
+}
+
 // Each CP choice adds twelve frames, up to three extra seconds.
 static inline unsigned drive_bonus(unsigned cp) {
     volatile unsigned bonus=0; // Keep Thumb builds independent of a division runtime.

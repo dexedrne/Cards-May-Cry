@@ -99,6 +99,14 @@ int main(void) {
     s->drive=1;
     cast(w,s,0);
     assert(w[SoraVariant]==1);
+    assert(!spell_link(16,8,0,0) && !spell_link(1,8,0,2));
+    assert(spell_link(16,8,0,2) && spell_link(16,18,0,2) && !spell_link(16,19,0,2));
+    assert(!spell_link(16,12,2,2) && spell_link(16,13,2,2));
+    word(w,SoraState)=16;
+    half(w,SoraFrame)=14;
+    half(w,SoraHitFlags)=2;
+    cast(w,s,0);
+    assert(w[SoraVariant]==2 && w[SoraAttackType]==3);
     s->drive=0;
     const int sequence[]={0,1,0,1,2};
     for(int i=0;i<5;i++) assert(air_chain(s,2,Light,Airborne)==sequence[i]);

@@ -65,7 +65,9 @@ int main(void) {
     cmc_clear_commands();
     put(work+SoraState,8);
     work[SoraVariant]=1;
-    assert(cmc_battle().powered);
+    assert(cmc_battle().tier==1);
+    work[SoraVariant]=2;
+    assert(cmc_battle().tier==2);
     work[SoraVariant]=0;
     style[22]=45;
     assert(cmc_battle().spell==8 && cmc_battle().cooldown==45);
@@ -75,6 +77,19 @@ int main(void) {
     assert(cmc_battle().air==5);
     put(external+0x1000+BattleFlags,0);
     assert(!cmc_battle().air);
+    put(work+SoraState,1);
+    put(work+SoraState,16);
+    put(work+SoraFrame,8);
+    put(work+SoraHitFlags,2);
+    style[22]=0;
+    assert(cmc_battle().link && cmc_battle().tier==1);
+    style[4]=60;
+    assert(cmc_battle().tier==2);
+    style[4]=0;
+    style[22]=45;
+    assert(!cmc_battle().link);
+    put(work+SoraFrame,0);
+    put(work+SoraHitFlags,0);
     put(work+SoraState,1);
     // A blocked spell must never send Jump to the native handler.
     assert(battle_input(2049|128)==128);

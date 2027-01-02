@@ -21,7 +21,12 @@ static int air_chain(Style *s,int combo,int move,u32 flags) {
     return (int[]){0,1,0,1,2}[s->air++];
 }
 
+static int connected(u8 *w) {
+    return spell_link(word(w,SoraState),half(w,SoraFrame),w[SoraSwing],half(w,SoraHitFlags));
+}
+
 static void cast(u8 *w, Style *s, u32 flags) {
+    int tier=connected(w)+(s->drive!=0);
     u8 *p=w+SoraActor;
     word(p,ActorFlags)=(flags&~0x46023)|0x90;
     word(p,OriginX)=word(p,ActorX);
@@ -29,8 +34,8 @@ static void cast(u8 *w, Style *s, u32 flags) {
     word(p,OriginZ)=word(p,ActorZ);
     word(w,SoraState)=s->spell;
     word(w,SoraFrame)=0;
-    w[SoraVariant]=s->drive?1:0;
-    w[SoraAttackType]=s->drive?3:1;
+    w[SoraVariant]=tier;
+    w[SoraAttackType]=tier+1;
     s->input=s->cast=s->air=0;
     s->cooldown=90;
 }
@@ -67,7 +72,7 @@ static u16 combo_input(Style *s,int remaining,u16 held,u16 tap) {
 }
 
 static int air_step(u8 *w,Style *s) {
-    int age=half(w,SoraFrame)-(w[SoraSwing]==2?13:8);
+    int age=half(w,SoraFrame)-impact_frame(w[SoraSwing]);
     if((s->input&Stepped) || age<0 || age>5 || !(half(w,SoraHitFlags)&2)) return 0;
     // Return to Sora's native air control state after a confirmed hit.
     s->input=Stepped;
@@ -166,6 +171,31 @@ int active(void) {
         && !(word(b,BattleFlags+4)&8);
 }
 
+// Spell hitboxes resolve in BgFxUpdate, after the player callback returns.
+// Give only the matching player effect ownership of its native collision test.
+static void spell_effect(int state,void (*update)(void)) {
+    u8 *b=battle;
+    u8 *p=active()?*(u8**)(b+BattlePlayer):0;
+    if(!p || word(p-SoraActor,SoraState)!=(u32)state || style(p-SoraActor)->spell!=state) {
+        update();
+        return;
+    }
+    u8 *target=*(u8**)(b+BattleTarget);
+    int pending=target && (word(target,ActorFlags)&2);
+    const u32 owner=0x20000000;
+    u32 old=word(b,BattleFlags)&owner;
+    word(b,BattleFlags)|=owner;
+    update();
+    word(b,BattleFlags)=(word(b,BattleFlags)&~owner)|old;
+    if(target && !pending && target==*(u8**)(b+BattleTarget) && (word(target,ActorFlags)&2))
+        score(style(p-SoraActor),32+state);
+}
+
+void flame(void) { spell_effect(Fire,(void(*)(void))0x08012c09); }
+void frost(void) { spell_effect(Blizzard,(void(*)(void))0x08013071); }
+void bolt(void) { spell_effect(Thunder,(void(*)(void))0x08015699); }
+void storm(void) { spell_effect(Thunder,(void(*)(void))0x08013b01); }
+
 // Show the Style gauge Leon describes while the lesson owns input.
 int action_hud(void) {
     return active() || (battle && (word(battle,BattleFlags+4)&8) &&
@@ -193,7 +223,7 @@ void control(void) {
         s->cast=18;
     }
     if(s->cast && !(word(b,BattleFlags)&Airborne) && !(flags&0x200) &&
-       (state==1 || (state==16 && frame>=9))) {
+       (state==1 || (state==16 && frame>impact_frame(w[SoraSwing])))) {
         ((void(*)(void))0x0801d289)();
         u8 *target=*(u8**)(b+BattleTarget);
         if(target) {
@@ -202,6 +232,11 @@ void control(void) {
         }
         word(b,BattleFlags)&=~0x40000008;
         cast(w,s,flags);
+        if(target && s->spell==Fire) {
+            // Fire aims 200 pixels past its origin. End at the locked target.
+            word(p,OriginX)=word(target,ActorX)+((flags&4)?51200:-51200);
+            word(p,OriginY)=word(target,ActorY);
+        }
         return;
     }
     if((held&(B|R))==(B|R)) return;
@@ -238,6 +273,8 @@ void control(void) {
     if (state==16) {
         int delay=next_swing(w,word(b,BattleFlags));
         if (s->drive && w[SoraMove]!=Heavy && delay==14) delay=10;
+        // Tap Heavy on a landed light cut to skip its remaining recovery.
+        if((tap&R) && (w[SoraMove]==Light || w[SoraCombo]<2) && connected(w)) delay=frame;
         held=combo_input(s,delay-frame,held,tap);
     }
     if (!(held & (A|R))) return;
@@ -291,7 +328,7 @@ int player(u8 *work) {
     // Keep the two middle aerial cuts level. A finisher or cancel releases gravity.
     if(s->air>=2 && s->air<5 && word(work,SoraState)==16 && (word(b,BattleFlags)&Airborne))
         word(work,SoraVelocity)=0;
-    int contact=work[SoraSwing]==2?12:7;
+    int contact=impact_frame(work[SoraSwing])-1;
     if (word(work,SoraState)==16 && previous==contact && half(work,SoraFrame)==contact+1 &&
         (half(work,SoraHitFlags)&2)) {
         if(s->drive && (word(b,BattleFlags)&Airborne)) s->dashed=0;

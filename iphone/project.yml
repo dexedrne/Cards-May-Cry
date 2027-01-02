@@ -14,6 +14,8 @@ targets:
       - Engine.c
       - path: UpgradeBuild38.bps
         buildPhase: resources
+      - path: Upgrade09.bps
+        buildPhase: resources
       - path: Upgrade08.bps
         buildPhase: resources
       - path: Upgrade07.bps
@@ -61,7 +63,7 @@ targets:
       properties:
         CFBundleDisplayName: Cards May Cry
         CFBundleShortVersionString: "2.0.0"
-        CFBundleVersion: "40"
+        CFBundleVersion: "41"
         GCSupportsControllerUserInteraction: true
         GCSupportedGameControllers:
           - ProfileName: ExtendedGamepad

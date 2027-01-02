@@ -64,7 +64,7 @@ function lessons(rom) {
     cursor+=text.length;
   }
   message(72,["Leave your deck behind.","A strikes. B jumps.","L rolls. R hits hard."]);
-  message(116,["A strikes. R hits hard.","B + R casts Fire.","Tilt up for Thunder,","down for Blizzard.","Cast from the ground.","Drive powers up spells."]);
+  message(116,["A strikes. R hits hard.","B + R casts Fire.","Tilt up for Thunder,","down for Blizzard.","Cast after a sword hit","for a stronger spell."]);
   message(117,["Up + R launches me.","Chain A in the air.","Down + R slams me down.","Want to stay up there?","Tap B as your hit lands","to jump again."]);
   message(118,["L rolls past a swing.","Press R during the roll","to counter and heal.","In the air, L dashes.","Use it to stay close."]);
   message(119,["That letter is Style.","Hits earn 2. Mix for 3.","Getting hit costs 5.","Each bar is 4 points.","D, C, B, A, S, SS, SSS.","Two bars put you at B."]);
@@ -98,6 +98,16 @@ async function assemble(source) {
     target.writeUInt16LE(0x4b00,offset); // ldr r3, [pc]
     target.writeUInt16LE(0x4718,offset+2); // bx r3
     target.writeUInt32LE(address|1,offset+4);
+  }
+  // Player spell starters. Leave the separate FireAtPlayer callback intact.
+  for(const [name,offset,original] of [
+    ["flame",0x12f68,0x08012c09], ["frost",0x13414,0x08013071],
+    ["bolt",0x158e0,0x08015699], ["storm",0x13d58,0x08013b01]
+  ]) {
+    const address=symbols[name];
+    if(source.readUInt32LE(offset)!==original || !(address>=0x09ff0000 && address<0x09ff0000+code.length))
+      throw Error("Unexpected effect callback "+name);
+    target.writeUInt32LE(address|1,offset);
   }
   const task=0x1edae40;
   if (source.readUInt32LE(task+8)!==0x801e855 || source.readUInt32LE(task+20)!==0x1ac)
@@ -167,7 +177,7 @@ async function main(file) {
   fs.mkdirSync(dir,{recursive:true});
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.bps"),patch);
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.html"),html);
-  for(const id of ["Preview04","Preview05","Preview06","Preview07","Preview08","Build38"]) {
+  for(const id of ["Preview04","Preview05","Preview06","Preview07","Preview08","Preview09","Build38"]) {
     const previous=require("./apply.js")(source,fs.readFileSync(path.join(__dirname,"fixtures/"+id+".bps")));
     fs.writeFileSync(path.join(dir,"Upgrade"+id.replace("Preview","")+".bps"),encode(previous,target));
   }

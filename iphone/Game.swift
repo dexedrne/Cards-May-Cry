@@ -253,7 +253,7 @@ final class Game: NSObject, ObservableObject {
                 noticeFrames = 45
             } else if after.spell != 0 && before.spell != after.spell {
                 let direction: UInt16 = after.spell == 8 ? 16 : after.spell == 7 ? 32 : 0
-                notice = Input.spell(direction, powered: after.powered).uppercased()
+                notice = Input.spell(direction, tier: after.tier).uppercased()
                 noticeFrames = 34
             } else if keys & 3072 == 3072 && previousKeys & 3072 != 3072 {
                 let cure = keys & 32 != 0
@@ -268,7 +268,7 @@ final class Game: NSObject, ObservableObject {
                 noticeFrames = 40
             } else if keys & Input.magic == Input.magic && previousKeys & Input.magic != Input.magic {
                 if before.airborne { notice = "Land to cast" }
-                else if after.magicPending { notice = Input.spell(keys, powered: after.drive > 0) + " queued" }
+                else if after.magicPending { notice = Input.spell(keys, tier: after.tier) + " queued" }
                 else { notice = before.cooldown > 0 ? "Magic recharging" : "Cannot cast yet" }
                 noticeFrames = 18
             }

@@ -164,6 +164,7 @@ struct Console: View {
                         Text("A attacks · B jumps · L rolls or dashes · R hits hard").font(.headline)
                         Text("Tap Magic for Fire. Hold up for Thunder or down for Blizzard. Cast on the ground. With a controller, press Jump + Heavy together.")
                         Text("Hold A for five aerial swings. Press Up + R at close range for a rising hit or Down + R in the air to dive.")
+                        Text("Tap Heavy as a light slash connects to skip recovery. Cast during MAGIC + to upgrade your spell. In Drive, that gives you Firaga, Blizzaga or Thundaga.")
                         Text("Style is your combo rank. Hits earn 2 points, or 3 when you switch attacks. Taking damage costs 5. Every 4 points raises your rank from D to C, B, A, S, SS and SSS.")
                         Text("At B (8 points), spend 8 on Cure or all your points on Drive. Drive boosts attacks and blocks Cure. Each +25 CP at level up adds 0.2 seconds to Drive, up to 3 extra seconds.")
                         Text("To continue a save, choose Load and your file with A. With a save present, hold A or Start on New Game to begin again.")
@@ -236,7 +237,7 @@ struct Console: View {
             if battle.cure != CureField {
                 let healing = battle.cure == CureUsed
                 let color: Color = healing ? .mint : battle.drive > 0 ? gold : .white
-                let status = game.notice.isEmpty && battle.air > 0 ? "AIR  \(battle.air) / 5" : game.notice
+                let status = battle.link ? "MAGIC +" : game.notice.isEmpty && battle.air > 0 ? "AIR  \(battle.air) / 5" : game.notice
                 ZStack(alignment: .top) {
                     if healing || battle.drive > 0 {
                         Rectangle().strokeBorder(color, lineWidth: 2)

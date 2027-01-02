@@ -25,6 +25,7 @@ cmp "$app/Faceplate.jpg" ../../art/Faceplate.jpg
 cmp "$app/Logo.png" ../../art/Logo.png
 cmp "$app/Action.bps" ../Action.bps
 cmp "$app/UpgradeBuild38.bps" ../UpgradeBuild38.bps
+cmp "$app/Upgrade09.bps" ../Upgrade09.bps
 cmp "$app/Upgrade08.bps" ../Upgrade08.bps
 cmp "$app/Upgrade07.bps" ../Upgrade07.bps
 cmp "$app/Upgrade06.bps" ../Upgrade06.bps

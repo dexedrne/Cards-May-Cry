@@ -61,7 +61,7 @@ final class PadView: UIView {
 
     func update(_ status: CMCBattle, newGame: Bool) {
         guard battle.roll != status.roll || battle.cure != status.cure || battle.points != status.points ||
-              battle.cooldown != status.cooldown || battle.airborne != status.airborne || battle.hp != status.hp || battle.maxHP != status.maxHP ||
+              battle.tier != status.tier || battle.cooldown != status.cooldown || battle.airborne != status.airborne || battle.hp != status.hp || battle.maxHP != status.maxHP ||
               (battle.drive+5)/6 != (status.drive+5)/6 || self.newGame != newGame else { return }
         if battle.cure != CureField && status.cure != CureField {
             if battle.roll != RollHit && status.roll == RollHit {
@@ -292,7 +292,7 @@ final class PadView: UIView {
             if down { top = honey }
             else if key == 1024 && battle.canReverse { top = UIColor(red: 0.11, green: 0.34, blue: 0.72, alpha: 1) }
             else if healing || (key == 1024 && battle.roll == RollHit) { top = UIColor(red: 0.03, green: 0.45, blue: 0.29, alpha: 1) }
-            else if key == Input.magic && !battle.airborne && battle.cooldown == 0 { top = .systemIndigo }
+            else if key == Input.magic && !battle.airborne && battle.cooldown == 0 { top = battle.link ? .systemPurple : .systemIndigo }
             else if charged { top = UIColor(red: 0.63, green: 0.26, blue: 0.03, alpha: 1) }
             else { top = key == 256 ? red : slate }
             cap(boxTop, round: face, color: top, edge: down ? red : face ? cream : honey, down: down)
@@ -301,7 +301,7 @@ final class PadView: UIView {
             switch key {
             case Input.magic:
                 hint = battle.airborne ? "Land first" : battle.cooldown > 0 ?
-                    String(format: "%.1fs", ceil(Double(battle.cooldown)/6)/10) : Input.spell(direction, powered: battle.drive > 0)
+                    String(format: "%.1fs", ceil(Double(battle.cooldown)/6)/10) : Input.spell(direction, tier: battle.tier)
             case 3104: hint = battle.cureHint
             case 3072: hint = battle.driveHint
             case 256: hint = newGame ? "Hold to start" : "Attack"

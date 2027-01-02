@@ -65,18 +65,21 @@ CMCBattle cmc_battle(void) {
     uint32_t hp=word(actor+ActorHP);
     unsigned cp=word(ewram+0x39bb0+GameCP)&0xffff;
     CMCBattle info={CureReady,hp&0xffff,hp>>16,style[0],word(style+4)&0xffff,RollOff,false,
-                    cp,drive_bonus(cp),style[20],style[22],0,(word(ewram+b+BattleFlags)&0x8000)!=0,
+                    cp,drive_bonus(cp),style[20],style[22],0,0,(word(ewram+b+BattleFlags)&0x8000)!=0,
                     false,bufferedSpell!=0 || style[21]!=0,remaining!=0};
     if (!info.maxHP || info.hp>info.maxHP || info.points>24 || info.drive>540) return (CMCBattle){0};
     uint32_t state=word(ewram+w+SoraState);
-    if (state>=6 && state<=8) {
-        info.spell=state;
-        info.powered=ewram[w+SoraVariant]==1;
-    }
     if (state!=16 || !info.airborne || info.air>5) info.air=0;
     // The iPhone importer accepts only the standard 10–30 frame roll window.
     unsigned frame=word(ewram+w+SoraFrame)&0xffff;
-    info.contact=state==16 && frame==(ewram[w+SoraSwing]==2 ? 13u : 8u) && (word(ewram+w+SoraHitFlags)&2);
+    unsigned swing=ewram[w+SoraSwing], hits=word(ewram+w+SoraHitFlags);
+    info.contact=state==16 && frame==(unsigned)impact_frame(swing) && (hits&2);
+    info.link=!info.airborne && !info.cooldown && spell_link(state,frame,swing,hits);
+    info.tier=(info.drive!=0)+info.link;
+    if (state>=6 && state<=8) {
+        info.spell=state;
+        info.tier=ewram[w+SoraVariant];
+    }
     if (state==30 && info.hp && frame<=30 && !(word(actor+ActorFlags)&2) &&
         !(word(ewram+b+BattleFlags)&0x01800000) && !(word(ewram+b+BattleFlags+4)&0x200000))
         info.roll=frame<10 ? RollStarting : RollOpen;

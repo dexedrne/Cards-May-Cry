@@ -13,8 +13,8 @@ typedef struct {
     unsigned hp, maxHP, points, drive;
     enum CMCRoll roll;
     bool contact;
-    unsigned cp, bonusFrames, air, cooldown, spell;
-    bool airborne, powered, magicPending, commandPending;
+    unsigned cp, bonusFrames, air, cooldown, spell, tier;
+    bool airborne, link, magicPending, commandPending;
 } CMCBattle;
 CMCBattle cmc_battle(void);
 void cmc_clear_commands(void);
