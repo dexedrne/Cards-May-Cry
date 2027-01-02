@@ -8,26 +8,36 @@ static void put(uint8_t *ptr, uint32_t value) {
 }
 
 static void test_portraits(void) {
-    static uint8_t rom[33554432];
+    static uint8_t rom[33554432], sprites[1024], videoRam[0x18000], colors[1024];
     rom[0xb20d6d]=rom[0xb213ee]=0xaa;
     cmc_prepare_portraits(rom,sizeof rom);
     assert(rom[0xb20d6d]==0xaa && rom[0xb213ee]==0xaa);
-    const unsigned tiles[]={9,27,44};
+    assert(!cmc_portrait().expression);
+    oam=sprites; vram=videoRam; palette=colors;
+    const unsigned tiles[]={0,18,35};
     for(unsigned i=0;i<3;i++){
-        const uint8_t *key=rom + 0xb20d6e + tiles[i]*32;
-        for(unsigned bit=0;bit<16;bit++){
-            unsigned shade=(key[bit/2]>>(bit%2*4))&15;
-            assert(shade==0 || shade==15);
-            memset(pixels[9+bit/8][9+bit%8],shade ? 164 : 0,3);
-        }
+        const uint8_t *face=rom + 0xb20d6e + tiles[i]*32;
+        for(unsigned j=4;j<16*32;j++) assert(face[j]==0);
+        unsigned tile=425+i*18;
+        memcpy(videoRam+0x10000+tile*32,face,4);
+        put(sprites+1016,0x800100f9);
+        put(sprites+1020,0xf000|tile);
+        put(colors+0x3e2,0x3954);
+        memset(pixels,255,sizeof pixels);
         assert(cmc_portrait().expression==i+1 && cmc_portrait().opacity==1);
-        pixels[9][9][0]=128;
-        assert(cmc_portrait().expression==i+1 && cmc_portrait().opacity==1);
-        pixels[9][10][0]=0;
+        put(colors+0x3e2,0x4210);
+        assert(cmc_portrait().opacity>0.48 && cmc_portrait().opacity<0.49);
+        put(colors+0x3e2,0x7fff);
+        assert(!cmc_portrait().expression);
+        put(colors+0x3e2,0x0c21);
+        put(sprites+1016,0x800102f9);
         assert(!cmc_portrait().expression);
     }
-    memset(pixels,0,sizeof pixels);
+    put(sprites+1016,0x800100f9);
+    put(sprites+1020,1023);
     assert(!cmc_portrait().expression);
+    oam=vram=palette=NULL;
+    memset(pixels,0,sizeof pixels);
 }
 
 int main(void) {
@@ -56,6 +66,12 @@ int main(void) {
     assert(!title_input(0));
     for (int i=0;i<35;i++) assert(!title_input(256));
     assert(title_input(256)==256);
+    for(int option=2;option<=5;option++) {
+        title_input(0);
+        put(external+0x34ec2,option);
+        assert(cmc_new_game()==(option>=4));
+        assert(title_input(256)==(option>=4 ? 0 : 256));
+    }
 
     put(internal+0x7488,0x09eceb40);
     assert(cmc_battle().cure==CureField);

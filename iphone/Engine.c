@@ -5,7 +5,7 @@
 #include <string.h>
 
 static bool running;
-static const uint8_t *iwram, *ewram;
+static const uint8_t *iwram, *ewram, *oam, *vram, *palette;
 
 // B8CE mode manager, MapFldMain and BtlWork.paused. Both fighters use the
 // same callbacks. Menus can run inside a field or a paused battle.
@@ -34,8 +34,10 @@ bool cmc_movement(void) {
 static bool hasLoad;
 static unsigned confirm;
 bool cmc_new_game(void) {
-    return hasLoad && running && iwram && ewram && word(iwram+0x7488)==0x09ef4e50 &&
-        word(ewram+0x34e98)==8 && !(word(ewram+0x34ec2)&0xffff);
+    if (!hasLoad || !running || !iwram || !ewram || word(iwram+0x7488)!=0x09ef4e50 ||
+        word(ewram+0x34e98)!=8) return false;
+    unsigned option=word(ewram+0x34ec2)&0xffff;
+    return option==0 || option==4 || option==5;
 }
 static uint16_t title_input(uint16_t mask) {
     if (!iwram || !ewram || word(iwram+0x7488)!=0x09ef4e50) {
@@ -198,12 +200,15 @@ static int16_t limit(int v) {
 static bool environment(unsigned cmd,void *p) {
     if(cmd==RETRO_ENVIRONMENT_SET_MEMORY_MAPS && p) {
         const struct retro_memory_map *map=p;
-        iwram=ewram=NULL;
+        iwram=ewram=oam=vram=palette=NULL;
         for(unsigned i=0;i<map->num_descriptors;i++) {
             const struct retro_memory_descriptor *d=&map->descriptors[i];
             if(!d->ptr || d->offset) continue;
             if(d->start==0x03000000 && d->len>=0x8000) iwram=d->ptr;
             if(d->start==0x02000000 && d->len>=0x40000) ewram=d->ptr;
+            if(d->start==0x05000000 && d->len>=0x400) palette=d->ptr;
+            if(d->start==0x06000000 && d->len>=0x18000) vram=d->ptr;
+            if(d->start==0x07000000 && d->len>=0x400) oam=d->ptr;
         }
         return true;
     }
@@ -280,33 +285,31 @@ unsigned cmc_title(void) {
             if (!memcmp(pixels[y][x],key,3)) pixels[y][x][3]=0;
     return (key[0]<<8) | key[2];
 }
-// Keep the game's own portrait animation and timing. An 8x2 white/clear
-// pattern inside each face survives the single-color damage flash.
-static const uint16_t portraitKeys[] = {0x5da6,0x79a6,0xd9a6};
+// The 32x32 face starts at (1,-7). Tag its first offscreen row so
+// hit flashes, spells and backgrounds cannot change the expression.
 void cmc_prepare_portraits(uint8_t *rom, size_t length) {
     if (!rom || length!=33554432) return;
-    // Verified Roxas HP tiles only. Tile 9 starts at screen (9,9).
     const int start[]={0,18,35};
     uint8_t *tiles=rom+0xb20d6e;
     memset(tiles,0,52*32);
-    for (unsigned i=0;i<3;i++) {
-        uint8_t *key=tiles+(start[i]+9)*32;
-        for (unsigned bit=0;bit<16;bit++)
-            if (portraitKeys[i] & (1u<<bit)) key[bit/2]|=15u<<(4*(bit%2));
-    }
+    for (unsigned i=0;i<3;i++)
+        memcpy(tiles+start[i]*32,(uint8_t[]){'C','M','C',i+1},4);
 }
 CMCPortrait cmc_portrait(void) {
-    const uint8_t *ink=pixels[9][10];
-    unsigned key=0, base=255;
-    // Effects sometimes show through individual transparent pixels.
-    // The darkest one follows the HUD's fade to white after defeat.
-    for (unsigned bit=0;bit<16;bit++) {
-        const uint8_t *p=pixels[9+bit/8][9+bit%8];
-        if (!memcmp(p,ink,3)) key|=1u<<bit;
-        else if (p[0]<base) base=p[0];
+    if (!oam || !vram || !palette) return (CMCPortrait){0};
+    for (unsigned i=0;i<0x400;i+=8) {
+        // Regular 4bpp square sprite, no flips, at the HUD anchor.
+        if (word(oam+i)!=0x800100f9) continue;
+        unsigned attr=word(oam+i+4)&0xffff;
+        const uint8_t *tag=vram+0x10000+(attr&1023)*32;
+        if (memcmp(tag,"CMC",3) || tag[3]<1 || tag[3]>3) continue;
+        // During the white fade after defeat the dark outline turns gray.
+        const uint8_t *bank=palette+0x200+(attr>>12)*32;
+        unsigned shade=word(bank+2)&0x7fff, red=shade&31;
+        if (shade==0x7fff) break;
+        double opacity=shade==red*0x421 ? 1-red/31.0 : 1;
+        return (CMCPortrait){tag[3],opacity};
     }
-    for (unsigned i=0;i<3;i++)
-        if (key==portraitKeys[i] && base<ink[0]) return (CMCPortrait){i+1,1-base/255.0};
     return (CMCPortrait){0};
 }
 uint8_t *cmc_pixels(void) {return &pixels[0][0][0];}
@@ -339,7 +342,7 @@ void cmc_close(void) {
     if(running) {retro_unload_game();retro_deinit();running=false;}
     count=nextVoice=left=0;
     swingStart=false;
-    iwram=ewram=NULL;
+    iwram=ewram=oam=vram=palette=NULL;
     cmc_clear_commands();
     hasLoad=false;
     confirm=0;

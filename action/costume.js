@@ -680,6 +680,7 @@ function convert(source,sprites,portrait) {
   const pick=art(path.join(__dirname,"../art/Dialogue.png"),1024,1536,portraitColors);
   portraits(source,target,pick);
   hud(source,target);
+  routeLabels(source,target);
   frozen(source,target);
   require("./title.js")(target,portrait);
   assert.equal(fieldPoses,75);
@@ -687,6 +688,53 @@ function convert(source,sprites,portrait) {
   assert.equal(changed,561);
   console.error(changed,"visible poses across",total,"animation frames");
   return target;
+}
+
+// US save and load panels store the route label as three background tiles.
+// Both slots share the same graphic. No change to file data or the Riku row.
+function routeLabels(source,target) {
+  const small=[
+    "1110 0110 1001 0110 0111",
+    "1001 1001 1001 1001 1000",
+    "1110 1001 0110 1111 0110",
+    "1010 1001 1001 1001 0001",
+    "1001 0110 1001 1001 1110"
+  ];
+  const save=0x195a424,load=0x1968024;
+  assert(source.subarray(save,save+96).equals(source.subarray(load,load+96)));
+  for(const offset of [save,load]) {
+    for(const [y,row] of small.entries()) {
+      assert.equal(row.length,24);
+      for(let x=0;x<24;x++)
+        put(target,2*offset+(x>>3)*64+(y+2)*8+(x&7),row[x]==="1"?5:y<2?8:11);
+    }
+  }
+
+  // The unlocked title has separate idle and selected sprites. Only the
+  // final 40 pixels are private to this route (sprites_title.yaml, frame 4).
+  const large=[
+    "     111110 011110 110011 011110 011111 ",
+    "11   110011 110011 110011 110011 110000 ",
+    "11   110011 110011 011110 110011 110000 ",
+    "     111110 110011 001100 111111 011110 ",
+    "     111100 110011 001100 111111 000011 ",
+    "11   110110 110011 011110 110011 000011 ",
+    "11   110011 110011 110011 110011 000011 ",
+    "     110011 011110 110011 110011 111110 "
+  ];
+  for(const [start,size,ink] of [[0x1772040,0xb20,9],[0x1773d68,0x1600,1]]) {
+    const {frames,at}=records(source,start,6,1);
+    const maps=frames.map(ps=>frameMap(ps,at,at+size));
+    const other=new Set(maps.flatMap((map,i)=>i===4?[]:[...map.values()].flat()));
+    for(const [y,row] of large.entries()) {
+      assert.equal(row.length,40);
+      for(let x=0;x<40;x++) {
+        const [id]=maps[4].get((256+y)*1024+512+80+x);
+        assert(!other.has(id));
+        put(target,id,row[x]==="1"?ink:0);
+      }
+    }
+  }
 }
 
 // US event and card-message scripts contain aligned pointers to UTF-16.

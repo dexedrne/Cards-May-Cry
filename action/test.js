@@ -51,6 +51,18 @@ async function test(file) {
   const roxas=apply(patched,fs.readFileSync(__dirname+"/../iphone/Roxas.bps"));
   assert.equal(require("node:crypto").createHash("sha256").update(roxas).digest("hex"),
     fs.readFileSync(__dirname+"/../iphone/roxas.sha256","utf8").trim());
+  // Both US panels have the same route text, followed by separate Riku tiles.
+  for(const at of [0x195a424,0x1968024]) {
+    assert(!roxas.subarray(at,at+96).equals(patched.subarray(at,at+96)));
+    assert(roxas.subarray(at,at+96).equals(roxas.subarray(0x195a424,0x195a484)));
+    assert(roxas.subarray(at+128,at+224).equals(patched.subarray(at+128,at+224)));
+  }
+  // The two title layers must draw the same mask starting at screen x=80.
+  for(let x=0;x<40;x++) for(let y=0;y<8;y++) {
+    const offset=(x>>3)*32+y*4+((x&7)>>1);
+    const ink=at=>(roxas[at+offset]>>(4*(x&1)))&15;
+    assert.equal(ink(0x1772992+(x>=32?128:0)),9*ink(0x177505a+(x>=16?128:0)));
+  }
   const afterLeon=0xfc6584;
   function speakerText(rom) {
     const pos=rom.readUInt32LE(afterLeon)-0x08000000;

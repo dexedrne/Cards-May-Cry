@@ -1,6 +1,6 @@
 # Cards May Cry
 
-**Action Preview 13 · iPhone build 49** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-49/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-49/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-49)
+**Action Preview 13 · iPhone build 50** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-50/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-50/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-50)
 
 Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat. Launch an enemy, chase it through the air and finish with lightning. In regular fights and solo duels you can attack, dodge and cast directly, without drawing or reloading cards.
 
@@ -8,7 +8,7 @@ Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat
 
 [Play](#play) · [Controls](#controls) · [Combos](#try-a-spell-combo) · [Style, Cure and Drive](#style-and-drive) · [Build from source](#build-from-source) · [Classic card editor](CLASSIC.md)
 
-**Build 49** · [Roxas’s HP portrait](#hp-portraits) has three new expressions on GBA and iPhone. If you already have the standard Preview 13 game on GBA, apply the updated Roxas.bps to that file.
+**Build 50** · [Roxas’s HP portrait](#hp-portraits) stays visible through bright attack effects on iPhone. The save and load panels and the unlocked New Game menu now say **ROXAS** when you play as him. For GBA, apply the new Roxas.bps to a standard Preview 13 game without a costume.
 
 **New in Preview 13** · Sword hits recharge Magic. Try Fire → Attack → Thunder. As your blade comes down, hold ↑ and tap Magic. Land the hit to cast Thundara. Miss and you keep swinging.
 
@@ -18,8 +18,8 @@ You need your own clean US GBA copy of *Chain of Memories* (32 MiB, game code **
 
 ### GBA and desktop
 
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-49/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
-2. Choose **Save local game**. Open **Cards-May-Cry-Action-13.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-49/Cards-May-Cry-Action.bps) to the clean game instead.
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-50/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
+2. Choose **Save local game**. Open **Cards-May-Cry-Action-13.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-50/Cards-May-Cry-Action.bps) to the clean game instead.
 3. **For Roxas**, apply **Roxas.bps** from the ZIP to the **standard Preview 13 output** from step 2. Keep the original, both patched games and your saves separate. When updating from an older preview, start again with the clean game.
 
 ### iPhone
@@ -162,6 +162,8 @@ To rebuild the costume with Node and ImageMagick, run `node action/costume.js Ac
 </details>
 
 ## Test coverage
+
+A final-battle replay with the iPhone mGBA core checked 5,202 frames with a visible HP sprite. Build 49 missed three frames during a damage flash. Build 50 detected all of them and matched the other expression changes. The replay included pause, resume and the fade after defeat. A separate check opened both load slots and the save prompt. Testing the two New Game choices used a temporary unlock flag in emulator memory.
 
 In Preview 13, an automated mGBA replay took Roxas into the final battle. After Fire, the next strike triggered Fira, Blizzara or Thundara according to the direction at the tap. Turning away canceled all three on a miss. The offline patcher in Chromium produced the same standard game and BPS as the command-line build.
 
