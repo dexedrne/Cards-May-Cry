@@ -45,7 +45,7 @@ A hit restores up to 1/16 of maximum HP without spending Style. A miss gives no 
 
 In landscape the game fills the largest centered 3:2 rectangle. Translucent controls overlay the sides and Pause sits between Select and Start. Buttons turn gold while held. The buttons sit in level pairs. A bright arc shows your direction.
 
-- With iOS Rotation Lock off, turn the phone and hold it briefly. **Follow device rotation** corrects the game and controls when iOS leaves the window facing the wrong way. System notifications follow iOS. For manual flips, turn this setting off in **Pause**.
+- **Match iOS orientation** follows the window as you turn the phone. For a manual 180° flip, turn this setting off in **Pause**. Portrait and landscape remember separate flips.
 - In landscape the left thumb controls movement. **Auto** shows four arrows on the title screen, in menus, during Room Synthesis and when battle is paused. Tap an arrow or slide between arrows. The gold arrow shows the active direction.
 - Exploring and fighting use the eight-way stick. Tap the rim for an immediate direction or start on the crown and drag. The stick follows longer drags so a short movement back changes direction. Lift and press again when the control changes.
 - Open **Pause** to keep the **D-pad** or **Stick** in every scene. Choose **Auto** to switch again. This setting affects touch only and survives restarts.

@@ -197,7 +197,9 @@ for size in [portrait, wide, CGSize(width: 390, height: 844), CGSize(width: 844,
     let hinge = CGRect(x: 0, y: size.height/2 - 28, width: size.width, height: 40)
     for flipPortrait in [false,true] {
         for flipLandscape in [false,true] {
-            let turn = ConsoleTurn(size: size, portrait: flipPortrait, landscape: flipLandscape)
+            let system = ConsoleTurn(size: size, portrait: flipPortrait, landscape: flipLandscape, followDevice: true)
+            precondition(system == .none && system.local(hinge, in: size) == hinge)
+            let turn = ConsoleTurn(size: size, portrait: flipPortrait, landscape: flipLandscape, followDevice: false)
             precondition(turn.rawValue == ((landscape ? flipLandscape : flipPortrait) ? 180 : 0))
             let band = turn.local(hinge, in: size)
             precondition(turn.local(band,in:size) == hinge)
@@ -257,7 +259,7 @@ for (left, right) in [(61,0), (0,61), (17,38), (0,0), (44,44)] {
     precondition(width == glass.width - 2 * CGFloat(max(left, right)))
     for controller in [true, false] {
         let layout = PlayLayout(size: glass.size, division: nil, flex: true, gamepad: controller, controlsWidth: width)
-        for turn in [ConsoleTurn.none, .half] {
+        for turn in ConsoleTurn.allCases {
             let view = turn.local(layout.screen, in: glass.size).offsetBy(dx: glass.minX, dy: 0)
             let pad = turn.local(layout.controls, in: glass.size).offsetBy(dx: glass.minX, dy: 0)
             precondition(abs(view.midX - glass.midX) < 0.001 && glass.contains(view))
@@ -270,21 +272,3 @@ for step in 0...TitleFloat.period {
     precondition(pose.midX == 520 && pose.minY >= 76 && pose.maxY <= 1524)
     precondition(pose.width * 1484 == pose.height * 1060)
 }
-
-for window in ConsoleTurn.allCases {
-    for device in ConsoleTurn.allCases {
-        let turn = ConsoleTurn.correction(device: device, window: window)
-        let inverse = ConsoleTurn.correction(device: window, window: device)
-        precondition((window.rawValue + turn.rawValue) % 360 == device.rawValue)
-        let physical = window.localSize(portrait)
-        let size = turn.localSize(physical)
-        precondition(size == device.localSize(portrait))
-        let band = CGRect(x: 14, y: 37, width: 190, height: 28)
-        precondition(inverse.local(turn.local(band, in: physical), in: size) == band)
-        let layout = PlayLayout(size: size, division: nil, flex: true)
-        precondition(layout.split == (size.height > size.width))
-        precondition(layout.sidePads == (size.width > size.height))
-    }
-}
-precondition(ConsoleTurn.clockwise.local(CGRect(x: 0,y: 0,width: 40,height: 60), in: portrait)
-             == CGRect(x: 0,y: 629,width: 60,height: 40))

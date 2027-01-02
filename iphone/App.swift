@@ -19,17 +19,15 @@ struct Console: View {
     @AppStorage("forceFlex") private var flex = false
     @AppStorage("steering") private var steering = Steering.auto
     @AppStorage("followDevice") private var followDevice = true
-    @State private var correction = ConsoleTurn.none
-    @State private var rotationCheck: Task<Void, Never>?
     @AppStorage("flipPortrait") private var flipPortrait = false
     @AppStorage("flipLandscape") private var flipLandscape = false
     private let gold = Color(red: 1, green: 0.82, blue: 0.58)
 
     var body: some View {
         GeometryReader { proxy in
-            let turn = followDevice ? correction : ConsoleTurn(size: proxy.size, portrait: flipPortrait, landscape: flipLandscape)
-            let size = turn.localSize(proxy.size)
-            let band = division(proxy).map { turn.local($0, in: proxy.size) }
+            let size = proxy.size
+            let turn = ConsoleTurn(size: size, portrait: flipPortrait, landscape: flipLandscape, followDevice: followDevice)
+            let band = division(proxy).map { turn.local($0, in: size) }
             let rotation = Angle.degrees(Double(turn.rawValue))
             ZStack {
                 if !game.ready || game.paused {
@@ -37,7 +35,7 @@ struct Console: View {
                     menu(wide: size.width > size.height, canFlex: PlayLayout.canFlex(size, division: band))
                         .frame(width: size.width, height: size.height)
                         .rotationEffect(rotation)
-                } else if size.width > size.height && proxy.size.width > proxy.size.height {
+                } else if size.width > size.height {
                     GeometryReader { canvas in
                         let width = PlayLayout.centeredWidth(safe: proxy.frame(in: .global),
                                                             canvas: canvas.frame(in: .global))
@@ -54,10 +52,9 @@ struct Console: View {
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
-            .onChange(of: proxy.size) { _ in checkRotation() }
             .background {
                 GeometryReader { full in
-                    let plate = turn.localSize(full.size)
+                    let plate = full.size
                     Faceplate().frame(width: plate.width, height: plate.height)
                         .rotationEffect(.degrees(Double(turn.rawValue)))
                         .position(x: full.size.width/2, y: full.size.height/2)
@@ -66,25 +63,9 @@ struct Console: View {
         }
         .preferredColorScheme(.dark)
         .tint(gold)
-        .onAppear {
-            UIDevice.current.beginGeneratingDeviceOrientationNotifications()
-            checkRotation()
-            cmc_skip_scenes(skipScenes)
-            game.restore()
-        }
-        .onDisappear {
-            rotationCheck?.cancel()
-            UIDevice.current.endGeneratingDeviceOrientationNotifications()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
-            checkRotation()
-        }
-        .onChange(of: followDevice) { _ in checkRotation() }
+        .onAppear { cmc_skip_scenes(skipScenes); game.restore() }
         .onChange(of: skipScenes) { cmc_skip_scenes($0) }
-        .onChange(of: phase) {
-            if $0 == .active { checkRotation() }
-            else { rotationCheck?.cancel(); game.pause() }
-        }
+        .onChange(of: phase) { if $0 != .active { game.pause() } }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             do { game.open(try result.get()) }
             catch { game.message = error.localizedDescription }
@@ -130,7 +111,7 @@ struct Console: View {
                     Text("Stick").tag(Steering.stick)
                 }.pickerStyle(.segmented)
                 Text("Auto uses arrows for menus and the stick for exploring and fighting.").font(.callout)
-                Toggle("Follow device rotation", isOn: $followDevice).tint(.blue)
+                Toggle("Match iOS orientation", isOn: $followDevice).tint(.blue)
                 if !followDevice {
                     Toggle(wide ? "Flip landscape 180°" : "Flip portrait 180°",
                            isOn: wide ? $flipLandscape : $flipPortrait).tint(.blue)
@@ -152,38 +133,6 @@ struct Console: View {
                 Text("Use in-game save points. Back up CardsMayCry.srm in Files before deleting the app.").foregroundColor(gold)
                 Link("mGBA core · MPL 2.0 · source", destination: URL(string: "https://github.com/mgba-emu/mgba/tree/d93e4449b8b2ed334e70bd1eb629d3a4484851cb")!)
             }.frame(maxWidth: 480, alignment: .leading).padding(28).frame(maxWidth: .infinity)
-        }
-    }
-
-    // Let UIKit finish its own turn first. Ignore flat and unknown readings.
-    private func checkRotation() {
-        rotationCheck?.cancel()
-        guard followDevice else { correction = .none; return }
-        rotationCheck = Task { @MainActor in
-            do { try await Task.sleep(nanoseconds: 400_000_000) } catch { return }
-            guard let scene = UIApplication.shared.connectedScenes
-                .compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive })
-            else { return }
-            let device: ConsoleTurn
-            switch UIDevice.current.orientation {
-            case .portrait: device = .none
-            case .portraitUpsideDown: device = .half
-            case .landscapeLeft: device = .clockwise
-            case .landscapeRight: device = .counterclockwise
-            default: return
-            }
-            let orientation: UIInterfaceOrientation
-            if #available(iOS 26, *) { orientation = scene.effectiveGeometry.interfaceOrientation }
-            else { orientation = scene.interfaceOrientation }
-            let window: ConsoleTurn
-            switch orientation {
-            case .portrait: window = .none
-            case .portraitUpsideDown: window = .half
-            case .landscapeRight: window = .clockwise
-            case .landscapeLeft: window = .counterclockwise
-            default: return
-            }
-            correction = .correction(device: device, window: window)
         }
     }
 
