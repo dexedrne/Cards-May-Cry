@@ -1,6 +1,6 @@
 # Cards May Cry
 
-**Action Preview 14 · iPhone build 55** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-55/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-55/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-55)
+**Action Preview 14 · iPhone build 56** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-56/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-56/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-56)
 
 Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat. Launch an enemy, chase it through the air and finish with lightning. In regular fights and solo duels you can attack, dodge and cast directly, without drawing or reloading cards.
 
@@ -8,7 +8,7 @@ Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat
 
 [Play](#play) · [Controls](#controls) · [Combos](#try-a-spell-combo) · [Style, Cure and Drive](#style-and-drive) · [Build from source](#build-from-source) · [Classic card editor](CLASSIC.md)
 
-**Build 55** · Roxas has shorter, softer hair in [all three HP portraits](#hp-portraits). His sleeves stay connected as he [runs and jumps](#field-movement). The updated Roxas patch goes on top of the same standard Action Preview 14 game.
+**Build 56** · Roxas has a new battle profile. His hair stays inside the sprite tiles as he rolls and turns, and the Keyblade catches the light on short swings. [Watch the final battle in mGBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-56/Roxas-Combat.mp4) (10 seconds, silent, boss spoilers). The updated Roxas patch goes on top of the same standard Action Preview 14 game.
 
 **New in Preview 14** · Cast Fire and tap Roll twice while the fireball travels. When the spell ends, you’ll roll through the enemy and swing back. Land the counter to restore HP and recharge Magic.
 
@@ -22,8 +22,8 @@ You need your own clean US GBA copy of *Chain of Memories* (32 MiB, game code **
 
 ### GBA and desktop
 
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-55/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
-2. Choose **Save local game**. Open **Cards-May-Cry-Action-14.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-55/Cards-May-Cry-Action.bps) to the clean game instead.
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-56/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
+2. Choose **Save local game**. Open **Cards-May-Cry-Action-14.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-56/Cards-May-Cry-Action.bps) to the clean game instead.
 3. **For Roxas**, apply **Roxas.bps** from the ZIP to the **standard Preview 14 output** from step 2. Keep the original, both patched games and your saves separate. When updating from an older preview, start again with the clean game.
 
 ### iPhone
@@ -184,6 +184,8 @@ To rebuild the costume with Node and ImageMagick, run `node action/costume.js Ac
 </details>
 
 ## Test coverage
+
+Build 56 changed 202 battle poses. The converter checked 224 poses for clipped heads and verified the Keyblade highlights on 12 short or angled swings. Three dash afterimages reuse existing tiles. In an automated mGBA replay, position, HP, action state, swing timing, hit flags and spell state matched build 55 across 1,411 active battle frames with each HUD mode.
 
 A final-battle replay with the iPhone mGBA core checked 5,202 frames with a visible HP sprite. Build 49 missed three frames during a damage flash. Build 50 detected all of them and matched the other expression changes. The replay included pause, resume and the fade after defeat. A separate check opened both load slots and the save prompt. Testing the two New Game choices used a temporary unlock flag in emulator memory.
 

@@ -360,11 +360,39 @@ const movement={
     "......9.9.......",
     "................",
   ],
+  // Short, swept locks leave space for the eye and ear at battle scale.
+  battleProfile:[
+    ".......9..9.....",
+    "....999b99b9....",
+    "..99b888b8b99.9.",
+    ".9b88bbba888bb9.",
+    "9bbbaa988bbba9..",
+    ".9aab88bba888b9.",
+    "99b88babbaabbb99",
+    "9bbaab9bba9aa79.",
+    ".9a97b9ca97bab79",
+    ".99cc9cc9cc9aa9.",
+    "..9c1111cdd9ab9.",
+    "..9d1ef9dc9a79..",
+    "..9deefddc9ab9..",
+    ".9cdddddc9a79...",
+    "..9dddddc979....",
+    "..979ddc99......",
+    "...9ddc9........",
+    "....999.........",
+  ],
 };
 for(const [angle,rows] of Object.entries(movement)) {
   assert(rows.length===18 && rows.every(row=>/^[.1-9a-f]{16}$/.test(row)));
   movement[angle]=Array.from(rows.join(""),c=>c==="."?0:parseInt(c,16));
 }
+// Keep the crown fixed as he leans into the strike or turns away.
+const combatHeads={
+  ll:movement.battleProfile,
+  lean:movement.battleProfile.map((c,i)=>i<11*16 ? c : i%16===15 ? 0 : movement.battleProfile[i+1]),
+  bl:movement.battleProfile.slice(0,7*16).concat(movement.bl.slice(7*16))
+};
+
 // Sleeve centerlines in local sprite coordinates. The smaller hood exposes
 // gaps that the original hair covered. Paired strides use mirrored strokes.
 const sleeves={
@@ -486,16 +514,25 @@ function frozen(source,target) {
   }
 }
 
+// These foreshortened blades have broken highlights. Follow the steel
+// from a known pixel instead of treating the disconnected ends as cloth.
+const bladeSeeds={
+  ll50:{2:[-2,-6],8:[19,-1]}, ll56:{1:[35,-38]}, ll59:{4:[1,-44]},
+  ll60:{5:[1,-49]}, bb61:{2:[-3,-63]}, ll68:{12:[34,-24]},
+  ll74:{2:[-1,-15],6:[-33,-27]}, ll75:{2:[18,-33],5:[-21,-25],7:[29,-29]}
+};
+
 // A bank can turn, roll or flip before returning to its starting view.
 // l = profile, d = lunge, f = three-quarter, b = back, r = rear left.
 // u = inverted, s = face down, t = face up, q = rolling away, m = inverted back.
 const poses={
   ll07:"lrrrlll", ll08:"dddlr", ll09:"lllldld",
   bl11:"rrrrrrsuqqr", bb11:"bbbbbbbuqqb",
-  ll50:"lldulddfdlddl", ll54:"rrflr", ll55:"ldddl", ll56:"dldlrr",
-  ll57:"ldldl", ll58:"drrlldlr", ll59:"flrrr", ll60:"qqllrrbb",
+  ll50:"llduldrfdlrdl", ll54:"rlfdr", ll55:"ldddl", ll56:"drdlrr",
+  ll57:"ldrdl", ll58:"drrdrdrr", ll59:"frrrr", ll60:"qqdrrrbb",
+  fl61:"fflfrrf", ll61:"llllddl",
   ll65:"lrrddlllll", ll66:"lllrrrr", ll67:"ldusdl",
-  ll68:"lldddllddrrrdlll", ll69:"ldlllllsuuuuuttqrlddll",
+  ll68:"lldddllddrrrdlll", ll69:"ldlllllsuuuuuttqrlrdll",
   ll70:"llfdllllddllrl", ll71:"sutmrlquuudlrr", ll72:"blqurrdd",
   ll73:"brlsdrrrd", ll74:"dldddrrlrrrl", ll75:"rslrdllbrll",
   fl26:"rrrrrrrl", bl26:"r", continue:"tttttttttttt",
@@ -518,7 +555,7 @@ function convert(source,sprites,portrait) {
   resting.splice(11*16+4,3,13,13,13);
   resting.splice(12*16+4,3,9,9,9);
   resting.splice(13*16+3,3,13,13,13);
-  let total=0,changed=0,fieldPoses=0;
+  let total=0,changed=0,fieldPoses=0,battlePoses=0;
   for(const line of fs.readFileSync(path.join(__dirname,"sora.tsv"),"utf8").trim().split("\n")) {
     const [name,o,s,n,a]=line.split(/\s+/),start=Number(o),end=start+Number(s);
     const {frames,at}=records(source,start,+n,+a);
@@ -535,6 +572,7 @@ function convert(source,sprites,portrait) {
     const sprinting=name==="sor1ll02";
     const jump=name.endsWith("03");
     const field=walk || run || jump;
+    const battle=/^sor1..[5-7]\d$/.test(name);
     const offsets=sprinting ? strides : jump ? jumps[angle] : null;
     if(offsets) assert.equal(offsets.length,frames.length);
     for(const [frame,pieces] of frames.entries()) {
@@ -554,14 +592,19 @@ function convert(source,sprites,portrait) {
       const turn=turns?.[frame];
       assert(!turn || facing[turn],name+" frame "+frame+" has no view");
       const view=facing[turn] || angle;
-      const face=sprites[view] || movement[view];
+      const combatFace=battle && sprites===movement && combatHeads[view];
+      const face=combatFace || sprites[view] || movement[view];
       const head=rotateHead(name==="sora_continue" ? resting : face,turn);
       const profile=sprinting || (jump && angle==="ll" && frame!==2 && frame!==6);
-      if(field) {
-        fieldPoses++;
+      if(field || battle) {
+        if(field) fieldPoses++;
+        else battlePoses++;
         // The top hair tile can be only eight pixels wide on alternate strides.
         const mask=profile ? sprintPixels : head, width=profile ? 20 : 16;
-        const fit=[[0,0],[-1,0],[0,1],[1,0],[0,2],[-1,1],[-1,2]].find(([dx,dy])=>
+        const fit=[
+          [0,0],[-1,0],[0,1],[1,0],[0,2],[-1,1],[-1,2],
+          [0,-1],[0,-2],[2,0],[-2,0],[3,0],[4,0],[2,3],[1,4],[0,4]
+        ].find(([dx,dy])=>
           mask.every((c,i)=>!c || map.has((top+dy+Math.floor(i/width))*1024+cx+dx-8+i%width)));
         if(sprites===movement) assert(fit,name+" clipped hair in frame "+frame);
         if(fit) { cx+=fit[0]; top+=fit[1]; }
@@ -585,10 +628,23 @@ function convert(source,sprites,portrait) {
         if(Math.max(...xs)-Math.min(...xs)>=12 || Math.max(...ys)-Math.min(...ys)>=12)
           for(const p of cluster) blade.add(p);
       }
+      const seed=bladeSeeds[name.slice(4)]?.[frame];
+      if(seed) {
+        const steel=new Set([(seed[1]+256)*1024+seed[0]+512]);
+        for(const p of steel) {
+          assert([2,3,15].includes(visible.get(p)));
+          blade.add(p);
+          for(const d of [-1025,-1024,-1023,-1,1,1023,1024,1025])
+            if([2,3,15].includes(visible.get(p+d))) steel.add(p+d);
+        }
+        assert(steel.size>=16);
+      }
       // The gold guard surrounds the hilt just beyond the silver blade.
       const guard=new Set();
       for(const k of blade) for(let j=-4;j<=4;j++) for(let i=-4;i<=4;i++) {
         const q=k+j*1024+i;
+        // The trailing boot sits under the blade during the landing.
+        if(name==="sor1ll50" && frame===8 && (q>>10)>=256) continue;
         if(visible.get(q)===8 && (q>>10)-top>=8 && (q>>10)-top<34) guard.add(q);
       }
       for(const p of guard) for(const d of [-1024,1024,-1,1])
@@ -648,6 +704,11 @@ function convert(source,sprites,portrait) {
         // On the first light swing the hilt passes behind his head.
         const behind=name==="sor1ll55" && frame===0 && x>=0 && x<16 && y>=0 && y<18;
         if(!field && !behind && (blade.has(key) || gold.has(key))) continue;
+        // On narrow top tiles the original fringe can sit above the new crown.
+        if(battle && y<0 && (key>>10)>=anchor[1] && Math.abs((key&1023)-anchor[0])<=10 && c>=9 && c<=11) {
+          for(const layer of ids) writes.set(layer,0);
+          continue;
+        }
         // The overhand strike leaves an old hair outline above the crown.
         if(name==="sor1ll75" && frame===0 && y>=0 && y<=2 && x<=5 && x>=-2) {
           writes.set(id,0);
@@ -665,7 +726,10 @@ function convert(source,sprites,portrait) {
           // The gloves and blade share rows with hair. Clear only the old
           // hair silhouette and the face behind the new fringe.
           if(y<15 && c>=9 && c<=11 && ![-1024,-1,1,1024].some(d=>[2,3,7,8,12,13,15].includes(visible.get(key+d)))) {
-            writes.set(id,0);
+            // Erase the hidden copy too, except on shared dash afterimages.
+            if(battle && name!=="sor1ll65") {
+              for(const layer of ids) if([9,10,11].includes(pixel(source,layer))) writes.set(layer,0);
+            } else writes.set(id,0);
             continue;
           }
         }
@@ -706,6 +770,11 @@ function convert(source,sprites,portrait) {
     for(const [frame,pieces] of frames.entries()) if(pieces.length) {
       const map=frameMap(pieces,at,end);
       if(field) checkSleeves(map,target,name+" frame "+frame);
+      const seed=bladeSeeds[name.slice(4)]?.[frame];
+      if(seed) {
+        const ids=map.get((seed[1]+256)*1024+seed[0]+512);
+        assert.equal(ids.map(i=>pixel(target,i)).find(Boolean),ids.map(i=>pixel(source,i)).find(Boolean));
+      }
       // Cleanup in a later frame can also affect an earlier shared tile.
       const groups=components(map,i=>pixel(target,i));
       assert.equal(groups.length,components(map,i=>pixel(source,i)).length,name+" changed the number of separate pieces");
@@ -721,6 +790,7 @@ function convert(source,sprites,portrait) {
   routeLabels(source,target);
   frozen(source,target);
   require("./title.js")(target,portrait);
+  assert.equal(battlePoses,224);
   assert.equal(fieldPoses,115);
   assert.equal(total,564);
   assert.equal(changed,561);
