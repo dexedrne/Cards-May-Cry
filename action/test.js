@@ -89,7 +89,7 @@ async function test(file) {
   // US messages wrap after 155 pixels. A stray wrap can eat a page break.
   const textBank=roxas.toString("utf16le",0x1f00000,0x1f10000).split("\uffff")[0];
   assert.equal(textBank.match(/Roxas/g).length,212);
-  for(const line of textBank.split(/[\n\0]/)) {
+  function textWidth(line) {
     let width=0;
     for(const c of line) {
       const glyph=c.charCodeAt(0);
@@ -97,8 +97,49 @@ async function test(file) {
       else if(glyph===0xe000) width+=roxas.readUInt16LE(0xf7d438+2*25);
       else assert(glyph===0x4079 || glyph===0x4000);
     }
-    assert(width<=155,"Roxas dialogue overflows the message window");
+    return width;
   }
+  for(const line of textBank.split(/[\n\0]/))
+    assert(textWidth(line)<=155,"Roxas dialogue overflows the message window");
+
+  // Both character lists share the face and label in their detail panels.
+  assert(roxas.subarray(0x1612198,0x16121b8).equals(roxas.subarray(0xf683a4,0xf683c4)));
+  for(let y=0;y<26;y++) for(let x=0;x<26;x++){
+    const color=faces[0][(y+6)*32+x+3];
+    if(!color) continue;
+    const u=x+3,v=y+3,offset=(v>>3)*128+(u>>3)*32+(v&7)*4+((u&7)>>1);
+    assert.equal((roxas[0x10555ec+offset]>>(4*(u&1)))&15,color);
+  }
+  const row=(rom,at)=>rom.toString("utf16le",at,at+96).split("\0")[0];
+  const label=ptr=>row(roxas,roxas.readUInt32LE(ptr)-0x08000000);
+  for(const p of [0x157b9c,0x1591ec,0x1ede128,0x1ede2d8]) assert.equal(label(p),"Roxas");
+  for(const [i,number] of ["I","II","III","IV"].entries()) {
+    const title="Roxas' Tale "+number;
+    assert.equal(label(0x15574c+i*56),title);
+    assert.equal(label(0x1edded8+i*4),title);
+  }
+  assert.equal(label(0x1ee78e0),"Raise Roxas' HP.");
+  assert.equal(label(0x1ee78e4),"Drive +0.2s to 650 CP");
+
+  // Follow the original pointers. Merely counting strings in the new bank
+  // would miss a stale heading or a page still showing the old name.
+  let renamed=0;
+  for(let ptr=0;ptr<patched.length;ptr+=4) {
+    const start=patched.readUInt32LE(ptr)-0x08000000;
+    if(start<0x13fe50 || start>0x15b55c || patched.readUInt16LE(start-2)!==0) continue;
+    const prior=row(patched,start);
+    if(prior.includes("Sora")) {
+      renamed++;
+      assert(!label(ptr).includes("Sora"));
+      if(ptr!==0x1ee78e4) assert(label(ptr).includes("Roxas"));
+    }
+    if(roxas.readUInt32LE(ptr)===patched.readUInt32LE(ptr)) continue;
+    const text=label(ptr);
+    assert(text.length>0 && text.length<36);
+    assert(textWidth(text)<=120,"Roxas text crosses the journal binding");
+  }
+  assert.equal(renamed,99);
+
   for(const at of [0x12f68,0x13414,0x158e0,0x13d58]) {
     const callback=patched.readUInt32LE(at);
     assert((callback&1) && callback>=0x09ff0001 && callback<0x09ff8000);

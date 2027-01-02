@@ -1,6 +1,6 @@
 # Cards May Cry
 
-**Action Preview 14 · iPhone build 56** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-56/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-56/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-56)
+**Action Preview 14 · iPhone build 57** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-57/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-57/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-57)
 
 Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat. Launch an enemy, chase it through the air and finish with lightning. In regular fights and solo duels you can attack, dodge and cast directly, without drawing or reloading cards.
 
@@ -8,7 +8,7 @@ Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat
 
 [Play](#play) · [Controls](#controls) · [Combos](#try-a-spell-combo) · [Style, Cure and Drive](#style-and-drive) · [Build from source](#build-from-source) · [Classic card editor](CLASSIC.md)
 
-**Build 56** · Roxas has a new battle profile. His hair stays inside the sprite tiles as he rolls and turns, and the Keyblade catches the light on short swings. [Watch the final battle in mGBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-56/Roxas-Combat.mp4) (10 seconds, silent, boss spoilers). The updated Roxas patch goes on top of the same standard Action Preview 14 game.
+**Build 57** · Roxas has softer, swept-back hair in all three [iPhone HP portraits](#hp-portraits). Open [Jiminy’s Journal](#jiminys-journal) to read Roxas’ Tale. At level up, CP Boost shows how much time it adds to Drive and when the bonus stops.
 
 **New in Preview 14** · Cast Fire and tap Roll twice while the fireball travels. When the spell ends, you’ll roll through the enemy and swing back. Land the counter to restore HP and recharge Magic.
 
@@ -22,8 +22,8 @@ You need your own clean US GBA copy of *Chain of Memories* (32 MiB, game code **
 
 ### GBA and desktop
 
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-56/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
-2. Choose **Save local game**. Open **Cards-May-Cry-Action-14.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-56/Cards-May-Cry-Action.bps) to the clean game instead.
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-57/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
+2. Choose **Save local game**. Open **Cards-May-Cry-Action-14.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-57/Cards-May-Cry-Action.bps) to the clean game instead.
 3. **For Roxas**, apply **Roxas.bps** from the ZIP to the **standard Preview 14 output** from step 2. Keep the original, both patched games and your saves separate. When updating from an older preview, start again with the clean game.
 
 ### iPhone
@@ -114,11 +114,19 @@ Map doors, room rewards and deck menus still use cards. Fire, Blizzard and Thund
 
 The iPhone title above shows the optional floating artwork. [Add your own title portrait](iphone/#roxas-artwork-and-voice). The [standard GBA title](screenshots/action/Roxas-Title.png) uses a still portrait.
 
-The Roxas patch changes the title illustration, field and battle sprites, HP portraits, dialogue portraits and story name. Both fighters have the same moves. Journal entries, some menus and movies can still show Sora.
+The Roxas patch changes the title illustration, field and battle sprites, HP portraits, dialogue portraits and story name. Both fighters have the same moves. Some menus and movies can still show Sora.
 
 | Traverse Town | Roll counter |
 | --- | --- |
 | <img src="screenshots/action/Roxas-Field.png" width="420" alt="Roxas running through Traverse Town"> | <img src="screenshots/action/Roxas-Battle.png" width="420" alt="Roxas countering after a roll"> |
+
+[Watch the final battle in mGBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-56/Roxas-Combat.mp4) (10 seconds, silent, boss spoilers).
+
+### Jiminy’s Journal
+
+| Story list | Character entry |
+| --- | --- |
+| <img src="screenshots/action/Roxas-Journal.png" width="420" alt="The four chapters of Roxas’ Tale in Jiminy’s Journal"> | <img src="screenshots/action/Roxas-Index.png" width="420" alt="Roxas with his journal portrait and field sprite"> |
 
 ### Field movement
 
@@ -184,6 +192,8 @@ To rebuild the costume with Node and ImageMagick, run `node action/costume.js Ac
 </details>
 
 ## Test coverage
+
+Build 57 checks 99 references to the old name and measures the new lines against the journal’s 120-pixel text width. An mGBA replay opened all four story entries and the character page. A temporary level-up in emulator memory confirmed that CP Boost raised CP from 275 to 300.
 
 Build 56 changed 202 battle poses. The converter checked 224 poses for clipped heads and verified the Keyblade highlights on 12 short or angled swings. Three dash afterimages reuse existing tiles. In an automated mGBA replay, position, HP, action state, swing timing, hit flags and spell state matched build 55 across 1,411 active battle frames with each HUD mode.
 

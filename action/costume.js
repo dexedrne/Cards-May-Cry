@@ -173,6 +173,17 @@ function hud(source,target) {
     ".......11111cd911.........",
     "..........11cd............",
   ];
+  // Both character indexes use this 32x32 card and its own palette.
+  const card=0x10555ec;
+  assert.equal(records(source,0x10555d8,1,1).at,card);
+  target.copy(target,0x1612198,0xf683a4,0xf683c4);
+  for(let y=0;y<32;y++) for(let x=0;x<32;x++) {
+    const id=card*2+((y>>3)*4+(x>>3))*64+(y&7)*8+(x&7);
+    if(!pixel(source,id)) continue;
+    const shade=head[y-3]?.[x-3];
+    put(target,id,parseInt(shade,16) || (y<18?2:4));
+  }
+
   const expressions=[
     [],
     ["99b88b9999","d9dd9b9c99","dd99d99ddd","9111ddd911","9ddd9dd1dd","dddddddccd","dddd9999dd","cdd9fff9dd","cdd99999d9"],
@@ -905,6 +916,61 @@ function renameDialogue(source,target) {
   }
   // One duplicate exclamation in the US bank is unreferenced.
   assert.deepEqual([...lines].filter(([,at])=>!at).map(([start])=>start),[0xfee02c]);
+
+  // The journal has a pointer per printed row. Keep its blank lines, page
+  // counts and scroll positions. The longer name crowds these US lines.
+  const shorter=new Map([
+    [0x140366,"Roxas at last recalled"], [0x1405ea,"Roxas wants to"],
+    [0x1406fa,"Roxas hoped to face"], [0x1421f6,"Riku and Roxas\x92 hands,"],
+    [0x142f1c,"Roxas need only call."],
+    [0x1430b6,"When Roxas calls,"], [0x1430ea,"Dumbo comes to help."],
+    [0x1432a4,"When Roxas calls,"], [0x1432d8,"Mushu comes to help."],
+    [0x1441b4,"Roxas by using Riku"],
+    [0x14f4e0,"forgotten Roxas, but"], [0x14f510,"somehow he still"],
+    [0x14fb18,"Roxas was thrilled, but"],
+    [0x150358,"with Roxas\x92 aid she and"], [0x152150,"with Roxas\x92 aid she and"],
+    [0x1503e2,"Riku and Roxas\x92 return."], [0x1521da,"Riku and Roxas\x92 return."],
+    [0x1511c4,"Riku, Roxas and the king"], [0x151770,"They found Roxas"],
+    [0x151ce0,"and with Roxas"], [0x15a0cc,"Drive +0.2s to 650 CP"]
+  ]);
+  // JiminyDetail headers, the two journals and level-up descriptions.
+  assert(to<0x1f08000);
+  to=0x1f08000;
+  const moved=new Map();
+  let count=0;
+  for(const [first,end] of [[0x15574c,0x1591f0],[0x1edb7ec,0x1ede3fc],[0x1ee78e0,0x1ee78e8]]) {
+    for(let ptr=first;ptr<end;ptr+=4) {
+      const start=source.readUInt32LE(ptr)-0x08000000;
+      if(start<0x13fe50 || start>0x15b55c) continue;
+      let stop=start;
+      while(source.readUInt16LE(stop)) stop+=2;
+      const line=source.toString("utf16le",start,stop);
+      const index=line.indexOf("Sora");
+      if(index<0 && !shorter.has(start)) continue;
+      if(!moved.has(start)) {
+        moved.set(start,to);
+        if(shorter.has(start)) {
+          to+=target.write(shorter.get(start)+"\0",to,"utf16le");
+        } else {
+          // Copy the surrounding text from the player's game. Keep the
+          // apostrophe in possessives and drop the extra s after Roxas.
+          const at=start+2*index;
+          append(start,at);
+          to+=name.copy(target,to);
+          const suffix=at+old.length;
+          if(/^['\x92]s\b/.test(line.slice(index+4))) {
+            append(suffix,suffix+2);
+            append(suffix+4,stop+2);
+          } else append(suffix,stop+2);
+        }
+        assert(to<=0x1f10000);
+      }
+      target.writeUInt32LE(0x08000000+moved.get(start),ptr);
+      count++;
+    }
+  }
+  assert.equal(moved.size,95);
+  assert.equal(count,102);
   return copies;
 }
 
