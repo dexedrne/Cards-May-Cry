@@ -1,9 +1,9 @@
 # Cards May Cry for iPhone
 
-Play Action Preview 10 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
+Play Action Preview 11 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-41/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
-2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 10 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-42/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 11 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
 4. Press **A** to advance through the opening lesson and Leon’s combat tips. In a fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **CURE** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
 
@@ -28,6 +28,8 @@ Turn on **Pause → Skip story cutscenes** to skip supported scenes and fast-for
 On the ground, tap **Magic** for Fire. Hold up for Thunder or down for Blizzard. On a controller, press **Jump + Heavy** together. During Drive, these become Fira, Thundara and Blizzara. The Magic button shows its cooldown. In the last 0.2 seconds, a tap saves the selected spell until it’s ready. You can keep steering. A new attack or a pause cancels that tap. Release and tap again to cast another spell.
 
 Tap **Heavy** as a light strike lands to skip recovery. When **MAGIC +** appears on a grounded hit, tap **Magic** to cast a spell one level higher. With Drive active, that gives you Firaga, Blizzaga or Thundaga. A spell that damages your locked target builds Style outside Drive.
+
+**Fire → launcher → air combo** · Tap Magic on the ground. Once the spell appears, tap Up + Heavy and release. Look for **NEXT · LAUNCH**, then hold Attack as the launcher connects. You can also queue Attack or Heavy. The latest tap wins. Jump or roll cancels the follow-up.
 
 Jump and hold **A** to chain five aerial swings. Cure sends green crosses up around your fighter. Gold sparks follow you during Drive.
 
@@ -121,7 +123,7 @@ Run from `iphone/` with CMake, a C compiler and your own patched game. The test 
 ```sh
 bash core.sh build
 cc -O2 -Ibuild/mg/src/platform/libretro Engine.c test_engine.c build/out/mgba_libretro.a -lm -o build/test_engine
-build/test_engine /path/to/Cards-May-Cry-Action-10.gba
+build/test_engine /path/to/Cards-May-Cry-Action-11.gba
 cc -O2 -Ibuild/mg/src/platform/libretro test_controls.c build/out/mgba_libretro.a -lm -o build/test_controls
 build/test_controls
 ```

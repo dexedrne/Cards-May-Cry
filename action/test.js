@@ -28,7 +28,7 @@ async function test(file) {
   const bundled=fs.readFileSync(__dirname+"/../iphone/Action.bps");
   const digest=fs.readFileSync(__dirname+"/../iphone/target.sha256","utf8").trim();
   assert.equal(require("node:crypto").createHash("sha256").update(apply(clean,bundled)).digest("hex"),digest);
-  for(const id of ["Preview04","Preview05","Preview06","Preview07","Preview08","Preview09","Build38"]) {
+  for(const id of ["Preview04","Preview05","Preview06","Preview07","Preview08","Preview09","Preview10","Build38"]) {
     const old=apply(clean,fs.readFileSync(__dirname+"/fixtures/"+id+".bps"));
     assert(apply(old,fs.readFileSync(__dirname+"/../iphone/Upgrade"+id.replace("Preview","")+".bps")).equals(apply(clean,bundled)));
   }

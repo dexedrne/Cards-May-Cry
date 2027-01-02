@@ -64,6 +64,10 @@ int main(void) {
     assert(battle_input(0)==3104);
     cmc_clear_commands();
     put(work+SoraState,8);
+    style[3]=AfterSpell|Lift;
+    assert(cmc_battle().followup==Lift);
+    style[3]=0;
+    assert(!cmc_battle().followup);
     work[SoraVariant]=1;
     assert(cmc_battle().tier==1);
     work[SoraVariant]=2;

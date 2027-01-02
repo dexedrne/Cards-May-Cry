@@ -1,10 +1,10 @@
 <h1><img src="art/Logo.png" width="480" alt="Cards May Cry"></h1>
 
-**[Get Action Preview 10](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-41/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-41/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Combat video](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry-Air-Step.mp4) &nbsp; · &nbsp; [iPhone app](iphone/) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
+**[Get Action Preview 11](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-42/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-42/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Combat video](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry-Air-Step.mp4) &nbsp; · &nbsp; [iPhone app](iphone/) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
 
 Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**. In Sora's regular encounters and solo duels, swing directly, roll out of an attack and jump into an air combo. Sora’s deck HUD stays off and you can keep attacking without stocking cards, winning a card comparison or reloading.
 
-**New in Preview 10** · Tap Heavy as a light strike lands to skip recovery. Follow a grounded hit with Magic for Fira, Blizzara or Thundara. In Drive the same combo casts Firaga, Blizzaga or Thundaga. Spells now damage enemies and build Style when they hit your locked target.
+**New in Preview 11** · Attack straight out of a spell. Tap Attack, Heavy or Up + Heavy once the spell appears. Your fighter steps toward the target and swings as soon as the spell finishes. A second tap changes the follow-up. Jump or roll cancels it.
 
 <img src="screenshots/action/Leon.png" width="420" alt="Leon explaining how to earn Style points in the new Action lesson"> <img src="screenshots/action/Roxas-Dialogue.png" width="420" alt="Leon addressing Roxas by name after the lesson">
 
@@ -28,25 +28,25 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 
 ## Play
 
-**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-41/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. The landscape picture is centered and framed. Adjust its size in Pause. Tap the picture to pause and check your Style points, Cure recovery and Drive duration. LT and RT work like L and R. Turn on **Skip story cutscenes** in Pause to skip story events and speed through movies. Auto switches from a four-way D-pad in menus to an eight-way thumbstick in the field and in battle. Choose Auto, D-pad or Stick in Pause. In Pause you can switch back to Sora. Save at a save point first.
+**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-42/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. The landscape picture is centered and framed. Adjust its size in Pause. Tap the picture to pause and check your Style points, Cure recovery and Drive duration. LT and RT work like L and R. Turn on **Skip story cutscenes** in Pause to skip story events and speed through movies. Auto switches from a four-way D-pad in menus to an eight-way thumbstick in the field and in battle. Choose Auto, D-pad or Stick in Pause. In Pause you can switch back to Sora. Save at a save point first.
 
 <img src="screenshots/action/Roxas-Title.png" width="480" alt="Roxas looking back at the Cards May Cry logo with the clock tower behind him">
 
-**Roxas on GBA** · Apply [Roxas.bps](iphone/Roxas.bps) to the standard Action Preview 10 output. It replaces the Sora title illustration with Roxas and changes the field and combat sprites, HP portraits and dialogue portraits. Characters address him as Roxas in the story. The costume includes a closer forward gaze and revised three-quarter eyes for movement and attacks. Journal entries, some menus and movies can still show Sora. Keep your base game, patched game and saves separate. The iPhone app includes both options.
+**Roxas on GBA** · Apply [Roxas.bps](iphone/Roxas.bps) to the standard Action Preview 11 output. It replaces the Sora title illustration with Roxas and changes the field and combat sprites, HP portraits and dialogue portraits. Characters address him as Roxas in the story. The costume includes a closer forward gaze and revised three-quarter eyes for movement and attacks. Journal entries, some menus and movies can still show Sora. Keep your base game, patched game and saves separate. The iPhone app includes both options.
 
 <img src="screenshots/action/Roxas-Battle.png" width="420" alt="Roxas recovering after a counter in Traverse Town"> <img src="screenshots/action/Roxas.png" width="420" alt="Roxas speaking in Castle Oblivion in the patched GBA game">
 
 <img src="screenshots/action/Roxas-Field.png" width="420" alt="Roxas running through Traverse Town"> <img src="screenshots/action/Roxas-HP.png" width="395" alt="Normal, hit and low HP portraits from the Roxas patch">
 
-To rebuild the costume with Node and ImageMagick, run `node action/costume.js Action-10.gba art/Roxas.png local.bps` with your patched file. The converter uses the US sprite layouts from [Pheenoh/khcom](https://github.com/Pheenoh/khcom/tree/5dc49b75068bfe24e07bdaf365570d64682680c3/config/assets).
+To rebuild the costume with Node and ImageMagick, run `node action/costume.js Action-11.gba art/Roxas.png local.bps` with your patched file. The converter uses the US sprite layouts from [Pheenoh/khcom](https://github.com/Pheenoh/khcom/tree/5dc49b75068bfe24e07bdaf365570d64682680c3/config/assets).
 
-**Floating GBA title** · Use a transparent 540 × 768 or 1060 × 1484 PNG with the character on its own. With Clang and GNU Arm Embedded binutils installed, run `node action/costume.js Action-10.gba art/Roxas.png float.bps RoxasFloat.png`. Apply `float.bps` directly to Action 10 in place of `Roxas.bps`. The character floats two pixels each way over Twilight Town while the logo and menus stay put. Omit the PNG for the still title. The iPhone app handles its own title animation.
+**Floating GBA title** · Use a transparent 540 × 768 or 1060 × 1484 PNG with the character on its own. With Clang and GNU Arm Embedded binutils installed, run `node action/costume.js Action-11.gba art/Roxas.png float.bps RoxasFloat.png`. Apply `float.bps` directly to Action 11 in place of `Roxas.bps`. The character floats two pixels each way over Twilight Town while the logo and menus stay put. Omit the PNG for the still title. The iPhone app handles its own title animation.
 
 **Desktop patcher**
 
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-41/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser.
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-42/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser.
 2. Choose a clean 32 MiB US copy of the original GBA game (B8CE). The patcher works offline and saves a new file.
-3. Click **Save local game**. Open **Cards-May-Cry-Action-10.gba** in mGBA. Custom settings add a suffix to the filename. Back up your original save and use a separate save for this preview.
+3. Click **Save local game**. Open **Cards-May-Cry-Action-11.gba** in mGBA. Custom settings add a suffix to the filename. Back up your original save and use a separate save for this preview.
 
 If you already have a BPS patcher, apply the BPS directly to a clean original instead. Start fresh from the original even if you've played an earlier version. Keep full game files and saves private.
 
@@ -70,6 +70,8 @@ If you already have a BPS patcher, apply the BPS directly to a clean original in
 | **B on an air hit** | Air step. Tap on contact or within the next five attack frames. Once per flight, refreshed on landing. |
 
 ### Try a spell combo
+
+**Fire → launcher → air combo** · Cast Fire from the ground. While the fireball travels, tap **Up + R** and release. Hold **A** as the launcher connects to follow the enemy into the air.
 
 Land a light hit, tap **R** for Heavy, then press **Down + B + R** as Heavy connects. You should see Blizzara. Try Up for Thundara or release the pad for Fira. On iPhone, tap **Magic** during **MAGIC +**.
 

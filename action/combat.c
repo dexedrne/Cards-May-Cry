@@ -55,7 +55,26 @@ static int attack(u16 held, u32 battle_flags) {
 
 // Low bits store one follow-up for the last five animation frames of a swing.
 // Bit 7 tracks the single air step available until landing.
-enum { Stepped=128, Quick=1, Strong=2, Lift=3, Drop=4 };
+enum { Stepped=128, Chase=64 };
+
+static int casting(unsigned state) { return state>=Fire && state<=Thunder; }
+
+// Native spell effects start on frame 27. Save one new tap from then until
+// normal control returns, without interrupting the effect or its camera.
+static u16 spell_followup(Style *s,unsigned state,u16 frame,u16 held,u16 tap) {
+    if((held&(B|L)) || (tap&(B|L|4|8))) s->input&=Stepped;
+    else if(casting(state) && frame>=28 && (tap&(A|R)))
+        s->input=AfterSpell | ((tap&R)?((held&Up)?Lift:Strong):Quick);
+    else if(state==1 && (s->input&AfterSpell)) {
+        int next=s->input&~AfterSpell;
+        s->input=0;
+        if(!(tap&(A|R))) {
+            s->dash=Chase+6;
+            return (held&(Left|Right)) | (next==Quick?A:next==Lift?Up|R:R);
+        }
+    }
+    return held;
+}
 static u16 combo_input(Style *s,int remaining,u16 held,u16 tap) {
     if(remaining>5) { s->input&=Stepped; return 0; }
     if(tap&(A|R)) {
@@ -106,7 +125,26 @@ static int dash_input(u8 *w,Style *s,u16 held,u16 tap) {
     return s->dash!=0;
 }
 
+// Close a short gap after a spell. Stay on the ground and stop before
+// crossing the target. The normal actor update still resolves collisions.
+static void chase(u8 *p,u8 *target) {
+    int dx=word(target,ActorX)-word(p,ActorX);
+    int dy=word(target,ActorY)-word(p,ActorY);
+    if((dx<0)!=!!(word(p,ActorFlags)&4)) return;
+    if(dx>24*256 || dx< -24*256) word(p,ActorX)+=dx>0?6*256:-6*256;
+    if(dy>2*256 || dy< -2*256) word(p,ActorY)+=dy>0?2*256:-2*256;
+}
+
 static void drift(u8 *w,Style *s,u32 flags) {
+    if(s->dash&Chase) {
+        if(!(flags&Airborne) && word(w,SoraState)==16) {
+            u8 *target=*(u8**)(battle+BattleTarget);
+            if(target) chase(w+SoraActor,target);
+            if(--s->dash==Chase) s->dash=0;
+            return;
+        }
+        s->dash=0;
+    }
     if(!(flags&Airborne)) { s->dash=s->dashed=0; return; }
     if(word(w,SoraState)!=3) s->dash=0;
     if(!s->dash) return;
@@ -211,7 +249,8 @@ void control(void) {
     u16 held=*(u16*)0x02034000, tap=*(u16*)0x02034002;
     u16 frame=half(w,SoraFrame);
     Style *s=style(w);
-    if(state!=16 || (tap&(B|L))) s->input&=Stepped;
+    held=spell_followup(s,state,frame,held,tap);
+    if((state!=16 && !casting(state)) || (tap&(B|L))) s->input&=Stepped;
     if((held&(L|R))==(L|R) && ((held&Down) || s->drive || s->points>=8)) {
         if((tap&(L|R)) && (held&Down) && (state==1 || state==3 || state==16))
             mend(s,p);
@@ -315,10 +354,12 @@ int player(u8 *work) {
     if(!(word(battle,BattleFlags)&Airborne)) s->input&=~Stepped;
     if(word(work,SoraState)!=16) s->air=0;
     drift(work,s,word(battle,BattleFlags));
-    if(word(work,SoraState)!=16) s->input&=Stepped;
-    tick(s,half(work,SoraActor+ActorHP),*(u16*)0x02034002,*(u16*)0x02034000,*(u16*)(0x02039bb0+GameCP));
     u32 state=word(work,SoraState);
-    if (state!=16 && (state<Fire || state>Thunder)) return update_sora(work);
+    if (state!=16 && !casting(state) && !(state==1 && (s->input&AfterSpell)))
+        s->input&=Stepped;
+    if (word(work,SoraActor+ActorFlags)&2) s->input&=Stepped;
+    tick(s,half(work,SoraActor+ActorHP),*(u16*)0x02034002,*(u16*)0x02034000,*(u16*)(0x02039bb0+GameCP));
+    if (state!=16 && !casting(state)) return update_sora(work);
     u8 *b=battle;
     const u32 owner=0x20000000;
     u32 old=word(b,BattleFlags)&owner;

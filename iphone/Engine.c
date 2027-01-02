@@ -65,7 +65,7 @@ CMCBattle cmc_battle(void) {
     uint32_t hp=word(actor+ActorHP);
     unsigned cp=word(ewram+0x39bb0+GameCP)&0xffff;
     CMCBattle info={CureReady,hp&0xffff,hp>>16,style[0],word(style+4)&0xffff,RollOff,false,
-                    cp,drive_bonus(cp),style[20],style[22],0,0,(word(ewram+b+BattleFlags)&0x8000)!=0,
+                    cp,drive_bonus(cp),style[20],style[22],0,0,0,(word(ewram+b+BattleFlags)&0x8000)!=0,
                     false,bufferedSpell!=0 || style[21]!=0,remaining!=0};
     if (!info.maxHP || info.hp>info.maxHP || info.points>24 || info.drive>540) return (CMCBattle){0};
     uint32_t state=word(ewram+w+SoraState);
@@ -79,6 +79,7 @@ CMCBattle cmc_battle(void) {
     if (state>=6 && state<=8) {
         info.spell=state;
         info.tier=ewram[w+SoraVariant];
+        if (style[3]&AfterSpell) info.followup=style[3]&~AfterSpell;
     }
     if (state==30 && info.hp && frame<=30 && !(word(actor+ActorFlags)&2) &&
         !(word(ewram+b+BattleFlags)&0x01800000) && !(word(ewram+b+BattleFlags+4)&0x200000))
