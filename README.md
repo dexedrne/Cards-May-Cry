@@ -1,6 +1,6 @@
 # Cards May Cry
 
-**Action Preview 14 · iPhone build 53** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-53/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-53/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-53)
+**Action Preview 14 · iPhone build 54** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-54/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-54/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-54)
 
 Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat. Launch an enemy, chase it through the air and finish with lightning. In regular fights and solo duels you can attack, dodge and cast directly, without drawing or reloading cards.
 
@@ -8,7 +8,7 @@ Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat
 
 [Play](#play) · [Controls](#controls) · [Combos](#try-a-spell-combo) · [Style, Cure and Drive](#style-and-drive) · [Build from source](#build-from-source) · [Classic card editor](CLASSIC.md)
 
-**Build 53** · [See the new Roxas portraits](#hp-portraits) on iPhone and GBA. The updated Roxas patch goes on top of the same standard Action Preview 14 game.
+**Build 54** · Roxas now [blinks and talks in story scenes](#dialogue-portraits). The updated Roxas patch goes on top of the same standard Action Preview 14 game.
 
 **New in Preview 14** · Cast Fire and tap Roll twice while the fireball travels. When the spell ends, you’ll roll through the enemy and swing back. Land the counter to restore HP and recharge Magic.
 
@@ -22,8 +22,8 @@ You need your own clean US GBA copy of *Chain of Memories* (32 MiB, game code **
 
 ### GBA and desktop
 
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-53/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
-2. Choose **Save local game**. Open **Cards-May-Cry-Action-14.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-53/Cards-May-Cry-Action.bps) to the clean game instead.
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-54/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
+2. Choose **Save local game**. Open **Cards-May-Cry-Action-14.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-54/Cards-May-Cry-Action.bps) to the clean game instead.
 3. **For Roxas**, apply **Roxas.bps** from the ZIP to the **standard Preview 14 output** from step 2. Keep the original, both patched games and your saves separate. When updating from an older preview, start again with the clean game.
 
 ### iPhone
@@ -120,6 +120,14 @@ The Roxas patch changes the title illustration, field and battle sprites, HP por
 | --- | --- |
 | <img src="screenshots/action/Roxas-Field.png" width="420" alt="Roxas running through Traverse Town"> | <img src="screenshots/action/Roxas-Battle.png" width="420" alt="Roxas countering after a roll"> |
 
+### Dialogue portraits
+
+Roxas folds his arms, leans forward in surprise and looks down when he’s worried. His blinks and speech follow the game’s original timing. These two clips come from the opening castle conversation in mGBA.
+
+![Roxas speaks from both sides of the text box in Castle Oblivion](screenshots/action/Roxas-Talk.gif)
+
+[View the 36 dialogue frames](art/RoxasDialogue.png) · [Battle portraits](#hp-portraits)
+
 ### HP portraits
 
 **iPhone** · These previews show the new 64 × 64 pixel portraits over mGBA frames. The silver rim comes from the game. From top to bottom, Roxas is healthy, taking damage and low on HP.
@@ -138,7 +146,9 @@ The Roxas patch changes the title illustration, field and battle sprites, HP por
 
 To rebuild the costume with Node and ImageMagick, run `node action/costume.js Action-14.gba art/Roxas.png local.bps` with your patched file. The converter uses the US sprite layouts from [Pheenoh/khcom](https://github.com/Pheenoh/khcom/tree/5dc49b75068bfe24e07bdaf365570d64682680c3/config/assets).
 
-**Floating GBA title** · Use a transparent 540 × 768 or 1060 × 1484 PNG with the character on its own. With Clang and GNU Arm Embedded binutils installed, run `node action/costume.js Action-14.gba art/Roxas.png float.bps RoxasFloat.png`. Apply `float.bps` directly to Action 13 in place of `Roxas.bps`. The character floats two pixels each way over Twilight Town while the logo and menus stay put. Omit the PNG for the still title. The iPhone app handles its own title animation.
+**Edit the dialogue sprites** · Each cell in `art/RoxasDialogue.png` is 64 × 88 pixels. Read left to right across six columns. The six groups contain 10, 5, 5, 5, 3 and 8 frames in the order of the US message tables. Keep the hair and clothing consistent within each group. The game swaps small eye and mouth tiles over a shared base. The converter renders the packed tiles back into pixels and checks every frame for clipping, conflicts and duplicates.
+
+**Floating GBA title** · Use a transparent 540 × 768 or 1060 × 1484 PNG with the character on its own. With Clang and GNU Arm Embedded binutils installed, run `node action/costume.js Action-14.gba art/Roxas.png float.bps RoxasFloat.png`. Apply `float.bps` directly to Action 14 in place of `Roxas.bps`. The character floats two pixels each way over Twilight Town while the logo and menus stay put. Omit the PNG for the still title. The iPhone app handles its own title animation.
 
 </details>
 
@@ -170,6 +180,8 @@ To rebuild the costume with Node and ImageMagick, run `node action/costume.js Ac
 ## Test coverage
 
 A final-battle replay with the iPhone mGBA core checked 5,202 frames with a visible HP sprite. Build 49 missed three frames during a damage flash. Build 50 detected all of them and matched the other expression changes. The replay included pause, resume and the fade after defeat. A separate check opened both load slots and the save prompt. Testing the two New Game choices used a temporary unlock flag in emulator memory.
+
+In build 54, the opening castle replay matched all five frames of the surprised pose on the right and all five frames of the smiling pose on the left. The converter verified the remaining frames against the sprite sheet.
 
 In build 53, a final battle replay switched from the healthy portrait at 560 HP to the hit portrait at 520 HP. At 39 HP the low-health expression appeared after the hit animation.
 

@@ -14,7 +14,7 @@ const portraitColors=[0xffffff,0x110f18,0x48200c,0x914416,0xe69d37,0xffc958,0xff
   0xffc594,0xed915c,0xa34f2b,0x1838a6,0x418cfa,0xf8f4ef,0xa9b3c9,0x393951,0x222236];
 
 function art(file,w,h,palette) {
-  const raw=execFileSync("magick",["png:"+path.resolve(file),"-depth","8","rgb:-"],{maxBuffer:5e6});
+  const raw=execFileSync("magick",["png:"+path.resolve(file),"-background","lime","-alpha","remove","-depth","8","rgb:-"],{maxBuffer:5e6});
   assert.equal(raw.length,w*h*3);
   return (x,y)=>{
     const i=(Math.floor(y)*w+Math.floor(x))*3,r=raw[i],g=raw[i+1],b=raw[i+2];
@@ -108,56 +108,36 @@ const dialogue=[
 ];
 function portraits(source,target,pick) {
   portraitColors.forEach((c,i)=>target.writeUInt16LE((c>>19)|((c>>11&31)<<5)|((c>>3&31)<<10),0x16149f8+i*2));
-  function sample(x,y) {
-    if(x<0||x>=60||y<0||y>=88) return 0;
-    return pick((x+.5)*1024/60,(y+.5)*1536/88);
-  }
-  // Paint at native resolution so the upper lash, iris and catchlight
-  // survive palette conversion. The far eye is narrower in three-quarter view.
-  const near=["888211118","121111111","1dc1afbc1","8ccaabbc8","78dabbc87","778888877"];
-  const far=["811128","111112","1afbc8","8aabc8","8abbc8","788887"];
-  const closed=["8888888","7777788","7888877","2111112","7888877","7777777"];
-  const lips=["777222277","772111127","771993317","778999927","777888877"];
-  for(const [pose,[start,len,n,a]] of dialogue.entries()) {
+  // Six columns of 64×88 cells follow the US message frame tables in order.
+  let cell=0;
+  for(const [start,len,n,a] of dialogue) {
     const {frames,at}=records(source,start,n,a);
-    const filled=new Set();
-    for(const [index,pieces] of frames.entries()) {
+    target.fill(0,at,start+len);
+    const layers=frames.map(pieces=>{
       const frame=frameMap(pieces,at,start+len);
-      for(const [xy,ids] of frame) {
-        const x=(xy&1023)-512+30, y=(xy>>10)-256+56;
-        let c=sample(x,y);
-        if(y>60 && (x<y-56 || x>119-y)) c=0;
-        const state=index%5;
-        const blink=pose===4 ? index===0 : state===2;
-        const squint=pose!==4 && state===1;
-        const stern=pose===2 || pose===3 || pose===5;
-        if(y>=40 && y<=45) {
-          const row=y-40;
-          const u=x-28,v=x-43;
-          const eye=near[row][u] ?? far[row][v];
-          if(eye) {
-            const shade=blink ? closed[row][v>=0?v:u*6>>3] :
-              squint && row<=2 ? (row===2?"1":"8") : eye;
-            c=parseInt(shade,16);
-          }
-        }
-        if(stern && x>=29 && x<=36 && y===37+Math.floor((x-29)/3)) c=2;
-        if(x>=35 && x<=43 && y>=53 && y<=57) {
-          const open=pose===4 ? index : state>=3 ? state-2 : 0;
-          const u=x-35;
-          if(open) c=parseInt(lips[open===1 && y>=55?4:y-53][u],16);
-          else if(y===54) c=u===0 || u===8 ? 7 : stern?2:9;
-          else if(!stern && y===53 && u<=1) c=9;
-          else if(y===55 && u>=3 && u<=5) c=8;
-        }
-        for(const id of ids) if(!filled.has(id)) {
-          put(target,id,c);
-          filled.add(id);
-        }
+      // Portrait origin is (30,56) inside the cell. frameMap biases signed coordinates.
+      return Array.from({length:64*88},(_,i)=>frame.get(((i>>6)+256-56)*1024+(i&63)+512-30));
+    });
+    const images=layers.map(layer=>{
+      const col=cell%6*64,row=Math.floor(cell/6)*88;
+      const image=Buffer.alloc(layer.length);
+      for(let i=0;i<layer.length;i++) {
+        image[i]=pick(col+(i&63),row+(i>>6));
+        // Surprise reveals its base mouth last. Leave hidden tiles for that frame.
+        if(layer[i]) put(target,layer[i][0],image[i]);
       }
+      cell++;
+      return image;
+    });
+    // Recompose after all writes so a shared tile cannot silently erase a blink.
+    for(const [i,layer] of layers.entries()) {
+      const visible=Buffer.from(layer.map(ids=>ids?.map(id=>pixel(target,id)).find(Boolean) || 0));
+      assert(visible.equals(images[i]),"Dialogue tile conflict or clipping in cell "+(cell-n+i));
     }
+    assert.equal(new Set(images.map(hash)).size,n,"Duplicate dialogue frames");
     assert(target.subarray(start,at).equals(source.subarray(start,at)));
   }
+  assert.equal(cell,36);
 }
 
 // The HP gauge uses the player's 16 colors and three independent sprite frames.
@@ -677,7 +657,7 @@ function convert(source,sprites,portrait) {
     }
   }
   colors.forEach((c,i)=>target.writeUInt16LE((c>>19)|((c>>11&31)<<5)|((c>>3&31)<<10),0xf683a4+i*2));
-  const pick=art(path.join(__dirname,"../art/Dialogue.png"),1024,1536,portraitColors);
+  const pick=art(path.join(__dirname,"../art/RoxasDialogue.png"),384,528,portraitColors);
   portraits(source,target,pick);
   hud(source,target);
   routeLabels(source,target);
