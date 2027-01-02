@@ -1,10 +1,125 @@
-<h1><img src="art/Logo.png" width="480" alt="Cards May Cry"></h1>
+# Cards May Cry
 
-**[Get Action Preview 12](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-43/Cards-May-Cry-Action.zip)** &nbsp; · &nbsp; [BPS patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-43/Cards-May-Cry-Action.bps) &nbsp; · &nbsp; [Combat video](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry-Air-Step.mp4) &nbsp; · &nbsp; [iPhone app](iphone/) &nbsp; · &nbsp; [Classic card editor](CLASSIC.md)
+**Action Preview 12 · iPhone build 43** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-43/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-43/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-43)
 
-Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**. In Sora's regular encounters and solo duels, swing directly, roll out of an attack and jump into an air combo. Sora’s deck HUD stays off and you can keep attacking without stocking cards, winning a card comparison or reloading.
+Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat. Launch an enemy, chase it through the air and finish with lightning. In regular fights and solo duels you can attack, dodge and cast directly, without drawing or reloading cards.
 
-**New in Preview 12** · Cast from a jump or an air combo. Your fighter dives and releases the spell on landing. Cast as an aerial slash connects to raise the spell one tier. Release Attack mid-combo to fall normally.
+<p>
+  <img src="screenshots/action/Roxas-Title.png" width="49%" alt="Roxas on the Cards May Cry title screen">
+  <img src="screenshots/action/Roxas-Battle.png" width="49%" alt="Roxas in a Traverse Town battle">
+</p>
+
+[Play](#play) · [Controls](#controls) · [Combos](#try-a-spell-combo) · [Style, Cure and Drive](#style-and-drive) · [Build from source](#build-from-source) · [Classic card editor](CLASSIC.md)
+
+**New in Preview 12** · Cast in midair to dive and release a spell on landing. Time it with a sword hit to raise the spell one tier. Releasing Attack partway through the five-hit air combo lets you drop back to the ground.
+
+## Play
+
+You need your own clean US GBA copy of *Chain of Memories* (32 MiB, game code **B8CE**). The patcher and iPhone app run locally. Back up your battery save before updating.
+
+### GBA and desktop
+
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-43/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
+2. Choose **Save local game**. Open **Cards-May-Cry-Action-12.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-43/Cards-May-Cry-Action.bps) to the clean game instead.
+3. **For Roxas**, apply **Roxas.bps** from the ZIP to the **standard Preview 12 output** from step 2. Keep the original, both patched games and your saves separate. When updating from an older preview, start again with the clean game.
+
+### iPhone
+
+1. [Sign and install the unsigned IPA](iphone/) on iOS 16 or later. In **Open game**, select your unzipped US game in Files. The app patches its private copy and starts with Roxas.
+2. Tap the game picture to pause. Choose **Switch to Sora** to change fighters. Both share a save. **Save at a save point first** because switching returns you to the title.
+3. To continue from a save, choose **Load** on the title screen and press **A** on your slot. **Resume** closes the pause menu. [Upgrades and save backups](iphone/#upgrading-and-saves)
+
+Pause also lets you adjust the landscape frame, skip story cutscenes and test a connected controller. **Auto** uses a D-pad in menus and a thumbstick in the field and in battle. [Touch and Flex](iphone/#touch-and-flex) · [Controller setup](iphone/#physical-controllers)
+
+## Controls
+
+Use the **GBA** column for emulator bindings. The **GameSir / Xbox** column uses the iPhone app’s controller layout. **+** means press together. **→** means press in sequence.
+
+| Move | GBA | iPhone touch | GameSir / Xbox |
+| --- | --- | --- | --- |
+| Attack · hold to chain | A | A | A |
+| Jump · tap on an aerial hit to air step | B | B | B |
+| Heavy finisher | R | R | X or RT |
+| Launch on hit | ↑ + R | ↑ + R | ↑ + RT |
+| Dive while airborne | ↓ + R | ↓ + R | ↓ + RT |
+| Roll · dash in the air | L | L | Y or LT |
+| Roll into a counter | L → R | L → L | Y → Y |
+| Magic | B + R | Magic | B + RT |
+| Cure | ↓ + L + R | Cure | Click left stick |
+| Drive | L + R | Drive | Click right stick |
+
+**Fire** uses no direction. Hold **↑** for **Thunder** or **↓** for **Blizzard**. Magic recharges in 90 battle frames. The iPhone Magic button shows the remaining time.
+
+### Try a spell combo
+
+**Launch → Thundara → Heavy** · Get close. Hit with **↑ + R**, release R and hold **A**. When **AIR MAGIC +** appears, hold **↑** and cast. Tap **R** while the lightning strikes to queue a finisher.
+
+- **Touch** · ↑ + R → hold A → ↑ + Magic → R
+- **GameSir** · ↑ + RT → hold A → ↑ + B + RT → RT
+- **GBA** · ↑ + R → hold A → ↑ + B + R → R
+
+**Fire → launcher → air combo** · Cast Fire from the ground. While the fireball travels, tap **↑ + R** and release. Hold **A** as the launcher connects.
+
+**Heavy → Blizzara** · Tap **R** as a light strike lands. When **MAGIC +** appears, hold **↓** and cast. A timed cast during Drive gives you Blizzaga.
+
+### Try an air step
+
+Tap Jump on an air hit or within the next five attack frames. You get one air step per flight. It restores your air dash. During Drive, each aerial hit restores the dash too. You can still take damage during a dash.
+
+**Up + R → A → B → A → Down + R**. Get close, launch, then switch to A. Tap B when the aerial slash connects. Steer during the bounce, start another air string with A, then press Down + R to dive. A miss gives no bounce.
+
+If you tap A or R within five frames of the next swing, Sora remembers the press. The latest attack wins. Release Down + R early and the buffered dive still comes out if you're in the air. Roll follow-ups keep their own timing.
+
+For a shorter combo try **Up + R → A → Down + R**. Start close to the target. As the first hit lands, release Up and R and hold A. When the next hit connects, hold Down and R to descend. The rising strike lets you follow up at frame 14 if you connect.
+
+For a jump cancel, try **A → B → A → R**. Jump as the first swing connects, attack on the way up, then hold R until the finisher starts. A held attack checks for a follow-up after 14 frames, or 22 after a regular finisher.
+
+## Style and Drive
+
+**B rank unlocks Cure and Drive.** At eight Style points, choose how to spend them.
+
+- **Cure** spends eight points to recover up to a quarter of maximum HP, rounded up. At full health it costs nothing. Look for the green crosses.
+- **Drive** spends all your points for faster, stronger attacks. Gold sparks and orange bars mark the boost. You can use Cure again when Drive ends.
+
+The first hit earns three points. Switch moves to earn three more on contact. Repeating a move earns two points per hit. Each four points advances a rank through **D → C → B → A → S → SS → SSS**. The meter turns gold at B. Damage costs five points. After about 2.5 seconds without scoring, the meter starts falling.
+
+Drive lasts about 3.4 to 6 seconds depending on rank at the initial 275 CP. Every 25 CP gained adds 12 frames (about 0.2 seconds), up to 3 extra seconds at 650 CP. Existing saves get the same bonus. The opening pair of light attacks use a stronger strike and can chain after 10 frames. The orange bars count down. Style starts over when Drive ends.
+
+## Tune the roll
+
+Roll from frame 6 of a swing or jump from frame 9 of a grounded swing. Tap **A** during a roll to strike forward or **R** to turn back and counter. A roll follow-up takes a **new press**. Hold left or right to aim either attack. If you press outside the window, Sora finishes rolling. Holding A or R can still start a normal attack afterward.
+
+| Timing | Accepted roll frames |
+| --- | --- |
+| Standard | 10–30 |
+| Wide | 8–35 |
+| Tight | 15–23 |
+
+The default counter restores 1/16 of maximum HP, rounded up, once per connected counter. You can double the reward or turn it off. At 80 maximum HP, a counter from 73 restores 5 HP with the default settings. Another hit caps you at 80. Missing gives no HP.
+
+Change either setting in the offline patcher, then click **Save BPS patch** to share your version. The standalone BPS on the release page uses Standard timing and 1/16 recovery.
+
+## What still uses cards
+
+Map doors, room rewards and deck menus still use cards. Fire, Blizzard and Thunder cast directly. Items, sleights and healing cards stay disabled in Action fights. Enemies still use their own moves and may display attack cards. Riku and link play keep the original controls.
+
+## Roxas and Sora
+
+The Roxas patch changes the title illustration, field and battle sprites, HP portraits, dialogue portraits and story name. Both fighters have the same moves. Journal entries, some menus and movies can still show Sora.
+
+<img src="screenshots/action/Roxas-Field.png" width="420" alt="Roxas running through Traverse Town"> <img src="screenshots/action/Roxas-HP.png" width="395" alt="Normal, hit and low HP portraits from the Roxas patch">
+
+<details>
+<summary>Rebuild the costume or add a floating title sprite</summary>
+
+To rebuild the costume with Node and ImageMagick, run `node action/costume.js Action-12.gba art/Roxas.png local.bps` with your patched file. The converter uses the US sprite layouts from [Pheenoh/khcom](https://github.com/Pheenoh/khcom/tree/5dc49b75068bfe24e07bdaf365570d64682680c3/config/assets).
+
+**Floating GBA title** · Use a transparent 540 × 768 or 1060 × 1484 PNG with the character on its own. With Clang and GNU Arm Embedded binutils installed, run `node action/costume.js Action-12.gba art/Roxas.png float.bps RoxasFloat.png`. Apply `float.bps` directly to Action 12 in place of `Roxas.bps`. The character floats two pixels each way over Twilight Town while the logo and menus stay put. Omit the PNG for the still title. The iPhone app handles its own title animation.
+
+</details>
+
+<details>
+<summary>Combat screenshots and Leon’s lesson</summary>
 
 <img src="screenshots/action/Leon.png" width="420" alt="Leon explaining how to earn Style points in the new Action lesson"> <img src="screenshots/action/Roxas-Dialogue.png" width="420" alt="Leon addressing Roxas by name after the lesson">
 
@@ -26,98 +141,17 @@ Fight in real time in **Kingdom Hearts Chain of Memories for Game Boy Advance**.
 | **Dodge cancel** | **Heavy finisher** |
 | ![Rolling through a fire attack](screenshots/action/Dodge.png) | ![Finishing a swing as the enemy fades](screenshots/action/Finisher.png) |
 
-## Play
-
-**iPhone** · [Download the unsigned IPA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-43/Cards-May-Cry.ipa) and [follow the signing and import steps](iphone/). The app patches the game locally. The landscape picture is centered and framed. Adjust its size in Pause. Tap the picture to pause and check your Style points, Cure recovery and Drive duration. LT and RT work like L and R. Turn on **Skip story cutscenes** in Pause to skip story events and speed through movies. Auto switches from a four-way D-pad in menus to an eight-way thumbstick in the field and in battle. Choose Auto, D-pad or Stick in Pause. In Pause you can switch back to Sora. Save at a save point first.
-
-<img src="screenshots/action/Roxas-Title.png" width="480" alt="Roxas looking back at the Cards May Cry logo with the clock tower behind him">
-
-**Roxas on GBA** · Apply [Roxas.bps](iphone/Roxas.bps) to the standard Action Preview 12 output. It replaces the Sora title illustration with Roxas and changes the field and combat sprites, HP portraits and dialogue portraits. Characters address him as Roxas in the story. The costume includes a closer forward gaze and revised three-quarter eyes for movement and attacks. Journal entries, some menus and movies can still show Sora. Keep your base game, patched game and saves separate. The iPhone app includes both options.
-
-<img src="screenshots/action/Roxas-Battle.png" width="420" alt="Roxas recovering after a counter in Traverse Town"> <img src="screenshots/action/Roxas.png" width="420" alt="Roxas speaking in Castle Oblivion in the patched GBA game">
-
-<img src="screenshots/action/Roxas-Field.png" width="420" alt="Roxas running through Traverse Town"> <img src="screenshots/action/Roxas-HP.png" width="395" alt="Normal, hit and low HP portraits from the Roxas patch">
-
-To rebuild the costume with Node and ImageMagick, run `node action/costume.js Action-12.gba art/Roxas.png local.bps` with your patched file. The converter uses the US sprite layouts from [Pheenoh/khcom](https://github.com/Pheenoh/khcom/tree/5dc49b75068bfe24e07bdaf365570d64682680c3/config/assets).
-
-**Floating GBA title** · Use a transparent 540 × 768 or 1060 × 1484 PNG with the character on its own. With Clang and GNU Arm Embedded binutils installed, run `node action/costume.js Action-12.gba art/Roxas.png float.bps RoxasFloat.png`. Apply `float.bps` directly to Action 12 in place of `Roxas.bps`. The character floats two pixels each way over Twilight Town while the logo and menus stay put. Omit the PNG for the still title. The iPhone app handles its own title animation.
-
-**Desktop patcher**
-
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-43/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser.
-2. Choose a clean 32 MiB US copy of the original GBA game (B8CE). The patcher works offline and saves a new file.
-3. Click **Save local game**. Open **Cards-May-Cry-Action-12.gba** in mGBA. Custom settings add a suffix to the filename. Back up your original save and use a separate save for this preview.
-
-If you already have a BPS patcher, apply the BPS directly to a clean original instead. Start fresh from the original even if you've played an earlier version. Keep full game files and saves private.
-
-## Controls
-
-| GBA | Move |
-| --- | --- |
-| D-pad | Move or turn into a strike |
-| **A** | Tap to swing. Hold to chain light attacks into a finisher and start another string. |
-| **B + R** | Cast Fire. In the air, dive and cast on landing. Hold Up for Thunder or Down for Blizzard. Spells recharge in 90 battle frames. |
-| **R** | Go straight to a heavy finisher, including during a combo. |
-| **Up + R** | Rising strike. A hit carries Sora upward. A miss keeps him grounded. |
-| **Down + R** | Dive into a finisher while airborne. |
-| **L** | Roll on the ground. Press left or right to pick a direction. Cancels a swing from frame 6. |
-| **L in midair** | Start each flight with one dash. An air step or an aerial hit during Drive recharges it. Use the D-pad or go straight ahead. You can still take damage. |
-| **Down + L + R** | Cure. Spend eight Style points to recover a quarter of maximum HP, rounded up. No cost at full health. On iPhone, tap CURE. |
-| **L → A** | Tap A during the roll to start a light string in the direction of travel. |
-| **L → R** | Tap R during the roll to turn back and counter. A hit can restore HP. |
-| **L + R** | Spend B rank or higher on Drive. On iPhone, tap DRIVE. |
-| **B** | Jump. From frame 9 of a grounded swing, jump out of it and press A in the air. |
-| **B on an air hit** | Air step. Tap on contact or within the next five attack frames. Once per flight, refreshed on landing. |
-
-### Try a spell combo
-
-**Launch → Thundara → Heavy** · Land **Up + R**, hold **A** to follow, then press **Up + B + R** as a slash connects. Tap **R** while the lightning strikes to queue Heavy. On iPhone, hold Up and tap **Magic** during **AIR MAGIC +**.
-
-**Fire → launcher → air combo** · Cast Fire from the ground. While the fireball travels, tap **Up + R** and release. Hold **A** as the launcher connects to follow the enemy into the air.
-
-Land a light hit, tap **R** for Heavy, then press **Down + B + R** as Heavy connects. You should see Blizzara. Try Up for Thundara or release the pad for Fira. On iPhone, tap **Magic** during **MAGIC +**.
-
-### Try an air step
-
-**Up + R → A → B → A → Down + R**. Get close, launch, then switch to A. Tap B when the aerial slash connects. Steer during the bounce, start another air string with A, then press Down + R to dive. A miss gives no bounce.
-
-If you tap A or R within five frames of the next swing, Sora remembers the press. The latest attack wins. Release Down + R early and the buffered dive still comes out if you're in the air. Roll follow-ups keep their own timing.
-
-For a shorter combo try **Up + R → A → Down + R**. Start close to the target. As the first hit lands, release Up and R and hold A. When the next hit connects, hold Down and R to descend. The rising strike lets you follow up at frame 14 if you connect.
-
-For a jump cancel, try **A → B → A → R**. Jump as the first swing connects, attack on the way up, then hold R until the finisher starts. A held attack checks for a follow-up after 14 frames, or 22 after a regular finisher.
-
-## Style and Drive
-
-The first hit earns three points. Switch moves to earn three more on contact. Repeating a move earns two points per hit. Each four points advances a rank through **D → C → B → A → S → SS → SSS**. The meter turns gold at B. Damage costs five points. After about 2.5 seconds without scoring, the meter starts falling.
-
-Press both shoulders without Down at B or higher to spend your points. Drive lasts about 3.4 to 6 seconds depending on rank at the initial 275 CP. Every 25 CP gained adds 12 frames (about 0.2 seconds), up to 3 extra seconds at 650 CP. Existing saves get the same bonus. The opening pair of light attacks use a stronger strike and can chain after 10 frames. The orange bars count down. Style starts over when Drive ends.
-
-## Tune the roll
-
-A roll follow-up takes a **new press**. Hold left or right to aim either attack. If you press outside the window, Sora finishes rolling. Holding A or R can still start a normal attack afterward.
-
-| Timing | Accepted roll frames |
-| --- | --- |
-| Standard | 10–30 |
-| Wide | 8–35 |
-| Tight | 15–23 |
-
-The default counter restores 1/16 of maximum HP, rounded up, once per connected counter. You can double the reward or turn it off. At 80 maximum HP, a counter from 73 restores 5 HP with the default settings. Another hit caps you at 80. Missing gives no HP.
-
-Change either setting in the offline patcher, then click **Save BPS patch** to share your version. The standalone BPS on the release page uses Standard timing and 1/16 recovery.
-
-## What still uses cards
-
-Map doors, room rewards and deck menus still use cards. Fire, Blizzard and Thunder cast directly. Items, sleights and healing cards stay disabled in Action fights. Enemies still use their own moves and may display attack cards. Riku and link play keep the original controls.
+</details>
 
 ## Test coverage
+
+In automated mGBA battles, Fire, Blizzard and Thunder landed from a jump. Each boosted aerial cast chained into Heavy. Releasing Attack after each of the five swings let the fighter land. On iPhone, build 43 launched and upgraded a standard Preview 10 game to Preview 12 while preserving the battery save.
 
 In mGBA, a new game with scene skipping enabled reached Traverse Town. A separate replay entered Leon’s lesson directly and advanced through all six messages to the following story event with **A**. At eight Style points, Drive lasted 200, 212 and 380 frames at 275, 300 and 650 CP respectively.
 
 The [Preview 07 fight](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.7/Cards-May-Cry-Air-Step.mp4) shows two dashes on the same jump. The replay matched desktop mGBA at six checkpoints using the iPhone player’s core on Linux. Watch the blue arrow reappear after the upward hit.
 
-The [Preview 06 fight](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry-Dash.mp4) runs from the opening air dash through Mend, the room reward and the return to Traverse Town. Scripted play in desktop mGBA and the player’s core on Linux produced matching frames at the dash, heal, victory, reward and map. Earlier encounter tests selected Guard Armor, Leon, Cloud, Hook, Axel, Vexen and a Riku opponent directly. Full story progression, every boss, Riku, link play and physical hardware remain unverified. Keep your main save separate.
+The [Preview 06 fight](https://github.com/dexedrne/Cards-May-Cry/releases/download/v2.0.0-preview.6/Cards-May-Cry-Dash.mp4) runs from the opening air dash through Mend, the room reward and the return to Traverse Town. Scripted play in desktop mGBA and the player’s core on Linux produced matching frames at the dash, heal, victory, reward and map. Earlier encounter tests selected Guard Armor, Leon, Cloud, Hook, Axel, Vexen and a Riku opponent directly. Full story progression, every boss, Riku, link play and original GBA hardware remain unverified. Keep your main save separate.
 
 **Want the card-based version?** [Classic 1.1](CLASSIC.md) has the original downloadable IPS, combo preview and card editor.
 
@@ -134,7 +168,7 @@ node action/build.js "/path/to/clean.gba"
 node action/test.js "/path/to/clean.gba"
 ```
 
-The build writes an offline HTML patcher, the standard BPS, six iPhone upgrade patches and the target digest to `dist/`. Upgrades use the [previous patches](action/fixtures) to reconstruct each standard build in memory. [combat.c](action/combat.c) handles inputs, cancels and hit detection. [hooks.s](action/hooks.s) connects those changes to the US game's input, card display and player update routines. [build.js](action/build.js) compiles the Thumb code, checks the destination space and emits only the differences. [test.js](action/test.js) decodes the patch independently and checks its output against the build.
+The build writes an offline HTML patcher, the standard BPS, iPhone upgrade patches and the target digest to `dist/`. Upgrades use the [previous patches](action/fixtures) to reconstruct each standard build in memory. [combat.c](action/combat.c) handles inputs, cancels and hit detection. [hooks.s](action/hooks.s) connects those changes to the US game's input, card display and player update routines. [build.js](action/build.js) compiles the Thumb code, checks the destination space and emits only the differences. [test.js](action/test.js) decodes the patch independently and checks its output against the build.
 
 ### Build with the khcom decompilation
 

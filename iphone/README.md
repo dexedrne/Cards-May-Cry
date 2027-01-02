@@ -39,7 +39,7 @@ Style is a combo grade. The first hit and a switch of attacks earn 3 points. Rep
 
 ![Duo landscape preview with Roxas at B rank, 74 of 80 HP, Cure showing +6 HP and Drive ready](../screenshots/iphone/Battle.png)
 
-The battle meter shows your HP, Style rank and time left in Drive. In this landscape preview, Cure can restore six HP before you reach full health. Drive would spend the same two bars to boost your attacks instead.
+The battle meter shows your HP, Style rank and time left in Drive. In this earlier landscape preview, Cure can restore six HP before you reach full health. Drive would spend the same two bars to boost your attacks instead. Build 43 puts Magic beside R. Use Up or Down with R to launch or dive.
 
 ### Roll through an enemy and counter
 
@@ -85,7 +85,7 @@ Try **Up + RT → A → B → A → Down + RT**. Press the right face button as 
 
 ## Upgrading and saves
 
-Back up your save before updating. Installing over Preview 04 through 08 with the same app identity lets the app upgrade the standard cached game on launch. It checks the result before replacing its private copy. If your signing tool creates a separate app, import your game and move a copy of your save manually.
+Back up your save before updating. Updating a standard Preview 04 through 11 installation with the same app identity lets the app upgrade the standard cached game on launch. It checks the result before replacing its private copy. If your signing tool creates a separate app, import your game and move a copy of your save manually.
 
 Use the game's save points. Pause and switching apps stop play and flush battery memory. Returning to the title, closing the app or losing power can discard progress since your last save point.
 
