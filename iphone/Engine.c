@@ -58,14 +58,16 @@ CMCBattle cmc_battle(void) {
         (word(ewram+0x39bb0+GameFlags)&8) || (word(ewram+b+BattleFlags)&0x4000) ||
         (word(ewram+b+BattleFlags+4)&8)) return (CMCBattle){0};
     uint32_t w=word(ewram+b+BattlePlayer)-0x02000000u-SoraActor;
-    if (w>0x40000-NativeSize-20) return (CMCBattle){0};
+    if (w>0x40000-NativeSize-24) return (CMCBattle){0};
     const uint8_t *actor=ewram+w+SoraActor, *style=ewram+w+NativeSize;
     uint32_t hp=word(actor+ActorHP);
     unsigned cp=word(ewram+0x39bb0+GameCP)&0xffff;
     CMCBattle info={CureReady,hp&0xffff,hp>>16,style[0],word(style+4)&0xffff,RollOff,false,
-                    cp,drive_bonus(cp)};
+                    cp,drive_bonus(cp),style[20],style[22],0,(word(ewram+b+BattleFlags)&0x8000)!=0};
     if (!info.maxHP || info.hp>info.maxHP || info.points>24 || info.drive>540) return (CMCBattle){0};
     uint32_t state=word(ewram+w+SoraState);
+    if (state>=6 && state<=8) info.spell=state;
+    if (state!=16 || !info.airborne || info.air>5) info.air=0;
     // The iPhone importer accepts only the standard 10–30 frame roll window.
     unsigned frame=word(ewram+w+SoraFrame)&0xffff;
     info.contact=state==16 && frame==(ewram[w+SoraSwing]==2 ? 13u : 8u) && (word(ewram+w+SoraHitFlags)&2);
@@ -116,7 +118,8 @@ static uint16_t battle_input(uint16_t mask) {
     }
     if (pressed) {
         wantCure=(mask&South)!=0;
-        remaining=20; // About a third of a second, including hit stop.
+        // A knockback can take longer than the normal hit-stop window.
+        remaining=wantCure && info.cure==CureWait ? 45 : 20;
     } else if ((fresh&Actions) || (!chord && (mask&Shoulders))) remaining=0;
     if (!info.hp || info.drive || info.points<5 ||
         (wantCure && (info.cure==CureFull || info.cure==CureUsed))) remaining=0;

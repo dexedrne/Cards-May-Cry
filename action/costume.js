@@ -1,5 +1,5 @@
 "use strict";
-// Convert an original five-angle sprite atlas into a local Preview 08 costume.
+// Convert an original five-angle sprite atlas into a local Preview 09 costume.
 // Layout from Pheenoh/khcom config/assets/sprites_{sora,fld,btl,evt,continue}.yaml.
 const fs = require("node:fs"), path = require("node:path");
 const {execFileSync} = require("node:child_process");
@@ -111,10 +111,10 @@ function portraits(source,target,pick) {
   }
   // Paint at native resolution so the upper lash, iris and catchlight
   // survive palette conversion. The far eye is narrower in three-quarter view.
-  const near=["881111118","111111111","1dcaf1bc1","8ccaabbc8","78dabbc87","778888877"];
-  const far=["811118","111111","1afbcd","8aabcc","8abbc8","788887"];
+  const near=["888211118","121111111","1dc1afbc1","8ccaabbc8","78dabbc87","778888877"];
+  const far=["811128","111112","1afbc8","8aabc8","8abbc8","788887"];
   const closed=["8888888","7777788","7888877","2111112","7888877","7777777"];
-  const lips=["773333377","772222277","771111177","779999977","778888877"];
+  const lips=["777222277","772111127","771993317","778999927","777888877"];
   for(const [pose,[start,len,n,a]] of dialogue.entries()) {
     const {frames,at}=records(source,start,n,a);
     const filled=new Set();
@@ -144,7 +144,7 @@ function portraits(source,target,pick) {
           const u=x-35;
           if(open) c=parseInt(lips[open===1 && y>=55?4:y-53][u],16);
           else if(y===54) c=u===0 || u===8 ? 7 : stern?2:9;
-          else if(!stern && y===53 && u===0) c=9;
+          else if(!stern && y===53 && u<=1) c=9;
           else if(y===55 && u>=3 && u<=5) c=8;
         }
         for(const id of ids) if(!filled.has(id)) {
@@ -161,42 +161,43 @@ function portraits(source,target,pick) {
 function hud(source,target) {
   const start=0xb20d20,end=start+1742;
   const {frames,at}=records(source,start,3,3);
-  // Right-facing profile traced from the title, in the gauge palette.
+  // Six rows of the OAM canvas sit above the visible HUD. Keep all
+  // three expressions inside the remaining 26 rows.
   const head=[
-    "............9............",
-    "...........9b9...........",
-    ".......9...9b89..........",
-    "......9b9..9a8b9.........",
-    "......9b7997ab8b9..9.....",
-    "...99.9b8b7b7a8b9.9b9....",
-    ".99bb97b8b7b7a8a99ab9....",
-    "..97b8b7b8aa79b7ab8f9.99.",
-    ".99aab8a7b8b7aa7aab9.9b9.",
-    "9b8bba7aa7b8a7bbbaa7ab89.",
-    ".97aabbab7a8b77aaabb879..",
-    "..9ab87a8a7b8a7ab87779...",
-    ".9b8797b8a7ab8a7a8bbba99.",
-    "9ba7a7b8a7a7aba97a7788b9.",
-    ".977a7ba7bd9a8a7d7ba799..",
-    "..9a77a7adc7ab79c7ab8b9..",
-    ".9a7797d7dcc7ac9919a7ab9.",
-    ".979dc9dcddc79df1e97b979.",
-    "..9acc9ddddd7ddfeec9a9.9.",
-    ".1197dccddddddddddd979...",
-    "12219dc9cddddddddddc9....",
-    ".11221cc9cddddd99799.....",
-    "..11261119ddddddd9.......",
-    "....1122119cdddd9........",
-    "......1121199999.........",
-    "........11111............",
+    ".................9..........",
+    "........9....9..9b9.........",
+    ".......9b9999b99ab9..99.....",
+    ".....9.9b8ba7b8ba7999b9.....",
+    "..9..9b977b88ba78bbba79.....",
+    "..99.978888ba7ab8b7abb99....",
+    "...9bbba77aab88b7abbaab79...",
+    "9...9788888ba7a8ba7b8ba79...",
+    "9ba9977aaa7ab8ba7b97b8ba79..",
+    ".9abb888abb8ba97ab79abbb79..",
+    "..97a7777abb7a9c779da7ab799.",
+    ".99bbaabb7a979dc79ddd9ab79..",
+    "9b8877aba979c999c9d919a799..",
+    ".99a7aba79cd91119dc1f9971...",
+    "..9bba797cdcd1ef1ddeefd1f1..",
+    ".9b7a99cdcd9deefdddcdd91f1..",
+    ".919a9d7cdddcdddd7dddd9f31..",
+    "..19a79cdddcdddddddddd9f1...",
+    "..179aa999cdddc999999c9f1...",
+    "..1397a7a9cdddd9fff9d9f3....",
+    "...1f9a7919cdddd999dd9f1....",
+    "...13f97111ccddddddd9f3.....",
+    "....13f11619ccdddd991f1.....",
+    ".....13f3519dc999913f1......",
+    "......113ff6dddd1ff31.......",
+    ".........113ffff311.........",
   ];
   const expressions=[
     [],
-    ["cc997","d77cc","119dc","ccdd9","dddc9","19999","9ffd9","9779."],
-    ["c9977","ddc99","df1e9","dd3dc","dddc9","dd799","d779.","dd9.."]
+    ["c99c9d919","91119dc1f","d1ef1ddee","deefdddcd","cdddd7ddd","ddddddddd","dddddd999","ddd999ddd","ddddddddd"],
+    ["cc9c9d9cc","dc9c9ddcc","ddc9dddc9","d99ccddd9","dcccc7dcc","ddddddddd","dddd9999d","ddd9fff9d","dddd999dd"]
   ];
-  assert(head.length===26 && head.every(row=>/^[.1-9a-f]{25}$/.test(row)));
-  assert(expressions.flat().every(row=>/^[.1-9a-f]{5}$/.test(row)));
+  assert(head.length===26 && head.every(row=>/^[.1-9a-f]{28}$/.test(row)));
+  assert(expressions.flat().every(row=>/^[1-9a-f]{9}$/.test(row)));
   const portraits=new Set();
   for(const [frame,pieces] of frames.entries()) {
     const map=frameMap(pieces,at,end);
@@ -204,7 +205,7 @@ function hud(source,target) {
     for(const [key,ids] of map) {
       const x=(key&1023)-512+3,y=(key>>10)-256+9;
       for(const id of ids) { put(target,id,0); tiles.add(id); }
-      const shade=expressions[frame][y-22]?.[x-18] ?? head[y-6]?.[x-3];
+      const shade=expressions[frame][y-18]?.[x-14] ?? head[y-6]?.[x-2];
       if(shade && shade!==".") put(target,ids[0],parseInt(shade,16));
     }
     assert.equal(tiles.size,(frame?17:18)*64);
@@ -230,9 +231,9 @@ const sprint = [
   ".97b8a7ba7aba7bba79.",
   ".9ba7ba7b7aa777a9...",
   ".9a997a7a7dca9aa79..",
-  "..91ef7a7dc979997a9.",
-  "..9eed779dc99111999.",
-  ".9cddd7c99916222111.",
+  "..91117a7dc979997a9.",
+  "..91ef779dc99111999.",
+  ".9ceed7c99916222111.",
   "..9ddddc91266555441.",
   "..97dd991662244411..",
   "...99912222444111...",
@@ -274,53 +275,53 @@ const movement={
   ],
   fl:[
     "..........9.....",
-    ".........9b9.9..",
-    "........9b8979..",
-    "....9..9b8a7b9..",
-    "..9.9b9b8a7ab99.",
-    "..9babb7ab8bba79",
-    "...9aaa78b77abb9",
-    ".99baabb7abba79.",
+    "......9..9b9..9.",
+    ".....9b99ba9999.",
+    "....9b8baba7bb9.",
+    ".9.9b8b7ab8ba799",
+    ".99b8a7bb8baa7b9",
+    "..9ba788ba77bb9.",
+    ".99a8bba7abba799",
     "9b8abb8a7ba7abb9",
     ".9ab8a7d7a7b7a9.",
     ".9a7ba7c7b7a7bb9",
-    ".97997d999acd79.",
-    "..9f1ddf1edca9..",
-    "..9feddfeedc979.",
-    "..9ddcddddc9a9..",
+    ".97a9dc9119dd79.",
+    "..91edcfefdd79..",
+    "..9ddcdddddc979.",
+    "..9dddddddc9a9..",
     "...9d77ddc979...",
     "....9dddc99.....",
     ".....9999.......",
   ],
   ll:[
     "..........9.....",
-    ".........9b9.9..",
-    "........9b8979..",
-    "....9..9b8a7b9..",
-    "..9.9b9b8a7ab99.",
-    "..9babb7ab8bba79",
-    "...9aaa78b77abb9",
-    ".99baabb7abba79.",
-    "9b8abb8a7ba7abb9",
-    ".9ab8a7d7a7b7a9.",
-    "..97ba7ca7ba7bb9",
-    ".9b79997b7aad79.",
-    ".9791ef7a7dc79..",
-    "..9deefd7dca79..",
-    ".9cdddddc99ab9..",
-    "..9d7ddc9.979...",
-    "..9ddd99...9....",
-    "...999..........",
+    "......9..9b9..9.",
+    ".....9b99ba9999.",
+    "....9b8baba7bb9.",
+    ".9.9b8b7ab8ba799",
+    ".99b8a7bb8baa7b9",
+    "..9ba788ba77bb9.",
+    ".99a8bba7abba799",
+    "9b88ba7ba7a7bbb9",
+    ".9ba7ba7a7bba79.",
+    "..9797a7b7dc7ba9",
+    "..911197ad79779.",
+    "..91ef9a7dc979..",
+    ".9ceef7cc99779..",
+    "..9ddddd9.979...",
+    "..9c77dc9..9....",
+    "...9dd99........",
+    "....99..........",
   ],
   bl:[
     "..........9.....",
-    ".........9b9.9..",
-    "........9b8979..",
-    "....9..9b8a7b9..",
-    "..9.9b9b8a7ab99.",
-    "..9babb7ab8bba79",
-    "...9aaa78b77abb9",
-    ".99baabb7abba79.",
+    "......9..9b9..9.",
+    ".....9b99ba9999.",
+    "....9b8baba7bb9.",
+    ".9.9b8b7ab8ba799",
+    ".99b8a7bb8baa7b9",
+    "..9ba788ba77bb9.",
+    ".99a8bba7abba799",
     "9b8abb8a7bab8bb9",
     ".9ab8a77bba7ba9.",
     "..97ba7ab7ab7bb9",
@@ -377,6 +378,76 @@ for(const [angle,rows] of Object.entries(movement)) {
   assert(rows.length===18 && rows.every(row=>/^[.1-9a-f]{16}$/.test(row)));
   movement[angle]=Array.from(rows.join(""),c=>c==="."?0:parseInt(c,16));
 }
+// Sleeve endpoints in the same coordinates as the OAM pieces. Some
+// foreshortened forearms were hidden behind the original, wider hair.
+function sleeve(angle,frame,jump,x,y) {
+  let strokes;
+  if(!jump && angle==="ff") {
+    const side=frame<4?1:-1;
+    x*=side;
+    strokes=[
+      [[12,-22,6,-21]], [[12,-25,6,-24]],
+      [[11,-36,6,-31],[6,-31,5,-24]], [[11,-31,7,-28],[7,-28,5,-23]]
+    ][frame%4];
+  } else if(jump && frame===3) {
+    strokes={
+      ff:[[-12,-39,-7,-35],[-7,-35,-5,-30],[12,-38,7,-34],[7,-34,5,-30]],
+      fl:[[-11,-36,-8,-32],[8,-33,1,-29]],
+      bl:[[-11,-32,-7,-30],[8,-35,2,-31]],
+      bb:[[-12,-30,-6,-30],[12,-33,6,-31]]
+    }[angle];
+  }
+  if(!strokes) return 0;
+  let distance=Infinity;
+  for(const [a,b,c,d] of strokes) {
+    const dx=c-a,dy=d-b;
+    const t=Math.min(1,Math.max(0,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));
+    distance=Math.min(distance,Math.hypot(x-a-t*dx,y-b-t*dy));
+  }
+  return distance<1.35?5:distance<2?2:distance<2.6?1:0;
+}
+
+// Verify the assembled pose, including all overlapping 8x8 tiles. Only
+// remove isolated tips. A loose hand or foot must fail the conversion.
+function checkBody(map,writes,source) {
+  const ink=new Set();
+  for(const [key,ids] of map) if(ids.some(i=>writes.get(i) ?? pixel(source,i))) ink.add(key);
+  const islands=[];
+  for(const k of ink) {
+    const group=new Set([k]);
+    for(const p of group) {
+      ink.delete(p);
+      for(const delta of [-1025,-1024,-1023,-1,1,1023,1024,1025])
+        if(ink.has(p+delta)) group.add(p+delta);
+    }
+    islands.push(group);
+  }
+  islands.sort((a,b)=>b.size-a.size);
+  assert(islands[0].size>200);
+  for(const stray of islands.slice(1)) {
+    assert(stray.size<=6);
+    for(const k of stray) for(const id of map.get(k)) writes.set(id,0);
+  }
+}
+
+// Vexen's ice prison uses the boss palette. Its last two frames are pure
+// flashes. Only replace the head inside the crystal, preserving the glints.
+function frozen(source,target) {
+  const start=0xc150d8;
+  const {frames,at}=records(source,start,6,3);
+  const ice=[4,1,1,3,1,2,2,2,4,1,2,3,3,4,2,13];
+  for(const pieces of frames.slice(0,4)) {
+    const map=frameMap(pieces,at,start+12818);
+    for(let y=0;y<18;y++) for(let x=0;x<16;x++) {
+      const [id]=map.get((y+214)*1024+x+501);
+      const c=pixel(source,id);
+      if(c===13 || !c) continue;
+      const ink=movement.ll[y*16+x];
+      if(ink || y<15) put(target,id,ice[ink]);
+    }
+  }
+}
+
 // These banks turn mid-swing. Use the pose, not just the bank direction.
 // l = left, d = downward lunge, f = three-quarter, b = back, r = rear left.
 // Keep the original rotation for inverted poses and faces behind the guard.
@@ -400,7 +471,7 @@ function convert(source,sprites,portrait) {
       assert(target.subarray(start,end).equals(source.subarray(start,end)));
       continue;
     }
-    const angle=name.slice(4,6);
+    const angle=name==="sora_keyblade" || name==="sora_gesture" ? "fl" : name.slice(4,6);
     const atlas=sprites[{ff:0,fl:1,ll:2,bl:3,bb:4}[angle]??0];
     const writes=new Map();
     const turns=angle==="ll"?swings[Number(name.slice(6))]:null;
@@ -408,7 +479,7 @@ function convert(source,sprites,portrait) {
     const sprinting=name==="sor1ll02";
     const jump=name.endsWith("03");
     const offsets=sprinting ? strides : jump ? jumps[angle] : null;
-    if(jump || sprinting) assert.equal(offsets.length,frames.length);
+    if(offsets) assert.equal(offsets.length,frames.length);
     for(const [frame,pieces] of frames.entries()) {
       total++;
       const map=frameMap(pieces,at,end), visible=new Map();
@@ -423,9 +494,10 @@ function convert(source,sprites,portrait) {
       const idle=pieces===frames[0] && (name.endsWith("00") || name==="sor1ll50");
       const standing=walk || idle;
       const turn=facing[turns?.[frame]];
-      const redraw=turn || standing || run || jump || name==="sor1ll51" || name==="sor1ll53";
+      const redraw=turn || standing || run || jump || name==="sora_keyblade" || name==="sora_gesture" ||
+        /^(00|05|07|10|11|15|20|21|22|23|24|25|27|28|29|51|53|61)$/.test(name.slice(6));
       const head=redraw?movement[turn || angle]:atlas;
-      if(offsets) fieldPoses++;
+      if(jump || run) fieldPoses++;
       const profile=sprinting || (jump && angle==="ll" && frame!==2 && frame!==6);
       // The blade crosses both sleeves and boots. Keep its connected silver
       // pixels even when they lie below the hem or above the character.
@@ -460,24 +532,32 @@ function convert(source,sprites,portrait) {
       }
       // Track the hips from the trouser palette. The coat swings behind
       // running poses and stays clear of crouches and inverted attacks.
-      const hip=legs.length ? Math.round(legs.reduce((a,p)=>a+(p&1023),0)/legs.length) : cx;
-      const waist=legs.length ? Math.round(legs.reduce((a,p)=>a+(p>>10),0)/legs.length)-4 : top;
+      const shoulder=walk ? [...visible].filter(([p,c])=>c && (p>>10)>=top+18 && (p>>10)<=top+23 &&
+        Math.abs((p&1023)-cx)<=6).map(([p])=>p&1023) : [];
+      const hip=walk ? Math.round(shoulder.reduce((a,b)=>a+b,0)/shoulder.length) : legs.length ? Math.round(legs.reduce((a,p)=>a+(p&1023),0)/legs.length) : cx;
+      const waist=walk ? top+21 : legs.length ? Math.round(legs.reduce((a,p)=>a+(p>>10),0)/legs.length)-4 : top;
       const length=standing?14:run?10:8;
-      const coat=legs.length>=20 && waist-top>=21 && waist-top<=31;
+      const coat=walk || legs.length>=20 && waist-top>=21 && waist-top<=31;
       for(const [key,ids] of map) {
         const x=(key&1023)-cx+8,y=(key>>10)-top,c=visible.get(key);
         const id=c?ids.find(i=>pixel(source,i)):ids[0];
         const u=(key&1023)-hip,v=(key>>10)-waist;
         // These poses have no weapon. Keep the raised hands in the coat
         // palette and avoid treating their highlights as a blade.
-        if(offsets) {
+        if(jump || run) {
           const shade=profile ? sprint[y]?.[x] : null;
           const ink=profile ? (shade && shade!=="." ? parseInt(shade,16) : 0)
             : x>=0 && x<16 && y>=0 && y<18 ? head[y*16+x] : 0;
           if(ink) { writes.set(id,ink); continue; }
+          const arm=sleeve(angle,frame,jump,(key&1023)-512,(key>>10)-256);
+          if(arm && (!c || c>=9 && c<=11)) { writes.set(id,arm); continue; }
           if(y<18) {
-            const fringe=(x>=-3 && x<19 && y<11 && (c===1 || c>=9 && c<=11)) ||
-              (x>=0 && x<16 && y<8);
+            // The gloves and elbows extend into the same rows as the hair.
+            // Only clear the old hair, keeping the cuff and arm outlines.
+            const hair=c>=9 && c<=11;
+            const outside=x<0 || x>=16;
+            const fringe=hair && y<14 && !outside || (hair || c===1) && y<=11 &&
+              x>=-4 && x<20 && ![-1024,1024,-1,1].some(d=>[2,3,12,13,14,15].includes(visible.get(key+d)));
             if(c) writes.set(id,fringe ? 0 : cloth[c]);
             continue;
           }
@@ -494,9 +574,10 @@ function convert(source,sprites,portrait) {
         // On the first light swing the hilt passes behind his head.
         const behind=name==="sor1ll55" && frame===0 && x>=0 && x<16 && y>=0 && y<18;
         if(!offsets && !behind && (blade.has(key) || gold.has(key))) continue;
-        // A raised glove peeks out behind the old diagonal running spike.
-        if(name==="sor1fl02" && (frame===5 || frame===6) && y<7 && x>=16) {
-          writes.set(id,0);
+        // Inverted swings place both boots above the face. Don't mistake
+        // them for more hair or leave the old bright trousers on screen.
+        if(!redraw && c && (y<0 || x<0 || x>=16 || y>=18)) {
+          writes.set(id,cloth[c]);
           continue;
         }
         if(redraw && y>=0 && y<18 && x>=-5 && x<=20) {
@@ -518,7 +599,7 @@ function convert(source,sprites,portrait) {
         }
         if(coat && v>=0 && v<length && (standing || c!==15 && c!==3)) {
           const shift=run && name.includes("ll")?v:0;
-          const edge=(standing?6:5)+(v>>2)-Math.abs(u-shift);
+          const edge=(walk ? 4+Math.floor(v/3) : (standing?6:5)+(v>>2))-Math.abs(u-shift);
           if(edge>=0 && !(v>=length-3 && Math.abs(u-shift)<v-length+4)) {
             color=!edge||v===length-1?1:edge===1?6:edge===2?5:4;
             if(!u && !name.includes("b") && v<length-2) color=2;
@@ -531,18 +612,26 @@ function convert(source,sprites,portrait) {
         }
         if(color!==c) writes.set(id,color);
       }
+      if(run || jump || walk) checkBody(map,writes,source);
     }
     for(const [id,c] of writes) put(target,id,c);
     assert(target.subarray(start,at).equals(source.subarray(start,at)));
+    for(const pieces of frames) if(pieces.length) {
+      const map=frameMap(pieces,at,end);
+      let edited=0;
+      for(const ids of map.values()) if(ids.some(i=>pixel(source,i)!==pixel(target,i))) edited++;
+      assert(edited>=32, name+" contains an unconverted pose");
+    }
   }
   colors.forEach((c,i)=>target.writeUInt16LE((c>>19)|((c>>11&31)<<5)|((c>>3&31)<<10),0xf683a4+i*2));
   const pick=art(path.join(__dirname,"../art/Dialogue.png"),1024,1536,portraitColors);
   portraits(source,target,pick);
   hud(source,target);
+  frozen(source,target);
   require("./title.js")(target,portrait);
-  assert.equal(fieldPoses,43);
-  assert.equal(total,553);
-  assert.equal(changed,550);
+  assert.equal(fieldPoses,75);
+  assert.equal(total,564);
+  assert.equal(changed,561);
   console.error(changed,"visible poses across",total,"animation frames");
   return target;
 }
@@ -612,7 +701,7 @@ function renameDialogue(source,target) {
 
 function main(game,atlas,out,portrait) {
   const source=fs.readFileSync(game);
-  assert.equal(hash(source),fs.readFileSync(path.join(__dirname,"../iphone/target.sha256"),"utf8").trim(),"Use Action 08");
+  assert.equal(hash(source),fs.readFileSync(path.join(__dirname,"../iphone/target.sha256"),"utf8").trim(),"Use Action 09");
   const target=convert(source,heads(atlas),portrait);
   const patch=encode(source,target,renameDialogue(source,target));
   assert.deepEqual(apply(source,patch),target);

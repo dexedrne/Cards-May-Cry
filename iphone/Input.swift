@@ -1,5 +1,9 @@
 // libretro joypad bits. Keep press edges until the next emulated frame.
 struct Input {
+    static let magic: UInt16 = 2048 | 1
+    static func spell(_ keys: UInt16) -> String {
+        keys & 16 != 0 ? "Thunder" : keys & 32 != 0 ? "Blizzard" : "Fire"
+    }
     static let rise: UInt16 = 2048 | 16
     static let dive: UInt16 = 2048 | 32
 
@@ -61,6 +65,8 @@ struct Input {
         if keys & 4 != 0 { actions.append("Select") }
         if keys & 3072 == 3072 {
             actions.append(keys & 32 != 0 ? "Cure" : "Drive")
+        } else if keys & magic == magic {
+            return spell(keys)
         } else if keys & 2048 != 0 {
             actions.append(keys & 16 != 0 ? "Launch" : keys & 32 != 0 ? "Slam" : "Heavy")
         } else {

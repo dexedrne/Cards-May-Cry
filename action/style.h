@@ -1,23 +1,22 @@
-// Per-encounter state lives in a 20-byte extension to Sora's task.
+// Per-encounter state lives in a 24-byte extension to Sora's task.
 typedef struct {
     u8 points,last,idle,input;
     u16 drive,hp;
     void *tiles,*palette;
     u8 dash,heading,dashed,heal;
+    u8 air,cast,cooldown,spell;
 } Style;
 #if defined(__arm__)
-_Static_assert(sizeof(Style)==20, "Task allocation must match the build");
+_Static_assert(sizeof(Style)==24, "Task allocation must match the build");
 #endif
 static Style *style(u8 *w){return (Style*)(w+NativeSize);}
 
 static void score(Style *s,u8 move) {
     if(s->drive) return;
-    if(s->last!=move) {
-        int points=s->points+3;
-        s->points=points>24?24:points;
-        s->last=move;
-        s->idle=150;
-    }
+    int points=s->points+(s->last==move ? 2 : 3);
+    s->points=points>24?24:points;
+    s->last=move;
+    s->idle=150;
 }
 static void tick(Style *s,u16 hp,u16 tap,u16 held,u16 cp) {
     if(hp<s->hp) {
@@ -26,6 +25,8 @@ static void tick(Style *s,u16 hp,u16 tap,u16 held,u16 cp) {
     }
     s->hp=hp;
     if(s->heal) s->heal--;
+    if(s->cooldown) s->cooldown--;
+    if(s->cast) s->cast--;
     if(s->drive) {
         s->drive--;
     } else if((held&(L|R))==(L|R) && (tap&(L|R)) && !(held&Down) && s->points>=8) {
@@ -58,10 +59,15 @@ static const u32 letters[][8]={
     GLYPH(0,0,31,31,31,31,0,10),
     GLYPH(0,4,4,31,4,4,0,4), // heal
     GLYPH(0,4,2,31,2,4,0,7), // dash
+    // Transparent overlays use the same palette as the rank meter.
+    {0x00044000,0x00044000,0x00044000,0x444ff444,0x444ff444,0x00044000,0x00044000,0x00044000},
+    {0,0x00044000,0x00044000,0x044ff440,0x044ff440,0x00044000,0x00044000,0},
+    {0x000b0000,0x000c0000,0x00bfc000,0xbcfffcb0,0x00cfb000,0x000c0000,0x000b0000,0},
+    {0,0,0x000b0000,0x00bfc000,0x000c0000,0,0,0},
 };
 #define CELL(n) {1,0,0,n,0}
 static const u16 cells[][5]={CELL(0),CELL(1),CELL(2),CELL(3),CELL(4),CELL(5),CELL(6),
-    CELL(7),CELL(8),CELL(9),CELL(10),CELL(11),CELL(12),CELL(13),CELL(14)};
+    CELL(7),CELL(8),CELL(9),CELL(10),CELL(11),CELL(12),CELL(13),CELL(14),CELL(15),CELL(16),CELL(17),CELL(18)};
 static void glyph(Style *s,int x,int y,int id) {
     ((void(*)(int,int,const void*,void*,void*,int,int,int))0x080023e1)
         (x,y,cells[id],s->tiles,s->palette,0,0,1);
@@ -73,12 +79,29 @@ void style_init(u8 *work,void *args) {
     s->drive=s->hp=0;
     s->tiles=s->palette=0;
     s->dash=s->heading=s->dashed=s->heal=0;
+    s->air=s->cast=s->cooldown=s->spell=0;
 }
 void style_exit(u8 *work) {
     Style *s=style(work);
     if(s->tiles) ((void(*)(void*))0x080028c1)(s->tiles);
     if(s->palette) ((void(*)(void*))0x08002c11)(s->palette);
     ((void(*)(u8*))0x080273b9)(work);
+}
+// Follow the player during normal battle camera pans and zooms. Suppress
+// particles during rotated transitions and when the actor is hidden.
+static void aura(Style *s,u8 *p) {
+    u8 *b=battle;
+    if(!(s->heal || s->drive) || b[0x18] || (half(p-SoraActor,SoraHitFlags)&4)) return;
+    int scale=word(b,0x24);
+    int x=(((int)word(p,ActorX)>>8)-((int)word(b,0)>>8))*scale;
+    int y=(((int)word(p,ActorY)>>8)+((int)word(p,ActorZ)>>8)-((int)word(b,4)>>8))*scale;
+    for(int i=0;i<4;i++) {
+        int age=(i*16-(s->heal?s->heal*2:s->drive))&63;
+        int offset=(i&1?1:-1)*(10+((age>>2)&7));
+        int px=116+(x>>8)+offset,py=76+(y>>8)-age*3/4;
+        if(px>=0 && px<233 && py>=0 && py<153)
+            glyph(s,px,py,(s->heal?15:17)+(age<10 || age>40));
+    }
 }
 void style_draw(void) {
     u8 *p=*(u8**)(battle+BattlePlayer);
@@ -87,6 +110,7 @@ void style_draw(void) {
     if(!s->tiles) s->tiles=((void*(*)(const void*,int))0x080026a5)(letters,sizeof letters);
     if(!s->palette) s->palette=((void*(*)(const void*,int))0x08002a15)((void*)0x08f69ba4,32);
     if(!s->tiles || !s->palette) return;
+    aura(s,p);
     int rank=s->points>>2;
     if(s->heal) glyph(s,46,136,13);
     if(s->dash) glyph(s,54,136,14);

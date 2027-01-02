@@ -31,6 +31,9 @@ for active in [false,true] {
     precondition(Input.combat(right, battle: active, cure: false, drive: false, rightY: 0.7) == right)
 }
 
+precondition(Input.controllerLabel(Input.magic) == "Fire")
+precondition(Input.controllerLabel(Input.magic | 16) == "Thunder")
+precondition(Input.controllerLabel(Input.magic | 32) == "Blizzard")
 var keys = Input()
 keys.touch(2048|32)
 keys.touch(0)
@@ -44,10 +47,10 @@ keys.touch(32)
 precondition(keys.frame(controller: 0) == 32)
 precondition(Input.direction(-0.8, 0.95) == 80)
 precondition(Input.direction(0.3, -0.1) == 0)
-for version in ["04","05","06","07"] {
+for version in ["Preview04","Preview05","Preview06","Preview07","Preview08","Build38"] {
     var upgrade = blank
-    try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "../action/fixtures/Preview" + version + ".bps")), to: &upgrade)
-    try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "Upgrade" + version + ".bps")), to: &upgrade)
+    try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "../action/fixtures/" + version + ".bps")), to: &upgrade)
+    try Cartridge.apply(Data(contentsOf: URL(fileURLWithPath: "Upgrade" + version.replacingOccurrences(of: "Preview", with: "") + ".bps")), to: &upgrade)
     precondition(image == upgrade)
 }
 keys = Input()
@@ -183,7 +186,7 @@ for size in [CGSize(width: 951, height: 669), CGSize(width: 844, height: 390),
         if layout.sidePads {
             let rail = 3.25 * PlayLayout.unit(layout.controls.size, side: true)
             precondition(layout.toolbar.minX >= rail && layout.toolbar.maxX <= size.width - rail)
-            precondition(layout.screen.width == min(size.width, size.height * 1.5) * 0.92)
+            precondition(layout.screen.width == min(size.width-12, (size.height-12) * 1.5) * 0.75)
         } else if layout.split {
             precondition(!layout.bezel.intersects(layout.toolbar))
         }
@@ -229,11 +232,12 @@ for size in [wide, portrait, CGSize(width:812, height:354)] {
         precondition(pad.screen.width >= touch.screen.width)
         precondition(abs(pad.screen.width/pad.screen.height-1.5) < 0.001)
         if pad.expanded {
-            precondition(pad.toolbar.isEmpty && abs(pad.screen.width-min(size.width,1.5*size.height)*0.92) < 0.001)
+            precondition(pad.toolbar.isEmpty && pad.bezel == touch.bezel)
+            precondition(pad.bezel == pad.screen.insetBy(dx: -6, dy: -6))
             precondition(abs(pad.screen.midY-size.height/2) < 0.001)
         }
         if size == portrait { precondition(pad.screen == touch.screen && pad.controls == touch.controls) }
-        if size == wide { precondition(pad.screen.width > 870 && pad.toolbar.maxY <= wide.height) }
+        if size == wide { precondition(abs(pad.screen.width - 939*0.75) < 0.001 && pad.toolbar.maxY <= wide.height) }
     }
 }
 
@@ -263,7 +267,7 @@ for (left, right) in [(61,0), (0,61), (17,38), (0,0), (44,44)] {
             let view = turn.local(layout.screen, in: glass.size).offsetBy(dx: glass.minX, dy: 0)
             let pad = turn.local(layout.controls, in: glass.size).offsetBy(dx: glass.minX, dy: 0)
             precondition(abs(view.midX - glass.midX) < 0.001 && glass.contains(view))
-            precondition(abs(view.width - 939*0.92) < 0.001 && abs(view.height - 626*0.92) < 0.001 && safe.contains(pad))
+            precondition(abs(view.width - 921*0.75) < 0.001 && abs(view.height - 614*0.75) < 0.001 && safe.contains(pad))
         }
     }
 }
@@ -273,12 +277,24 @@ for step in 0...TitleFloat.period {
     precondition(pose.width * 1484 == pose.height * 1060)
 }
 
-for width in [80.0, 92.0, 100.0] {
+for width in [60.0, 75.0, 80.0, 88.0, 92.0, 100.0] {
     let large = PlayLayout(size: wide, division: nil, flex: false, landscapeSize: width)
     let base = PlayLayout(size: wide, division: nil, flex: false)
     precondition(large.screen.midX == wide.width/2 && large.screen.midY == wide.height/2)
-    precondition(abs(large.screen.width - wide.width*width/100) < 0.001)
+    precondition(abs(large.screen.width - (wide.width-12)*width/100) < 0.001)
     precondition(large.controls == base.controls && large.toolbar == base.toolbar)
+    for size in [wide, CGSize(width: 844, height: 390)] {
+        for controller in [true, false] {
+            let p = PlayLayout(size: size, division: nil, flex: false, gamepad: controller, landscapeSize: width)
+            precondition(CGRect(origin: .zero, size: size).contains(p.bezel))
+            precondition(p.bezel == p.screen.insetBy(dx: -6, dy: -6))
+        }
+    }
     let tall = PlayLayout(size: portrait, division: nil, flex: false, landscapeSize: width)
     precondition(tall.screen == PlayLayout(size: portrait, division: nil, flex: false).screen)
+}
+for flex in [true, false] {
+    let normal = PlayLayout(size: portrait, division: nil, flex: flex)
+    let small = PlayLayout(size: portrait, division: nil, flex: flex, landscapeSize: 60)
+    precondition(small.screen == normal.screen && small.controls == normal.controls && small.bezel == normal.bezel)
 }

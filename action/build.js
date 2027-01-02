@@ -64,10 +64,10 @@ function lessons(rom) {
     cursor+=text.length;
   }
   message(72,["Leave your deck behind.","A strikes. B jumps.","L rolls. R hits hard."]);
-  message(116,["Forget the cards. Watch","my feet. Get close and","hit A, then R."]);
+  message(116,["A strikes. R hits hard.","B + R casts Fire.","Tilt up for Thunder,","down for Blizzard.","Cast from the ground.","Drive powers up spells."]);
   message(117,["Up + R launches me.","Chain A in the air.","Down + R slams me down.","Want to stay up there?","Tap B as your hit lands","to jump again."]);
   message(118,["L rolls past a swing.","Press R during the roll","to counter and heal.","In the air, L dashes.","Use it to stay close."]);
-  message(119,["That letter is Style.","Mix up hits to gain 3.","Getting hit costs 5.","Each bar is 4 points.","D, C, B, A, S, SS, SSS.","Two bars put you at B."]);
+  message(119,["That letter is Style.","Hits earn 2. Mix for 3.","Getting hit costs 5.","Each bar is 4 points.","D, C, B, A, S, SS, SSS.","Two bars put you at B."]);
   message(120,["At B, spend 8 points.","Down + L + R casts Cure.","It heals up to 1/4 HP."]);
   message(121,["Or press L + R for Drive.","It burns all your Style","for faster, harder hits.","No Cure during Drive.","Each 25 CP adds 0.2 sec","up to 3 extra seconds."]);
 }
@@ -107,7 +107,7 @@ async function assemble(source) {
     if (!(address>=0x09ff0000 && address<0x09ff0000+code.length)) throw Error("Missing style callback");
     target.writeUInt32LE(address|1,task+offset);
   }
-  target.writeUInt32LE(0x1c0,task+20);
+  target.writeUInt32LE(0x1c4,task+20);
   const settingsOffset=symbols.roll_settings-0x08000000;
   if (!(settingsOffset>=tail && settingsOffset+3<=tail+code.length) ||
       !target.subarray(settingsOffset,settingsOffset+3).equals(Buffer.from([10,30,1])))
@@ -167,9 +167,9 @@ async function main(file) {
   fs.mkdirSync(dir,{recursive:true});
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.bps"),patch);
   fs.writeFileSync(path.join(dir,"Cards-May-Cry-Action.html"),html);
-  for(const id of ["04","05","06","07"]) {
-    const previous=require("./apply.js")(source,fs.readFileSync(path.join(__dirname,"fixtures/Preview"+id+".bps")));
-    fs.writeFileSync(path.join(dir,"Upgrade"+id+".bps"),encode(previous,target));
+  for(const id of ["Preview04","Preview05","Preview06","Preview07","Preview08","Build38"]) {
+    const previous=require("./apply.js")(source,fs.readFileSync(path.join(__dirname,"fixtures/"+id+".bps")));
+    fs.writeFileSync(path.join(dir,"Upgrade"+id.replace("Preview","")+".bps"),encode(previous,target));
   }
   const digest=require("node:crypto").createHash("sha256").update(target).digest("hex");
   fs.writeFileSync(path.join(dir,"target.sha256"),digest+"\n");

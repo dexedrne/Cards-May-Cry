@@ -28,6 +28,7 @@ FIELD(SoraFrame,BtlSoraWork,unk_154,0x154);
 FIELD(SoraSubframe,BtlSoraWork,unk_156,0x156);
 FIELD(SoraHitFlags,BtlSoraWork,unk_15A,0x15a);
 FIELD(SoraCombo,BtlSoraWork,unk_161,0x161);
+enum { SoraVariant=0x162 };
 FIELD(SoraSwing,BtlSoraWork,unk_190,0x190);
 FIELD(SoraAttackType,BtlSoraWork,unk_191[0],0x191);
 FIELD(SoraMove,BtlSoraWork,unk_191[1],0x192);

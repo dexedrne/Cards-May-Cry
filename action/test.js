@@ -28,9 +28,9 @@ async function test(file) {
   const bundled=fs.readFileSync(__dirname+"/../iphone/Action.bps");
   const digest=fs.readFileSync(__dirname+"/../iphone/target.sha256","utf8").trim();
   assert.equal(require("node:crypto").createHash("sha256").update(apply(clean,bundled)).digest("hex"),digest);
-  for(const id of ["04","05","06","07"]) {
-    const old=apply(clean,fs.readFileSync(__dirname+"/fixtures/Preview"+id+".bps"));
-    assert(apply(old,fs.readFileSync(__dirname+"/../iphone/Upgrade"+id+".bps")).equals(apply(clean,bundled)));
+  for(const id of ["Preview04","Preview05","Preview06","Preview07","Preview08","Build38"]) {
+    const old=apply(clean,fs.readFileSync(__dirname+"/fixtures/"+id+".bps"));
+    assert(apply(old,fs.readFileSync(__dirname+"/../iphone/Upgrade"+id.replace("Preview","")+".bps")).equals(apply(clean,bundled)));
   }
   await assert.rejects(build(patched),/clean original/);
   for(const start of [0x19350,0x77e10,0x1e854]){
@@ -69,7 +69,7 @@ async function test(file) {
     assert(width<=155,"Roxas dialogue overflows the message window");
   }
   const task=0x1edae40;
-  assert.equal(patched.readUInt32LE(task+20),0x1c0);
+  assert.equal(patched.readUInt32LE(task+20),0x1c4);
   for(const offset of [4,16]){
     const callback=patched.readUInt32LE(task+offset);
     assert((callback&1) && callback>=0x09ff0001 && callback<0x0a000000);

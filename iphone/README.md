@@ -1,9 +1,9 @@
 # Cards May Cry for iPhone
 
-Play Action Preview 08 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
+Play Action Preview 09 on **iOS 16 or later**. The app includes the patch and an embedded GBA emulator. Bring your own unzipped US game. No account or server is needed in the app.
 
-1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-30/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
-2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 08 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
+1. Download [Cards-May-Cry.ipa](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-39/Cards-May-Cry.ipa). It's unsigned. Use a signing tool such as [Sideloadly](https://sideloadly.io/) on Mac or Windows to sign and install it on your iPhone. Follow the tool's device and renewal instructions.
+2. Put the clean US **Chain of Memories** file (.gba, B8CE, 32 MiB) in Files. Standard Preview 04 through 09 outputs also work. Custom timing patches, older versions and ZIP archives won’t load.
 3. Open **Cards May Cry → Open game** and choose the file. The app verifies the game and applies the patch locally. Next time it loads its private copy automatically.
 4. Press **A** to advance through the opening lesson and Leon’s combat tips. In a fight, press **↑ + R**, hold **A**, then **↓ + R**. At B rank, tap **DRIVE** for faster attacks or **CURE** for health. Tap **L** in midair to dash. An air step restores your dash. During Drive, each aerial hit restores it too. Rotate the phone for landscape controls. See the [move list](../README.md#controls).
 
@@ -25,9 +25,13 @@ Turn on **Pause → Skip story cutscenes** to skip supported scenes and fast-for
 
 ## In battle
 
+On the ground, tap **Magic** for Fire. Hold up for Thunder or down for Blizzard. On a controller, press **Jump + Heavy** together. The Magic button shows its cooldown. During Drive, these become Fira, Thundara and Blizzara.
+
+Jump and hold **A** to chain five aerial swings. Cure sends green crosses up around your fighter. Gold sparks follow you during Drive.
+
 Pause during combat to see your Style points, how much health Cure can restore and how much time CP adds to Drive. Below B rank the panel previews Drive at B. Once charged, the Drive button shows the duration you would get by spending your current points.
 
-Style is a combo grade. Vary your attacks to earn 3 points per new hit. Taking damage costs 5. Each 4 points advances one rank through D, C, B, A, S, SS and SSS. At B you can use Cure or Drive. Each +25 CP upgrade adds 0.2 seconds of Drive, up to +3 seconds at 650 CP.
+Style is a combo grade. The first hit and a switch of attacks earn 3 points. Repeating an attack earns 2. Taking damage costs 5. Each 4 points advances one rank through D, C, B, A, S, SS and SSS. At B you can use Cure or Drive. Each +25 CP upgrade adds 0.2 seconds of Drive, up to +3 seconds at 650 CP.
 
 ![Duo landscape preview with Roxas at B rank, 74 of 80 HP, Cure showing +6 HP and Drive ready](../screenshots/iphone/Battle.png)
 
@@ -43,16 +47,16 @@ A hit restores up to 1/16 of maximum HP without spending Style. A miss gives no 
 
 ## Touch and Flex
 
-Use **Pause → Landscape size** to scale the centered 3:2 picture from 80% to 100%. It starts at 92%. Translucent controls overlay the sides and Pause sits between Select and Start. Buttons turn gold while held. The buttons sit in level pairs. A bright arc shows your direction.
+Use **Pause → Landscape size** to scale the centered 3:2 picture from 60% to 100%. It starts at 75% of the space inside a thin silver and indigo frame. Translucent controls overlay the sides and Pause sits between Select and Start. Buttons turn gold while held. The buttons sit in level pairs. A bright arc shows your direction.
 
 - **Match iOS orientation** follows the window as you turn the phone. For a manual 180° flip, turn this setting off in **Pause**. Portrait and landscape remember separate flips.
 - In landscape the left thumb controls movement. **Auto** shows four arrows on the title screen, in menus, during Room Synthesis and when battle is paused. Tap an arrow or slide between arrows. The gold arrow shows the active direction.
 - Exploring and fighting use the eight-way stick. Tap the rim for an immediate direction or start on the crown and drag. The stick follows longer drags so a short movement back changes direction. Lift and press again when the control changes.
 - Open **Pause** to keep the **D-pad** or **Stick** in every scene. Choose **Auto** to switch again. This setting affects touch only and survives restarts.
-- Tap **LAUNCH** to go up on hit or **SLAM** to finish downward. Tap **DRIVE** at B rank to boost attacks. Keep steering with the other thumb. Quick taps of LAUNCH and SLAM take priority over up and down on the stick. Hold **A** to chain attacks.
+- Hold **A** to chain attacks. Press **Up + R** for a rising hit or **Down + R** in the air to dive. Tap **DRIVE** at B rank to boost attacks.
 - Alternate **A** and **R** hits to build Style. The strip below the game shows HP and rank. Two gold bars mean B rank (8 points). Getting hit costs five points.
 - **CURE** turns green and shows how much HP you can recover for 8 points, up to ¼ of maximum HP. **DRIVE** turns amber when ready. It spends all your Style, boosts attacks and blocks healing with Cure until the countdown ends.
-- Tap either command as a hit lands. The app remembers the press for up to a third of a second, including the pause on impact. If you’re within three points of B, the next hit can pay for that tap. A new attack, a pause or leaving battle cancels a pending command.
+- Tap either command as a hit lands. The app remembers the press for up to a third of a second. During knockback, Cure waits up to three quarters of a second. If you’re within three points of B, the next hit can pay for that tap. A new attack, a pause or leaving battle cancels a pending command.
 - On iPhone Duo with iOS 27.1 or later, fold the display across the middle in portrait to put gameplay above the controls. Flex stays off in landscape, even when folded.
 - Tap **Flex** in portrait to keep the stacked layout while flat. Tap **Flat** to switch back. You can also change this preference in Pause.
 
@@ -60,7 +64,7 @@ Use **Pause → Landscape size** to scale the centered 3:2 picture from 80% to 1
 
 Connect an extended gamepad before or during play. Open **Pause** to see the first compatible controller and try the buttons. The panel shows the mapped command without advancing the game. Release the controls before resuming. The name comes from iOS and can differ from the name printed on your controller.
 
-Use a stick or button during play to hide the landscape controls. The game centers a 3:2 picture with equal clearance on both sides of the landscape display. The toolbar and bezel disappear. In battle, a compact meter shows HP, Style and the Drive timer. Tap the picture to pause. Disconnect the controller to bring touch controls back, or turn off **Pause → Hide touch controls with controller** to use touch and controller together. Portrait and Flex keep touch controls.
+Use a stick or button during play to hide the landscape controls. The game centers a 3:2 picture with equal clearance on both sides of the landscape display. The toolbar disappears and the frame stays visible. In battle, a compact meter shows HP, Style and the Drive timer. Tap the picture to pause. Disconnect the controller to bring touch controls back, or turn off **Pause → Hide touch controls with controller** to use touch and controller together. Portrait and Flex keep touch controls.
 
 | Button position | Action |
 | --- | --- |
@@ -77,7 +81,7 @@ Try **Up + RT → A → B → A → Down + RT**. Press the right face button as 
 
 ## Upgrading and saves
 
-Back up your save before updating. Installing over Preview 04 through 07 with the same app identity lets the app upgrade the standard cached game on launch. It checks the result before replacing its private copy. If your signing tool creates a separate app, import your game and move a copy of your save manually.
+Back up your save before updating. Installing over Preview 04 through 08 with the same app identity lets the app upgrade the standard cached game on launch. It checks the result before replacing its private copy. If your signing tool creates a separate app, import your game and move a copy of your save manually.
 
 Use the game's save points. Pause and switching apps stop play and flush battery memory. Returning to the title, closing the app or losing power can discard progress since your last save point.
 
@@ -97,7 +101,7 @@ Choose your signing team, use an available bundle identifier and run on an iPhon
 
 ```sh
 cp dist/Cards-May-Cry-Action.bps iphone/Action.bps
-cp dist/Upgrade04.bps dist/Upgrade05.bps dist/Upgrade06.bps dist/Upgrade07.bps dist/target.sha256 iphone/
+cp dist/Upgrade04.bps dist/Upgrade05.bps dist/Upgrade06.bps dist/Upgrade07.bps dist/Upgrade08.bps dist/UpgradeBuild38.bps dist/target.sha256 iphone/
 ```
 
 For a private install, you can add your own verified `Action.gba` and optional 32 KiB `Starter.srm` to the app bundle before signing. The player uses these on first launch only. A cached game or existing save takes priority. Never distribute that build.
@@ -115,7 +119,7 @@ Run from `iphone/` with CMake, a C compiler and your own patched game. The test 
 ```sh
 bash core.sh build
 cc -O2 -Ibuild/mg/src/platform/libretro Engine.c test_engine.c build/out/mgba_libretro.a -lm -o build/test_engine
-build/test_engine /path/to/Cards-May-Cry-Action-08.gba
+build/test_engine /path/to/Cards-May-Cry-Action-09.gba
 cc -O2 -Ibuild/mg/src/platform/libretro test_controls.c build/out/mgba_libretro.a -lm -o build/test_controls
 build/test_controls
 ```

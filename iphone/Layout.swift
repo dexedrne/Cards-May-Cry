@@ -17,6 +17,10 @@ enum TitleFloat {
 }
 
 struct PlayLayout {
+    static let defaultLandscapeSize = 75.0
+    static let landscapeRange = 60.0...100.0
+    private static let rim: CGFloat = 6
+
     let screen: CGRect
     let controls: CGRect
     let toolbar: CGRect
@@ -32,7 +36,7 @@ struct PlayLayout {
         return width > safe.height ? width : safe.width
     }
 
-    init(size: CGSize, division: CGRect?, flex: Bool, gamepad: Bool = false, controlsWidth: CGFloat? = nil, landscapeSize: Double = 92) {
+    init(size: CGSize, division: CGRect?, flex: Bool, gamepad: Bool = false, controlsWidth: CGFloat? = nil, landscapeSize: Double = PlayLayout.defaultLandscapeSize) {
         let w = size.width, h = size.height
         let bounds = CGRect(origin: .zero, size: size)
         var display = bounds, pad = bounds
@@ -46,6 +50,8 @@ struct PlayLayout {
         sidePads = !split && w > h
         expanded = sidePads && gamepad
         if sidePads {
+            // Leave room for the frame even at 100%.
+            display = bounds.insetBy(dx: Self.rim, dy: Self.rim)
             // Only the buttons need clearance for the system bar.
             pad = bounds.insetBy(dx: (w - (controlsWidth ?? w)) / 2, dy: 0)
         } else if !split {
@@ -53,7 +59,8 @@ struct PlayLayout {
             pad.origin.y = display.maxY
             pad.size.height = h-pad.minY
         }
-        let scale = sidePads ? CGFloat(min(100, max(80, landscapeSize))) / 100 : 1
+        let range = Self.landscapeRange
+        let scale = sidePads ? CGFloat(min(range.upperBound, max(range.lowerBound, landscapeSize))) / 100 : 1
         let width = max(0, min(display.width, display.height*1.5)) * scale
         screen = CGRect(x: display.midX-width/2, y: display.midY-width/3, width: width, height: width/1.5)
         if expanded {
@@ -116,8 +123,7 @@ struct Stick {
 extension PlayLayout {
     // The toolbar lives on the other half of the hinge in Flex mode.
     var bezel: CGRect {
-        let panel = sidePads ? screen.union(toolbar) : screen
-        return panel.insetBy(dx: -6, dy: -6)
+        screen.insetBy(dx: -Self.rim, dy: -Self.rim)
     }
 }
 

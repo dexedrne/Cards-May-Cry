@@ -7,6 +7,34 @@ enum { Light=1, Rise=8, Counter=12, Heavy=13, Dive=16, Airborne=0x8000 };
 
 #include "style.h"
 
+enum { Fire=6, Blizzard=7, Thunder=8 };
+
+static int magic(u16 held) {
+    return (held&Up)?Thunder:(held&Down)?Blizzard:Fire;
+}
+
+// The native animation table has three entries. Repeat the alternating pair
+// once before the finisher, without ever indexing a fourth native entry.
+static int air_chain(Style *s,int combo,int move,u32 flags) {
+    if(!(flags&Airborne) || move!=Light) { s->air=0; return combo; }
+    if(s->air>=5) s->air=0;
+    return (int[]){0,1,0,1,2}[s->air++];
+}
+
+static void cast(u8 *w, Style *s, u32 flags) {
+    u8 *p=w+SoraActor;
+    word(p,ActorFlags)=(flags&~0x46023)|0x90;
+    word(p,OriginX)=word(p,ActorX);
+    word(p,OriginY)=word(p,ActorY);
+    word(p,OriginZ)=word(p,ActorZ);
+    word(w,SoraState)=s->spell;
+    word(w,SoraFrame)=0;
+    w[SoraVariant]=s->drive?1:0;
+    w[SoraAttackType]=s->drive?3:1;
+    s->input=s->cast=s->air=0;
+    s->cooldown=90;
+}
+
 static int next_swing(u8 *w, u32 battle_flags) {
     if (w[SoraCombo]!=2) return 14;
     // A connected rising strike can lead into an air string sooner.
@@ -160,6 +188,23 @@ void control(void) {
         s->input&=Stepped;
         return;
     }
+    if((held&(B|R))==(B|R) && (tap&(B|R)) && !s->cooldown) {
+        s->spell=magic(held);
+        s->cast=18;
+    }
+    if(s->cast && !(word(b,BattleFlags)&Airborne) && !(flags&0x200) &&
+       (state==1 || (state==16 && frame>=9))) {
+        ((void(*)(void))0x0801d289)();
+        u8 *target=*(u8**)(b+BattleTarget);
+        if(target) {
+            if((int)word(target,ActorX)<(int)word(p,ActorX)) flags|=4;
+            else flags&=~4;
+        }
+        word(b,BattleFlags)&=~0x40000008;
+        cast(w,s,flags);
+        return;
+    }
+    if((held&(B|R))==(B|R)) return;
     int from_roll=0;
     if (state==30) {
         from_roll=roll_attack(frame,tap);
@@ -216,6 +261,7 @@ void control(void) {
     // Use Sora's native target tracking, airborne attacks and hit detection.
     ((void(*)(u8*))0x0801e519)(w);
     int move=from_roll ? from_roll : attack(held,word(b,BattleFlags));
+    w[SoraCombo]=air_chain(s,w[SoraCombo],move,word(b,BattleFlags));
     if (move!=Light) w[SoraCombo]=2;
     w[SoraSwing]=(move==Heavy)?2:0;
     w[SoraAttackType]=2;
@@ -230,16 +276,21 @@ int player(u8 *work) {
     if (!active()) return update_sora(work);
     Style *s=style(work);
     if(!(word(battle,BattleFlags)&Airborne)) s->input&=~Stepped;
+    if(word(work,SoraState)!=16) s->air=0;
     drift(work,s,word(battle,BattleFlags));
     if(word(work,SoraState)!=16) s->input&=Stepped;
     tick(s,half(work,SoraActor+ActorHP),*(u16*)0x02034002,*(u16*)0x02034000,*(u16*)(0x02039bb0+GameCP));
-    if (word(work,SoraState)!=16) return update_sora(work);
+    u32 state=word(work,SoraState);
+    if (state!=16 && (state<Fire || state>Thunder)) return update_sora(work);
     u8 *b=battle;
     const u32 owner=0x20000000;
     u32 old=word(b,BattleFlags)&owner;
     word(b,BattleFlags)|=owner;
     u16 previous=half(work,SoraFrame);
     int result=update_sora(work);
+    // Keep the two middle aerial cuts level. A finisher or cancel releases gravity.
+    if(s->air>=2 && s->air<5 && word(work,SoraState)==16 && (word(b,BattleFlags)&Airborne))
+        word(work,SoraVelocity)=0;
     int contact=work[SoraSwing]==2?12:7;
     if (word(work,SoraState)==16 && previous==contact && half(work,SoraFrame)==contact+1 &&
         (half(work,SoraHitFlags)&2)) {

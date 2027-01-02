@@ -42,7 +42,7 @@ struct Console: View {
     @State private var reset = false
     @State private var changing = false
     @AppStorage("expandWithController") private var expandWithController = true
-    @AppStorage("landscapeSize") private var landscapeSize = 92.0
+    @AppStorage("landscapeSize") private var landscapeSize = PlayLayout.defaultLandscapeSize
     @AppStorage("skipScenes") private var skipScenes = false
     @AppStorage("forceFlex") private var flex = false
     @AppStorage("steering") private var steering = Steering.auto
@@ -111,10 +111,13 @@ struct Console: View {
     private func menu(wide: Bool, canFlex: Bool) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 17) {
-                Image("Logo").resizable().scaledToFit().frame(width: 256, height: 256).frame(height: 158).clipped()
+                Image("Logo").resizable().scaledToFit().frame(width: 210, height: 210).frame(height: 126).clipped()
+                    .frame(maxWidth: .infinity)
                     .accessibilityLabel("Cards May Cry")
                 if game.ready {
-                    Button("Resume") { game.resume() }.buttonStyle(.borderedProminent).foregroundColor(.black).controlSize(.large)
+                    Button { game.resume() } label: {
+                        Label("Resume", systemImage: "play.fill").font(.headline).frame(maxWidth: .infinity)
+                    }.buttonStyle(.borderedProminent).foregroundColor(.black).controlSize(.large)
                     let battle = cmc_battle()
                     if battle.cure != CureField { BattleSummary(battle: battle) }
                     Toggle("Skip story cutscenes", isOn: $skipScenes).tint(.blue)
@@ -122,7 +125,7 @@ struct Console: View {
                     ControllerCheck()
                     HStack {
                         Text("Landscape size")
-                        Slider(value: $landscapeSize, in: 80...100, step: 1)
+                        Slider(value: $landscapeSize, in: PlayLayout.landscapeRange, step: 1)
                             .accessibilityLabel("Landscape size")
                             .accessibilityValue("\(Int(landscapeSize)) percent")
                         Text("\(Int(landscapeSize))%").monospacedDigit()
@@ -139,6 +142,7 @@ struct Console: View {
                         Label("Open game", systemImage: "folder.fill")
                     }.buttonStyle(.borderedProminent).foregroundColor(.black).controlSize(.large)
                 }
+                Label("Controls", systemImage: "gamecontroller.fill").font(.headline).foregroundStyle(gold)
                 Picker("Movement", selection: $steering) {
                     Text("Auto").tag(Steering.auto)
                     Text("D-pad").tag(Steering.dpad)
@@ -155,18 +159,26 @@ struct Console: View {
                     Text("Keep the screen above the controls when the phone is flat.").font(.callout)
                 }
                 Divider()
-                Text("A attacks · B jumps · L rolls or dashes · R hits hard").font(.headline)
-                Text("Get close and tap LAUNCH. A hit takes you up. Hold A to attack in the air, then tap SLAM to finish downward.")
-                Text("Style is your combo rank. Mix up hits for 3 points. Taking damage costs 5. Every 4 points raises your rank from D to C, B, A, S, SS and SSS.")
-                Text("At B (8 points), spend 8 on Cure or all your points on Drive. Drive boosts attacks and blocks Cure. Each +25 CP at level up adds 0.2 seconds to Drive, up to 3 extra seconds.")
-                Text("To continue a save, choose Load and your file with A. With a save present, hold A or Start on New Game to begin again.")
-                Text("Tap B when an air hit connects to bounce. Tap L to dash again. On the ground, tap L to roll. Tap L again while it’s blue to turn back and counter. A hit restores up to 1/16 HP without spending Style. To aim instead, press R partway through the roll.")
+                DisclosureGroup("Battle guide") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("A attacks · B jumps · L rolls or dashes · R hits hard").font(.headline)
+                        Text("Tap Magic for Fire. Hold up for Thunder or down for Blizzard. Cast on the ground. With a controller, press Jump + Heavy together.")
+                        Text("Hold A for five aerial swings. Press Up + R at close range for a rising hit or Down + R in the air to dive.")
+                        Text("Style is your combo rank. Hits earn 2 points, or 3 when you switch attacks. Taking damage costs 5. Every 4 points raises your rank from D to C, B, A, S, SS and SSS.")
+                        Text("At B (8 points), spend 8 on Cure or all your points on Drive. Drive boosts attacks and blocks Cure. Each +25 CP at level up adds 0.2 seconds to Drive, up to 3 extra seconds.")
+                        Text("To continue a save, choose Load and your file with A. With a save present, hold A or Start on New Game to begin again.")
+                        Text("Tap B when an air hit connects to bounce. Tap L to dash again. On the ground, tap L to roll. Tap L again while it’s blue to turn back and counter. A hit restores up to 1/16 HP without spending Style. To aim instead, press R partway through the roll.")
+                    }.padding(.top, 8)
+                }
                 DisclosureGroup("Controller moves") {
                     Text("Move with the D-pad or left stick. Bottom attacks, right jumps, left strikes heavy and top rolls. Tap the top button again during the roll to counter. LT and LB both send L. RT and RB both send R. Use Up + R to launch or Down + R in the air to slam. In battle, flick the right stick up to launch or down to slam. Click the left stick for Cure or the right stick for Drive. Both cost Style at B rank or higher. You can also press both shoulders for Drive or hold Down first for Cure. Menu and Options send Start and Select.").padding(.top, 6)
                 }
                 Text("Use in-game save points. Back up CardsMayCry.srm in Files before deleting the app.").foregroundColor(gold)
                 Link("mGBA core · MPL 2.0 · source", destination: URL(string: "https://github.com/mgba-emu/mgba/tree/d93e4449b8b2ed334e70bd1eb629d3a4484851cb")!)
-            }.frame(maxWidth: 480, alignment: .leading).padding(28).frame(maxWidth: .infinity)
+            }.padding(20).frame(maxWidth: 480, alignment: .leading)
+                .background(Color(red: 0.04, green: 0.06, blue: 0.14).opacity(0.94), in: RoundedRectangle(cornerRadius: 18))
+                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(gold.opacity(0.5)))
+                .padding(16).frame(maxWidth: .infinity)
         }
     }
 
@@ -185,7 +197,7 @@ struct Console: View {
                                     gamepad: expandWithController && game.controllerActive, controlsWidth: controlsWidth,
                                     landscapeSize: landscapeSize)
             let screen = layout.screen, pad = layout.controls, bar = layout.toolbar
-            if !layout.sidePads { Bezel(rect: layout.bezel) }
+            Bezel(rect: layout.bezel)
             ZStack {
                 Color.black
                 if game.titleFade != 0, let art = game.backdrop {
@@ -221,6 +233,28 @@ struct Console: View {
             }
             .position(x: screen.midX, y: screen.midY)
             let battle = cmc_battle()
+            if battle.cure != CureField {
+                let healing = battle.cure == CureUsed
+                let color: Color = healing ? .mint : battle.drive > 0 ? gold : .white
+                let status = game.notice.isEmpty && battle.air > 0 ? "AIR  \(battle.air) / 5" : game.notice
+                ZStack(alignment: .top) {
+                    if healing || battle.drive > 0 {
+                        Rectangle().strokeBorder(color, lineWidth: 2)
+                            .shadow(color: color, radius: 6)
+                        LinearGradient(colors: [color.opacity(healing ? 0.32 : 0.18), .clear],
+                                       startPoint: .bottom, endPoint: UnitPoint(x: 0.5, y: 0.80))
+                    }
+                    if !status.isEmpty {
+                        Text(status).font(.system(size: 15, weight: .heavy, design: .rounded))
+                            .foregroundStyle(color).padding(.horizontal, 12).padding(.vertical, 5)
+                            .background(.black.opacity(0.86), in: Capsule())
+                            .padding(.top, layout.expanded ? 34 : 10)
+                    }
+                }
+                .frame(width: screen.width, height: screen.height, alignment: .top)
+                .position(x: screen.midX, y: screen.midY)
+                .allowsHitTesting(false)
+            }
             if layout.expanded && battle.cure != CureField {
                 BattleMeter(battle: battle, compact: true)
                     .foregroundStyle(.white)
@@ -307,7 +341,7 @@ private struct BattleSummary: View {
                 Text("Drive active. Cure returns when the timer ends.")
             } else {
                 if battle.points < 8 {
-                    Text("\(8 - battle.points) more Style points to reach B. Switch attacks on hit for +3.")
+                    Text("\(8 - battle.points) more Style points to reach B. Hits earn 2, or 3 for switching.")
                 } else {
                     Text("\(battle.points) Style points. Cure costs 8. Drive spends all of them.")
                 }

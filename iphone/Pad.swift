@@ -61,7 +61,7 @@ final class PadView: UIView {
 
     func update(_ status: CMCBattle, newGame: Bool) {
         guard battle.roll != status.roll || battle.cure != status.cure || battle.points != status.points ||
-              battle.hp != status.hp || battle.maxHP != status.maxHP ||
+              battle.cooldown != status.cooldown || battle.airborne != status.airborne || battle.hp != status.hp || battle.maxHP != status.maxHP ||
               (battle.drive+5)/6 != (status.drive+5)/6 || self.newGame != newGame else { return }
         if battle.cure != CureField && status.cure != CureField {
             if battle.roll != RollHit && status.roll == RollHit {
@@ -122,9 +122,8 @@ final class PadView: UIView {
         add("A",256,w-side+0.75*d,y,1.46,1.46)
         add("B",1,w-side-0.75*d,y,1.46,1.46)
         add("L",1024,side,y-2.60*d,2.96,0.96)
-        add("R",2048,w-side,y-2.60*d,2.96,0.96)
-        add("LAUNCH",Input.rise,w-side-0.75*d,y-1.46*d,1.46,0.96)
-        add("SLAM",Input.dive,w-side+0.75*d,y-1.46*d,1.46,0.96)
+        add("R",2048,w-side-0.75*d,y-1.46*d,1.46,0.96)
+        add("MAGIC",Input.magic,w-side+0.75*d,y-1.46*d,1.46,0.96)
         add("CURE",3104,w-side-0.75*d,y+1.46*d,1.46,0.96)
         add("DRIVE",3072,w-side+0.75*d,y+1.46*d,1.46,0.96)
         add("SELECT",4,wide ? side : side-0.72*d,h-0.52*d,wide ? 2.4 : 1.45,0.92)
@@ -174,7 +173,7 @@ final class PadView: UIView {
                 touches[t] = direction
                 continue
             }
-            let next = buttons.first { $0.2.contains(point) }?.1 ?? 0
+            let next = buttons.first { $0.2.contains(point) && ($0.1 != Input.magic || battle.cure != CureField) }?.1 ?? 0
             if next != 0 && touches[t] != next {
                 strike = max(strike, next == 256 || next & 2048 != 0 ? 0.9 : 0.6)
             }
@@ -283,6 +282,7 @@ final class PadView: UIView {
         guard unit > 0, let c = UIGraphicsGetCurrentContext() else { return }
         movement(c)
         for (label, key, box) in buttons {
+            if key == Input.magic && battle.cure == CureField { continue }
             let down = touches.values.contains(key)
             let face = key == 256 || key == 1
             let boxTop = box.insetBy(dx: 3, dy: 4).offsetBy(dx: 0, dy: down ? 1 : -1)
@@ -292,14 +292,16 @@ final class PadView: UIView {
             if down { top = honey }
             else if key == 1024 && battle.canReverse { top = UIColor(red: 0.11, green: 0.34, blue: 0.72, alpha: 1) }
             else if healing || (key == 1024 && battle.roll == RollHit) { top = UIColor(red: 0.03, green: 0.45, blue: 0.29, alpha: 1) }
+            else if key == Input.magic && !battle.airborne && battle.cooldown == 0 { top = .systemIndigo }
             else if charged { top = UIColor(red: 0.63, green: 0.26, blue: 0.03, alpha: 1) }
             else { top = key == 256 ? red : slate }
             cap(boxTop, round: face, color: top, edge: down ? red : face ? cream : honey, down: down)
 
             let hint: String?
             switch key {
-            case Input.rise: hint = "Hit up"
-            case Input.dive: hint = "In air"
+            case Input.magic:
+                hint = battle.airborne ? "Land first" : battle.cooldown > 0 ?
+                    String(format: "%.1fs", ceil(Double(battle.cooldown)/6)/10) : Input.spell(direction)
             case 3104: hint = battle.cureHint
             case 3072: hint = battle.driveHint
             case 256: hint = newGame ? "Hold to start" : "Attack"

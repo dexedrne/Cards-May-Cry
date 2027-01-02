@@ -230,8 +230,37 @@ final class Game: NSObject, ObservableObject {
         link = timer
     }
 
+    private(set) var notice = ""
+    private var noticeFrames = 0
+    private var previousKeys: UInt16 = 0
+
     private func step(_ pad: UInt16) {
-        cmc_run(input.frame(controller: pad))
+        let keys = input.frame(controller: pad)
+        let before = cmc_battle()
+        cmc_run(keys)
+        let after = cmc_battle()
+        if noticeFrames > 0 { noticeFrames -= 1 }
+        if after.cure == CureField || noticeFrames == 0 { notice = "" }
+        if before.cure != CureField && after.cure != CureField {
+            if after.cure == CureUsed && before.cure != CureUsed {
+                notice = "CURE  +\(before.cureAmount) HP"
+                noticeFrames = 45
+            } else if after.drive > 0 && before.drive == 0 {
+                notice = "DRIVE  ·  " + after.driveTime
+                noticeFrames = 45
+            } else if after.spell != 0 && before.spell != after.spell {
+                notice = after.spell == 6 ? "FIRE" : after.spell == 7 ? "BLIZZARD" : "THUNDER"
+                noticeFrames = 34
+            } else if keys & 3072 == 3072 && previousKeys & 3072 != 3072 {
+                let cure = keys & 32 != 0
+                notice = (cure ? "CURE  ·  " : "DRIVE  ·  ") + (cure ? before.cureHint : before.driveHint)
+                noticeFrames = 40
+            } else if keys & Input.magic == Input.magic && previousKeys & Input.magic != Input.magic {
+                notice = before.airborne ? "Land to cast" : before.cooldown > 0 ? "Magic recharging" : "Magic queued"
+                noticeFrames = 24
+            }
+        }
+        previousKeys = keys
         if titleSprite != nil && titleFade != 0 { titleStep = (titleStep + 1) % TitleFloat.period }
         checkpoint += 1
     }

@@ -57,7 +57,23 @@ int main(void) {
     CMCBattle info=cmc_battle();
     assert(info.cp==300 && info.bonusFrames==12);
     assert(info.hp==35 && info.maxHP==80 && info.points==8 && !info.drive);
-    // Tap early, keep steering, then spend only when a changed attack lands.
+    put(work+SoraState,13);
+    assert(!battle_input(3104));
+    for(int i=0;i<25;i++) assert(!battle_input(0));
+    put(work+SoraState,1);
+    assert(battle_input(0)==3104);
+    cmc_clear_commands();
+    put(work+SoraState,8);
+    style[22]=45;
+    assert(cmc_battle().spell==8 && cmc_battle().cooldown==45);
+    put(work+SoraState,16);
+    put(external+0x1000+BattleFlags,0x8000);
+    style[20]=5;
+    assert(cmc_battle().air==5);
+    put(external+0x1000+BattleFlags,0);
+    assert(!cmc_battle().air);
+    put(work+SoraState,1);
+    // Tap early, keep steering, then spend only when a hit lands.
     style[0]=5;
     assert(battle_input(3104|64)==64);
     assert(battle_input(128)==128);

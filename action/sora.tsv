@@ -76,3 +76,5 @@ sor1fl27 0x11d41b0 4164 5 2
 sor1fl29 0x11d51f4 13086 15 4
 sor1bl29 0x11d8514 6652 7 2
 sora_continue 0x10a7e5c 4270 12 1
+sora_keyblade 0x8d8110 6702 8 7
+sora_gesture 0x11d27b0 2412 3 1
