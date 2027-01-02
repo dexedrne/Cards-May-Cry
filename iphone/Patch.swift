@@ -17,6 +17,20 @@ enum Cartridge {
     static let size = 32 * 1024 * 1024
     static let clean = "6f6e7b61bb7b6ef7e2bea6e9dd01e70570a715835cc3713abe86186fd2c4e28d"
 
+    // Prefer Files over the bundle per slot. Read one extra byte to reject long clips.
+    static func voice(_ index: Int, roots: [URL]) -> Data? {
+        for root in roots {
+            let url = root.appendingPathComponent("RoxasHit\(index).pcm")
+            guard let file = try? FileHandle(forReadingFrom: url) else { continue }
+            defer { try? file.close() }
+            if let data = try? file.read(upToCount: 65537),
+               !data.isEmpty && data.count <= 65536 && data.count.isMultiple(of: 2) {
+                return data
+            }
+        }
+        return nil
+    }
+
     static func loadSave(_ slot: URL, starter: URL?) throws -> Data {
         let existing = FileManager.default.fileExists(atPath: slot.path)
         guard let url = existing ? slot : starter else { return Data() }

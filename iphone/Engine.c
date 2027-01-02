@@ -180,6 +180,7 @@ static unsigned count, length[VoiceCount], nextVoice, left;
 static const int16_t *clip;
 static bool swingStart, skipScenes, discard, silent;
 void cmc_skip_scenes(bool enabled) {skipScenes=enabled;}
+void cmc_clear_voices(void) { count=nextVoice=left=0; }
 void cmc_add_voice(const void *data,size_t bytes) {
     if (!data || !bytes || bytes%2 || bytes>sizeof voices[0] || count>=VoiceCount) return;
     memcpy(voices[count],data,bytes);
@@ -340,7 +341,7 @@ void cmc_run(uint16_t mask) {
 void cmc_reset(void) {if(running) {cmc_clear_commands();keys=confirm=left=0;swingStart=hasLoad=false;retro_reset();outPos=inPos;}}
 void cmc_close(void) {
     if(running) {retro_unload_game();retro_deinit();running=false;}
-    count=nextVoice=left=0;
+    cmc_clear_voices();
     swingStart=false;
     iwram=ewram=oam=vram=palette=NULL;
     cmc_clear_commands();

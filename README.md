@@ -1,6 +1,6 @@
 # Cards May Cry
 
-**Action Preview 13 · iPhone build 50** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-50/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-50/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-50)
+**Action Preview 13 · iPhone build 51** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-51/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-51/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-51)
 
 Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat. Launch an enemy, chase it through the air and finish with lightning. In regular fights and solo duels you can attack, dodge and cast directly, without drawing or reloading cards.
 
@@ -8,7 +8,7 @@ Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat
 
 [Play](#play) · [Controls](#controls) · [Combos](#try-a-spell-combo) · [Style, Cure and Drive](#style-and-drive) · [Build from source](#build-from-source) · [Classic card editor](CLASSIC.md)
 
-**Build 50** · [Roxas’s HP portrait](#hp-portraits) stays visible through bright attack effects on iPhone. The save and load panels and the unlocked New Game menu now say **ROXAS** when you play as him. For GBA, apply the new Roxas.bps to a standard Preview 13 game without a costume.
+**Build 51** · [Load your own Roxas artwork and attack calls](iphone/#roxas-artwork-and-voice) from Files. The pause menu previews the title and shows how many clips loaded. You can change them without leaving a fight. The GBA patches are unchanged from build 50.
 
 **New in Preview 13** · Sword hits recharge Magic. Try Fire → Attack → Thunder. As your blade comes down, hold ↑ and tap Magic. Land the hit to cast Thundara. Miss and you keep swinging.
 
@@ -18,8 +18,8 @@ You need your own clean US GBA copy of *Chain of Memories* (32 MiB, game code **
 
 ### GBA and desktop
 
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-50/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
-2. Choose **Save local game**. Open **Cards-May-Cry-Action-13.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-50/Cards-May-Cry-Action.bps) to the clean game instead.
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-51/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
+2. Choose **Save local game**. Open **Cards-May-Cry-Action-13.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-51/Cards-May-Cry-Action.bps) to the clean game instead.
 3. **For Roxas**, apply **Roxas.bps** from the ZIP to the **standard Preview 13 output** from step 2. Keep the original, both patched games and your saves separate. When updating from an older preview, start again with the clean game.
 
 ### iPhone
@@ -106,7 +106,7 @@ Map doors, room rewards and deck menus still use cards. Fire, Blizzard and Thund
 
 ## Roxas and Sora
 
-The iPhone title above shows the optional floating artwork. [Add your own title portrait](iphone/#choose-a-fighter). The [standard GBA title](screenshots/action/Roxas-Title.png) uses a still portrait.
+The iPhone title above shows the optional floating artwork. [Add your own title portrait](iphone/#roxas-artwork-and-voice). The [standard GBA title](screenshots/action/Roxas-Title.png) uses a still portrait.
 
 The Roxas patch changes the title illustration, field and battle sprites, HP portraits, dialogue portraits and story name. Both fighters have the same moves. Journal entries, some menus and movies can still show Sora.
 

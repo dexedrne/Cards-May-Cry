@@ -136,6 +136,24 @@ struct Console: View {
                         Button(game.roxas ? "Switch to Sora" : "Switch to Roxas") { changing = true }
                         Button("Restart game") { reset = true }
                     }
+                    if game.roxas {
+                        DisclosureGroup("Roxas artwork and voice") {
+                            HStack {
+                                if let art = game.titleSprite ?? game.backdrop {
+                                    Image(uiImage: art).resizable().scaledToFit()
+                                        .frame(width: 54, height: 76).accessibilityHidden(true)
+                                }
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text(game.titleSprite == nil ? "Still title" : reduceMotion ? "Floating title (motion off)" : "Floating title")
+                                    Text("Attack clips · \(game.voiceCount) / 6")
+                                    Button("Reload from Files") { game.reloadExtras() }
+                                }
+                                Spacer()
+                            }.padding(.top, 8)
+                            Text("In Files → Cards May Cry, add RoxasFloat.png or RoxasHit1.pcm through RoxasHit6.pcm. Reload to apply them without restarting.")
+                                .font(.callout)
+                        }
+                    }
                 } else {
                     Text("Choose your clean US copy of Chain of Memories (.gba) in Files. The patch runs here and your original stays untouched.")
                     Button { importing = true } label: {

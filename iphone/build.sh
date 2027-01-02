@@ -37,6 +37,10 @@ cmp "$app/Upgrade05.bps" ../Upgrade05.bps
 cmp "$app/Upgrade04.bps" ../Upgrade04.bps
 cmp "$app/target.sha256" ../target.sha256
 xcrun lipo "$app/CardsMayCry" -verify_arch arm64
+# Xcode can leave old resources in an incremental build.
+for file in "$app"/{RoxasFloat.png,RoxasHit*.pcm,*.gba,*.srm,*.sav,*.mobileprovision}; do
+  if [[ -e "$file" ]]; then echo "Found a private file in the public app. Clean the build folder." >&2; exit 1; fi
+done
 stage=$(mktemp -d)
 trap 'rm -r "$stage"' EXIT
 mkdir "$stage/Payload"

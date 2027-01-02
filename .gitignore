@@ -11,3 +11,5 @@ iphone/*.xcodeproj/
 *.ipa
 xcuserdata/
 RoxasHit*.pcm
+RoxasFloat.png
+__pycache__/

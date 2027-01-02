@@ -23,6 +23,25 @@ final class Game: NSObject, ObservableObject {
         }
     }()
 
+    @Published private(set) var voiceCount = 0
+
+    private func loadVoices() {
+        cmc_clear_voices()
+        var loaded = 0
+        for i in 1...6 {
+            guard let clip = Cartridge.voice(i, roots: [.documentsDirectory, Bundle.main.bundleURL]) else { continue }
+            clip.withUnsafeBytes { cmc_add_voice($0.baseAddress, $0.count) }
+            loaded += 1
+        }
+        voiceCount = loaded
+    }
+
+    func reloadExtras() {
+        guard ready, paused, roxas else { return }
+        if backdrop != nil, let image = loadBackdrop() { backdrop = image }
+        loadVoices()
+    }
+
     private func loadBackdrop() -> UIImage? {
         for root in [URL.documentsDirectory, Bundle.main.bundleURL] {
             if let sprite = UIImage(contentsOfFile: root.appending(path: "RoxasFloat.png").path),
@@ -34,7 +53,10 @@ final class Game: NSObject, ObservableObject {
         }
         for root in [URL.documentsDirectory, Bundle.main.bundleURL] {
             if let image = UIImage(contentsOfFile: root.appending(path: "RoxasTitle.png").path),
-               image.size == CGSize(width: 1040, height: 1600) { return image }
+               image.size == CGSize(width: 1040, height: 1600) {
+                titleSprite = nil
+                return image
+            }
         }
         return nil
     }
@@ -159,13 +181,8 @@ final class Game: NSObject, ObservableObject {
                 }
             }
             guard ok else { throw CartridgeError.engine }
-            if roxas {
-                for i in 1...6 {
-                    guard let url = Bundle.main.url(forResource: "RoxasHit" + String(i), withExtension: "pcm"),
-                          let clip = try? Data(contentsOf: url, options: .mappedIfSafe) else { continue }
-                    clip.withUnsafeBytes { cmc_add_voice($0.baseAddress, $0.count) }
-                }
-            }
+            if roxas { loadVoices() }
+            else { voiceCount = 0 }
             ready = true
             configureAudio()
             resume()

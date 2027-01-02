@@ -72,6 +72,20 @@ precondition(keys.frame(controller: 0) == 3104 && keys.frame(controller: 0) == 0
 let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
 defer { try? FileManager.default.removeItem(at: folder) }
+let bundle = folder.appendingPathComponent("bundle")
+try FileManager.default.createDirectory(at: bundle, withIntermediateDirectories: false)
+let localClip = folder.appendingPathComponent("RoxasHit1.pcm")
+let roots = [folder, bundle]
+let original = Data([1, 2])
+try original.write(to: bundle.appendingPathComponent("RoxasHit1.pcm"))
+precondition(Cartridge.voice(1, roots: roots) == original && Cartridge.voice(2, roots: roots) == nil)
+for bytes in [0, 3, 65538] {
+    try Data(repeating: 1, count: bytes).write(to: localClip)
+    precondition(Cartridge.voice(1, roots: roots) == original)
+}
+let replacement = Data(repeating: 3, count: 65536)
+try replacement.write(to: localClip)
+precondition(Cartridge.voice(1, roots: roots) == replacement)
 let slot = folder.appendingPathComponent("save")
 let seed = folder.appendingPathComponent("starter")
 let empty = try Cartridge.loadSave(slot, starter: nil)

@@ -306,6 +306,17 @@ int main(void) {
     assert(left==2); // Longer windup for the finisher.
     voice((CMCBattle){0});
     assert(!left);
+    cmc_add_voice(pair,sizeof pair);
+    voice(cmc_battle());
+    assert(count==2 && left==2 && nextVoice==1);
+    cmc_clear_voices();
+    assert(!count && !left && !nextVoice);
+    cmc_add_voice(sound,sizeof sound);
+    voice(cmc_battle());
+    assert(!left); // Reloading during a paused swing cannot replay it.
+    voice((CMCBattle){0});
+    voice(cmc_battle());
+    assert(left==2 && clip==voices[0]);
     cmc_skip_scenes(true);
     assert(!skipping(0x09ee274c));
     put(internal+0x7488,0x09ee274c);
