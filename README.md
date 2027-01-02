@@ -1,6 +1,6 @@
 # Cards May Cry
 
-**Action Preview 14 · iPhone build 54** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-54/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-54/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-54)
+**Action Preview 14 · iPhone build 55** &nbsp; [Download for GBA](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-55/Cards-May-Cry-Action.zip) · [Download for iPhone](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-55/Cards-May-Cry.ipa) · [Release notes](https://github.com/dexedrne/Cards-May-Cry/releases/tag/iphone-build-55)
 
 Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat. Launch an enemy, chase it through the air and finish with lightning. In regular fights and solo duels you can attack, dodge and cast directly, without drawing or reloading cards.
 
@@ -8,7 +8,7 @@ Play **Kingdom Hearts Chain of Memories** as Roxas or Sora with real-time combat
 
 [Play](#play) · [Controls](#controls) · [Combos](#try-a-spell-combo) · [Style, Cure and Drive](#style-and-drive) · [Build from source](#build-from-source) · [Classic card editor](CLASSIC.md)
 
-**Build 54** · Roxas now [blinks and talks in story scenes](#dialogue-portraits). The updated Roxas patch goes on top of the same standard Action Preview 14 game.
+**Build 55** · Roxas has shorter, softer hair in [all three HP portraits](#hp-portraits). His sleeves stay connected as he [runs and jumps](#field-movement). The updated Roxas patch goes on top of the same standard Action Preview 14 game.
 
 **New in Preview 14** · Cast Fire and tap Roll twice while the fireball travels. When the spell ends, you’ll roll through the enemy and swing back. Land the counter to restore HP and recharge Magic.
 
@@ -22,8 +22,8 @@ You need your own clean US GBA copy of *Chain of Memories* (32 MiB, game code **
 
 ### GBA and desktop
 
-1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-54/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
-2. Choose **Save local game**. Open **Cards-May-Cry-Action-14.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-54/Cards-May-Cry-Action.bps) to the clean game instead.
+1. Extract the [Action ZIP](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-55/Cards-May-Cry-Action.zip). Open **Cards-May-Cry-Action.html** in a desktop browser and select your clean game.
+2. Choose **Save local game**. Open **Cards-May-Cry-Action-14.gba** in mGBA to play as Sora. If you already use a BPS patcher, you can apply the [standalone Action patch](https://github.com/dexedrne/Cards-May-Cry/releases/download/iphone-build-55/Cards-May-Cry-Action.bps) to the clean game instead.
 3. **For Roxas**, apply **Roxas.bps** from the ZIP to the **standard Preview 14 output** from step 2. Keep the original, both patched games and your saves separate. When updating from an older preview, start again with the clean game.
 
 ### iPhone
@@ -120,6 +120,12 @@ The Roxas patch changes the title illustration, field and battle sprites, HP por
 | --- | --- |
 | <img src="screenshots/action/Roxas-Field.png" width="420" alt="Roxas running through Traverse Town"> | <img src="screenshots/action/Roxas-Battle.png" width="420" alt="Roxas countering after a roll"> |
 
+### Field movement
+
+<img src="screenshots/action/Roxas-Motion.gif" width="480" alt="Roxas running and jumping inside Castle Oblivion in mGBA">
+
+The field sprites now keep the coat connected through the shoulders and elbows. On steps where the top tile narrows, the hair shifts by a pixel or two to keep the tips visible.
+
 ### Dialogue portraits
 
 Roxas folds his arms, leans forward in surprise and looks down when he’s worried. His blinks and speech follow the game’s original timing. These two clips come from the opening castle conversation in mGBA.
@@ -183,7 +189,7 @@ A final-battle replay with the iPhone mGBA core checked 5,202 frames with a visi
 
 In build 54, the opening castle replay matched all five frames of the surprised pose on the right and all five frames of the smiling pose on the left. The converter verified the remaining frames against the sprite sheet.
 
-In build 53, a final battle replay switched from the healthy portrait at 560 HP to the hit portrait at 520 HP. At 39 HP the low-health expression appeared after the hit animation.
+In build 55, the converter checked all 115 walk, run and jump poses for clipped hair and disconnected sleeves. A final battle replay switched from the healthy portrait at 560 HP to the hit portrait at 520 HP. At 39 HP the low-health expression appeared after the hit animation.
 
 In Preview 14, 48 automated mGBA replays of the final battle covered all three spells, both roll directions, a second roll tap, Jump cancellation and an Attack override with GBA and iPhone input handling. A separate close-range replay confirmed the counter hit.
 

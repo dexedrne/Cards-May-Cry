@@ -147,14 +147,14 @@ function hud(source,target) {
   // The native gauge supplies the silver rim. Row zero is above the screen.
   const head=[
     "..........................",
-    ".............99..99.......",
-    "..........999899989..9....",
-    "........99888a988a9999....",
-    "......99b888a988a998a9....",
-    ".....9bbaaaa888a988a9..9..",
-    "....9b888a8baaa888a998b9..",
-    "...9b88ba88b888aaa888b9...",
-    "...988aa8b8aab88888bb9....",
+    "..........................",
+    ".............999999.......",
+    "...........9988888999.....",
+    ".........99bba888ab899....",
+    ".......99888baa88888a99...",
+    ".....99b88abaaabbbaa99....",
+    "....988ba88b888aaa88899...",
+    "...988aa8b8aab88888bb99...",
     "..988ba8a9b8baaa99999.....",
     ".98ba9b8a99b88bbaab8899...",
     ".9a998a8ac99b88b999999....",
@@ -238,6 +238,7 @@ const jumps = {
 };
 const strides=[[-2,-38],[-7,-39],[-12,-41],[-10,-40],[-10,-38],[-7,-34],[-10,-40],[-10,-39]];
 const cloth=[0,1,5,2,4,5,2,1,5,1,4,2,5,2,4,6];
+const sprintPixels=Array.from(sprint.join(""),c=>parseInt(c,16)||0);
 const movement={
   ff:[
     "..........9.....",
@@ -364,27 +365,48 @@ for(const [angle,rows] of Object.entries(movement)) {
   assert(rows.length===18 && rows.every(row=>/^[.1-9a-f]{16}$/.test(row)));
   movement[angle]=Array.from(rows.join(""),c=>c==="."?0:parseInt(c,16));
 }
-// Sleeve endpoints in the same coordinates as the OAM pieces. Some
-// foreshortened forearms were hidden behind the original, wider hair.
-function sleeve(angle,frame,jump,x,y) {
-  let strokes;
-  if(!jump && angle==="ff") {
-    const side=frame<4?1:-1;
-    x*=side;
-    strokes=[
-      [[12,-22,6,-21]], [[12,-25,6,-24]],
-      [[11,-36,6,-31],[6,-31,5,-24]], [[11,-31,7,-28],[7,-28,5,-23]]
-    ][frame%4];
-  } else if(jump && angle==="fl" && frame===5) {
-    strokes=[[-16,-14,-13,-13]];
-  } else if(jump && frame===3) {
-    strokes={
-      ff:[[-12,-39,-7,-35],[-7,-35,-5,-30],[12,-38,7,-34],[7,-34,5,-30]],
-      fl:[[-11,-36,-8,-32],[8,-33,1,-29]],
-      bl:[[-11,-32,-7,-30],[8,-35,2,-31]],
-      bb:[[-12,-30,-6,-30],[12,-33,6,-31]]
-    }[angle];
-  }
+// Sleeve centerlines in local sprite coordinates. The smaller hood exposes
+// gaps that the original hair covered. Paired strides use mirrored strokes.
+const sleeves={
+  ff02:[
+    [[-12,-25,-9,-23],[-9,-23,-5,-21]], [[12,-25,6,-24]],
+    [[11,-36,10,-30],[10,-30,6,-24]], [[11,-31,8,-28],[8,-28,5,-23]]
+  ],
+  fl02:{
+    1:[[-11,-21,-5,-19]],
+    2:[[-14,-24,-6,-22],[-6,-22,-3,-23]],
+    3:[[-15,-23,-7,-21]],
+    4:[[-14,-19,-8,-17]],
+    5:[[3,-33,5,-29],[5,-29,2,-24]],
+    6:[[3,-39,6,-33],[6,-33,1,-26]],
+    7:[[1,-36,5,-31],[5,-31,1,-25]]
+  },
+  ll02:{2:[[-18,-23,-10,-21]],3:[[-16,-22,-8,-21]]},
+  ff03:{
+    0:[[-14,-18,-12,-13],[-12,-13,-7,-10]],
+    1:[[-12,-23,-12,-17],[-12,-17,-7,-14]],
+    3:[[-12,-39,-9,-35],[-9,-35,-7,-29],[12,-38,7,-34],[7,-34,5,-30]],
+    4:[[-12,-30,-7,-25],[-7,-25,-5,-22]],
+    5:[[-6,-7,5,-7]]
+  },
+  fl03:{
+    0:[[-14,-16,-11,-11],[-11,-11,-6,-10]],
+    1:[[-13,-21,-12,-16],[-12,-16,-8,-13]],
+    3:[[-15,-34,-14,-26],[-14,-26,-8,-22],[8,-33,1,-29]],
+    4:[[-15,-24,-12,-20],[-12,-20,-7,-18]],
+    5:[[-16,-14,-14,-10],[-14,-10,-9,-8]]
+  },
+  ll03:{1:[[3,-28,2,-23]]},
+  bl03:{
+    0:[[-3,-23,-4,-18]],
+    3:[[-14,-29,-7,-26],[8,-35,2,-31]],
+    4:[[-12,-25,-6,-23]]
+  },
+  bb03:{3:[[-12,-30,-6,-30],[12,-33,6,-31]]}
+};
+function sleeve(name,frame,x,y) {
+  if(name==="ff02" && frame>=4) { x=-x; frame-=4; }
+  const strokes=sleeves[name]?.[frame];
   if(!strokes) return 0;
   let distance=Infinity;
   for(const [a,b,c,d] of strokes) {
@@ -400,18 +422,39 @@ function sleeve(angle,frame,jump,x,y) {
 function components(map,read) {
   const ink=new Set();
   for(const [key,ids] of map) if(ids.some(read)) ink.add(key);
+  return groupsOf(ink,[-1025,-1024,-1023,-1,1,1023,1024,1025]);
+}
+
+function groupsOf(ink,steps) {
   const islands=[];
   for(const k of ink) {
     const group=new Set([k]);
     for(const p of group) {
       ink.delete(p);
-      for(const delta of [-1025,-1024,-1023,-1,1,1023,1024,1025])
+      for(const delta of steps)
         if(ink.has(p+delta)) group.add(p+delta);
     }
     islands.push(group);
   }
   islands.sort((a,b)=>b.size-a.size);
   return islands;
+}
+
+// A glove touching hair or hanging by a single pixel can pass the silhouette check.
+function checkSleeves(map,target,pose) {
+  const cloth=new Set(), solid=new Set();
+  for(const [k,ids] of map) {
+    const c=ids.map(i=>pixel(target,i)).find(Boolean);
+    if(c && c<7) cloth.add(k);
+  }
+  for(const k of cloth) {
+    const block=[k,k+1,k+1024,k+1025];
+    if(block.every(p=>cloth.has(p))) for(const p of block) solid.add(p);
+  }
+  const edges=[-1,1,-1024,1024];
+  // Allow small cuff glints and folds outside the continuous coat.
+  assert((groupsOf(cloth,edges)[1]?.size || 0)<7,pose+" detached limb");
+  assert((groupsOf(solid,edges)[1]?.size || 0)<10,pose+" narrow sleeve");
 }
 
 function checkBody(map,writes,source,name,frame) {
@@ -488,8 +531,10 @@ function convert(source,sprites,portrait) {
     const writes=new Map();
     const turns=poses[name.replace(/^sor1|^sora_/,"")];
     if(turns) assert.equal(turns.length,frames.length,name);
+    const walk=name.endsWith("01"), run=name.endsWith("02");
     const sprinting=name==="sor1ll02";
     const jump=name.endsWith("03");
+    const field=walk || run || jump;
     const offsets=sprinting ? strides : jump ? jumps[angle] : null;
     if(offsets) assert.equal(offsets.length,frames.length);
     for(const [frame,pieces] of frames.entries()) {
@@ -502,9 +547,7 @@ function convert(source,sprites,portrait) {
       // Dash afterimages repeat the same tiles at new offsets. A second
       // conversion would paint over the leading copy with the trailing arm.
       if(name==="sor1ll65" && frame>=7) continue;
-      const [cx,top]=offsets ? [512+offsets[frame][0],256+offsets[frame][1]] : anchor;
-      const walk=name.endsWith("01");
-      const run=name.endsWith("02");
+      let [cx,top]=offsets ? [512+offsets[frame][0],256+offsets[frame][1]] : anchor;
 
       const idle=pieces===frames[0] && (name.endsWith("00") || name==="sor1ll50");
       const standing=walk || idle;
@@ -513,8 +556,16 @@ function convert(source,sprites,portrait) {
       const view=facing[turn] || angle;
       const face=sprites[view] || movement[view];
       const head=rotateHead(name==="sora_continue" ? resting : face,turn);
-      if(jump || run) fieldPoses++;
       const profile=sprinting || (jump && angle==="ll" && frame!==2 && frame!==6);
+      if(field) {
+        fieldPoses++;
+        // The top hair tile can be only eight pixels wide on alternate strides.
+        const mask=profile ? sprintPixels : head, width=profile ? 20 : 16;
+        const fit=[[0,0],[-1,0],[0,1],[1,0],[0,2],[-1,1],[-1,2]].find(([dx,dy])=>
+          mask.every((c,i)=>!c || map.has((top+dy+Math.floor(i/width))*1024+cx+dx-8+i%width)));
+        if(sprites===movement) assert(fit,name+" clipped hair in frame "+frame);
+        if(fit) { cx+=fit[0]; top+=fit[1]; }
+      }
       // The blade crosses both sleeves and boots. Keep its connected silver
       // pixels even when they lie below the hem or above the character.
       const silver=new Set(), blade=new Set(), legs=[];
@@ -558,16 +609,22 @@ function convert(source,sprites,portrait) {
       for(const [key,ids] of map) {
         const x=(key&1023)-cx+8,y=(key>>10)-top,c=visible.get(key);
         const id=c?ids.find(i=>pixel(source,i)):ids[0];
+        if(field) for(const under of ids) if(under!==id) writes.set(under,0);
         const u=(key&1023)-hip,v=(key>>10)-waist;
         // These poses have no weapon. Keep the raised hands in the coat
         // palette and avoid treating their highlights as a blade.
         if(jump || run) {
-          const shade=profile ? sprint[y]?.[x] : null;
-          const ink=profile ? (shade && shade!=="." ? parseInt(shade,16) : 0)
-            : x>=0 && x<16 && y>=0 && y<18 ? head[y*16+x] : 0;
+          const width=profile ? 20 : 16;
+          const ink=x>=0 && x<width ? (profile ? sprintPixels : head)[y*width+x] : 0;
           if(ink) { writes.set(id,ink); continue; }
-          const arm=sleeve(angle,frame,jump,(key&1023)-512,(key>>10)-256);
+          const arm=sleeve(name.slice(4),frame,(key&1023)-512,(key>>10)-256);
           if(arm && (!c || c>=9 && c<=11)) { writes.set(id,arm); continue; }
+          // Two diagonal poses leave the old hood outline sticking above the elbow.
+          if(angle==="fl" && (jump && frame===4 && x>=16 && y<=8 ||
+              run && frame===2 && x>=16 && y<=7)) {
+            writes.set(id,0);
+            continue;
+          }
           if(y<18) {
             // The gloves and elbows extend into the same rows as the hair.
             // Only clear the old hair, keeping the cuff and arm outlines.
@@ -575,7 +632,7 @@ function convert(source,sprites,portrait) {
             const outside=x<0 || x>=16;
             const fringe=hair && y<14 && !outside || (hair || c===1) && y<=11 &&
               x>=-4 && x<20 && ![-1024,1024,-1,1].some(d=>[2,3,12,13,14,15].includes(visible.get(key+d)));
-            if(c) writes.set(id,fringe ? 0 : c===15 ? 3 : cloth[c]);
+            if(c) writes.set(id,fringe ? arm : c===15 ? 3 : cloth[c]);
             continue;
           }
           if(jump && c) {
@@ -590,7 +647,7 @@ function convert(source,sprites,portrait) {
         }
         // On the first light swing the hilt passes behind his head.
         const behind=name==="sor1ll55" && frame===0 && x>=0 && x<16 && y>=0 && y<18;
-        if(!offsets && !behind && (blade.has(key) || gold.has(key))) continue;
+        if(!field && !behind && (blade.has(key) || gold.has(key))) continue;
         // The overhand strike leaves an old hair outline above the crown.
         if(name==="sor1ll75" && frame===0 && y>=0 && y<=2 && x<=5 && x>=-2) {
           writes.set(id,0);
@@ -646,8 +703,9 @@ function convert(source,sprites,portrait) {
       checkBody(frameMap(pieces,at,end),writes,source,name,frame);
     for(const [id,c] of writes) put(target,id,c);
     assert(target.subarray(start,at).equals(source.subarray(start,at)));
-    for(const pieces of frames) if(pieces.length) {
+    for(const [frame,pieces] of frames.entries()) if(pieces.length) {
       const map=frameMap(pieces,at,end);
+      if(field) checkSleeves(map,target,name+" frame "+frame);
       // Cleanup in a later frame can also affect an earlier shared tile.
       const groups=components(map,i=>pixel(target,i));
       assert.equal(groups.length,components(map,i=>pixel(source,i)).length,name+" changed the number of separate pieces");
@@ -663,7 +721,7 @@ function convert(source,sprites,portrait) {
   routeLabels(source,target);
   frozen(source,target);
   require("./title.js")(target,portrait);
-  assert.equal(fieldPoses,75);
+  assert.equal(fieldPoses,115);
   assert.equal(total,564);
   assert.equal(changed,561);
   console.error(changed,"visible poses across",total,"animation frames");
